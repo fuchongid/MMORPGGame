@@ -58,7 +58,7 @@ public class SceneUIMgr : Singleton<SceneUIMgr>
                 CurrentUIScene = obj.GetComponent<UISceneLoginCtrl>();
             break;
             case SceneUIType.Loading:
-
+            
             break;
             case SceneUIType.MainCity:
 

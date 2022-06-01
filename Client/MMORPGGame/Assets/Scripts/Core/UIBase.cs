@@ -34,6 +34,11 @@ public class UIBase : MonoBehaviour
         OnStart();
     }
 
+    void OnDestroy() 
+    {
+        BeforeOnDestroy();
+    }
+
     /// <summary>
     /// 添加所有按钮的点击事件
     /// </summary>
@@ -64,11 +69,10 @@ public class UIBase : MonoBehaviour
         OnBtnClick(btn);
     }
 
-
-
-
+    
 
     protected virtual void OnAwake(){}
     protected virtual void OnStart(){}
+    protected virtual void BeforeOnDestroy(){}
     protected virtual void OnBtnClick(Button btn){}
 }

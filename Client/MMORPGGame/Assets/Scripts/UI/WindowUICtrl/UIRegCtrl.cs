@@ -22,6 +22,29 @@ using UnityEngine.UI;
 /// </summary>
 public class UIRegCtrl : UIWindowBase
 {
+    /// <summary>
+    /// 名称框
+    /// </summary>
+    [SerializeField]
+    private InputField m_InputUserName;
+    /// <summary>
+    /// 密码框
+    /// </summary>
+    [SerializeField]
+    private InputField m_InputPassword;
+
+    /// <summary>
+    /// 确认密码框
+    /// </summary>
+    [SerializeField]
+    private InputField m_InputPassword2;
+
+    /// <summary>
+    /// 输入提示
+    /// </summary>
+    [SerializeField]
+    private Text m_TxtTip;
+
     //第一种传入点击对象
     override protected void OnBtnClick(Button btn)
     {
@@ -34,16 +57,55 @@ public class UIRegCtrl : UIWindowBase
 
             case "BtnReg":
                 //直接注册
-                Debug.Log("注册游戏..");
+                Reg();
             break;
         }
     }
 
+    /// <summary>
+    /// 去登录窗口
+    /// </summary>
     private void ToLogin()
     {
-        Destroy(gameObject);
-        GameObject obj = WindowUIMgr.Instance.LoadWindow(WindowUIMgr.WindowUIType.Login);
+        this.Close();
+        m_NextOpenWindow = WindowUIType.Login;
     }
 
+
+    private void Reg()
+    {
+        string userName = m_InputUserName.text.Trim();
+        string password = m_InputPassword.text.Trim();
+        string password2 = m_InputPassword2.text.Trim();
+
+        if(string.IsNullOrEmpty(userName))
+        {
+            this.m_TxtTip.text = "请输入用户名";
+            return;
+        }
+
+        if(string.IsNullOrEmpty(password))
+        {
+            this.m_TxtTip.text = "请输入密码";
+            return;
+        }
+
+        if(string.IsNullOrEmpty(password2))
+        {
+            this.m_TxtTip.text = "请输入确认密码";
+            return;
+        }
+
+        if(password != password2)
+        {
+            this.m_TxtTip.text = "确认密码与密码不一致";
+            return;
+        }
+
+        PlayerPrefs.SetString(GlobalInit.MMO_USERNAME, userName);
+        PlayerPrefs.SetString(GlobalInit.MMO_PASSWORD, password);
+
+        SceneMgr.Instance.LoadToCity();
+    }
 
 }

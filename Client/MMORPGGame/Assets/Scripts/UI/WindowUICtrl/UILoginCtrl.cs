@@ -22,12 +22,24 @@ using UnityEngine.UI;
 /// </summary>
 public class UILoginCtrl : UIWindowBase
 {
-    // public delegate void OnClick(GameObject gb);
-    override protected void OnAwake()
-    {
-        base.OnAwake();
-    }
+    /// <summary>
+    /// 名称框
+    /// </summary>
+    [SerializeField]
+    private InputField m_InputUserName;
+    /// <summary>
+    /// 密码框
+    /// </summary>
+    [SerializeField]
+    private InputField m_InputPassword;
 
+    /// <summary>
+    /// 输入提示
+    /// </summary>
+    [SerializeField]
+    private Text m_TxtTip;
+
+    // public delegate void OnClick(GameObject gb);
     #region OnBtnClick 重写基类的虚方法
     /// <summary>
     /// 重写基类的虚方法
@@ -39,7 +51,7 @@ public class UILoginCtrl : UIWindowBase
         {
             case "BtnLogin":
                 //直接登录
-                Debug.Log("登录游戏");
+                Login();
             break;
 
             case "BtnToReg":
@@ -52,9 +64,43 @@ public class UILoginCtrl : UIWindowBase
 
     private void ToReg()
     {
-        Destroy(gameObject);
-        GameObject obj = WindowUIMgr.Instance.LoadWindow(WindowUIMgr.WindowUIType.Register);
+        this.Close();
+        m_NextOpenWindow = WindowUIType.Reg;
     }
+
+    private void Login()
+    {
+        string userName = this.m_InputUserName.text.Trim();
+        string password = this.m_InputPassword.text.Trim();
+
+        if(string.IsNullOrEmpty(userName))
+        {
+            this.m_TxtTip.text = "请输入用户名";
+            return;
+        }
+
+        if(string.IsNullOrEmpty(password))
+        {
+            this.m_TxtTip.text = "请输入密码";
+            return;
+        }
+
+        string oldUsername = PlayerPrefs.GetString(GlobalInit.MMO_USERNAME);
+        string oldPassword = PlayerPrefs.GetString(GlobalInit.MMO_PASSWORD);
+
+        if(oldUsername != userName || oldPassword != password)
+        {
+            m_TxtTip.text = "用户名或密码错误！！！";
+            return;
+        }
+        else
+        {
+            m_TxtTip.text = "";
+        }
+
+        SceneMgr.Instance.LoadToCity();
+    }
+
     
 
 }

@@ -25,13 +25,11 @@ public class LoginSceneCtrl : MonoBehaviour
         obj = SceneUIMgr.Instance.LoadSceneUI(SceneUIMgr.SceneUIType.Login);
     }
 
-    // Start is called before the first frame update
     void Start()
     {
         
     }
 
-    // Update is called once per frame
     void Update()
     {
         // if(Input.GetKeyUp(KeyCode.D))

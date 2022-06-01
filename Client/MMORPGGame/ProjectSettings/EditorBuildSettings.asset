@@ -6,8 +6,14 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scene/SceneMap/Login.unity
+    path: Assets/Scene/SceneMap/Scene_Init.unity
+    guid: e5ddf525126f46f4fa319530bc46ec32
+  - enabled: 1
+    path: Assets/Scene/SceneMap/Scene_Login.unity
     guid: 6628d93260f420a40ae194c15594bdf8
+  - enabled: 1
+    path: Assets/Scene/SceneMap/Scene_Loading.unity
+    guid: 0029dbbc04c976c4ea14d46dbe69a5f3
   - enabled: 1
     path: Assets/Scene/SceneMap/GameScene_ShanGu.unity
     guid: f96403e49583fdb499a7b7df4234af11

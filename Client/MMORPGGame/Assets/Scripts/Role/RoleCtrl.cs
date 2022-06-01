@@ -290,7 +290,7 @@ public class RoleCtrl : MonoBehaviour
     /// <summary>
     /// 上次的缩放系数
     /// </summary>
-    private float m_OldScaleMultiplier = 1.0f;
+    // private float m_OldScaleMultiplier = 1.0f;
 
 
     /// <summary>

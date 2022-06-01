@@ -15,138 +15,115 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-
+using DG.Tweening;
 
 /// <summary>
 /// 弹窗ui管理器
 /// </summary>
 public class WindowUIMgr : Singleton<WindowUIMgr>
 {
-    #region WindowUIType 窗口类型
-    /// <summary>
-    /// 窗口类型
-    /// </summary>
-    public enum WindowUIType
-    {
-        /// <summary>
-        /// 登录窗口
-        /// </summary>
-        Login,
-        /// <summary>
-        /// 注册窗口
-        /// </summary>
-        Register,
-
-
-    }
-    #endregion
-
-    #region WindowUIContainerType UI容器类型
-    /// <summary>
-    /// UI容器类型
-    /// </summary>
-    public enum WindowUIContainerType
-    {
-        TL,
-        TR,
-        BL,
-        BR,
-        Center,
-    }
-    #endregion
+    private IDictionary<WindowUIType, UIWindowBase> m_DicWindow = new Dictionary<WindowUIType, UIWindowBase>();
     
-    #region WindowShowStyle 窗口的打开方式
+    #region OpenWindow 打开窗口
     /// <summary>
-    /// 窗口打开方式
+    /// 打开窗口
     /// </summary>
-    public enum WindowShowStyle
-    {   
-        /// <summary>
-        /// 正常打开
-        /// </summary>
-        Normal,
-        /// <summary>
-        /// 从中间放大
-        /// </summary>
-        CenterToBig,
-        /// <summary>
-        /// 从上往下
-        /// </summary>
-        FromTop,
-        /// <summary>
-        /// 从下往上
-        /// </summary>
-        FromDown,
-        /// <summary>
-        /// 从左往右
-        /// </summary>
-        FromLeft,
-        /// <summary>
-        /// 从右往左
-        /// </summary>
-        FromRight,
-    }
-    #endregion
-    
-    #region LoadWindow 加载窗口
-    /// <summary>
-    /// 加载窗口
-    /// </summary>
-    public GameObject LoadWindow(WindowUIType uiType, WindowUIContainerType containerType = WindowUIContainerType.Center, WindowShowStyle showStyle = WindowShowStyle.Normal)
+    /// <param name="uiType">窗口类型</param>
+    /// <returns></returns>
+    public GameObject OpenWindow(WindowUIType uiType)
     {
+        if(uiType == WindowUIType.None)
+        {
+            return null;
+        }
+
         GameObject obj = null;
-        switch(uiType)
+        UIWindowBase windowBase;
+        if(!m_DicWindow.ContainsKey(uiType))
         {
-            case WindowUIType.Login:
-                obj = ResourcesMgr.Instance.Load(ResourcesMgr.ResourcesType.UIWindow, "PanelLogin", cache:true);
-            break;
+            //如果窗口没有创建
+            string panelName = string.Format("Panel{0}", uiType.ToString());
+            obj = ResourcesMgr.Instance.Load(ResourcesMgr.ResourcesType.UIWindow, panelName, cache:true);
+            if(obj == null) 
+                return null;
+            windowBase = obj.GetComponent<UIWindowBase>();
+            if(windowBase == null)
+                return null;
 
-            case WindowUIType.Register:
-                obj =ResourcesMgr.Instance.Load(ResourcesMgr.ResourcesType.UIWindow, "PanelReg", cache:true);
-            break;
+            m_DicWindow.Add(uiType, windowBase);
+            windowBase.WinUIType = uiType;
+
+            Transform transParent = null;
+            switch(windowBase.containerType)
+            {
+                case WindowUIContainerType.Center:
+                    transParent = SceneUIMgr.Instance.CurrentUIScene.ContainerCenter;
+                break;
+
+            }
+
+            obj.transform.SetParent(transParent);
+            obj.transform.localPosition = Vector3.zero;
+            obj.transform.localScale = Vector3.one;
+        }
+        else
+        {
+            obj = m_DicWindow[uiType].gameObject;
+            windowBase = obj.GetComponent<UIWindowBase>();
         }
 
-        Transform transParent = null;
-        switch(containerType)
-        {
-            case WindowUIContainerType.Center:
-                transParent = SceneUIMgr.Instance.CurrentUIScene.ContainerCenter;
-            break;
+        //层级管理(添加到父类容器之后再层级管理)
+        LayerUIMgr.Instance.SetLayer(obj);
 
-        }
-
-        obj.transform.parent = transParent;
-        obj.transform.localPosition = Vector3.zero;
-        obj.transform.localScale = Vector3.one;
-        //克隆完成之后先禁用，需要开始打开效果动画
+        //获得窗口之后先禁用，需要开始打开效果动画
         obj.SetActive(false);
-        StartShowWindow(obj, showStyle, true);
+        StartShowWindow(windowBase, true);
         return obj;
     }
     #endregion
 
-    private void StartShowWindow(GameObject obj, WindowShowStyle showStyle, bool isOpen)
+    #region OpenWindow 关闭窗口
+    /// <summary>
+    /// 关闭窗口
+    /// </summary>
+    /// <value></value>
+    public void CloseWindow(WindowUIType uiType)
     {
-        switch(showStyle)
+        if(m_DicWindow.ContainsKey(uiType))
+        {
+            // UIWindowBase windowBase;
+            // m_DicWindow.TryGetValue(uiType, out windowBase);
+            // StartShowWindow(windowBase, false);
+            StartShowWindow(m_DicWindow[uiType], false);
+        }
+
+    }
+    #endregion
+
+    /// <summary>
+    /// 开始打开窗口
+    /// </summary>
+    /// <param name="windowBase"></param>
+    /// <param name="isOpen">是否打开</param>
+    private void StartShowWindow(UIWindowBase windowBase, bool isOpen)
+    {
+        // Debug.Log("showStyle = " + showStyle);
+        switch(windowBase.showStyle)
         {
             case WindowShowStyle.Normal:
-                showNormal(obj, isOpen);
-            break;
+                showNormal(windowBase, isOpen);
+                break;
             case WindowShowStyle.CenterToBig:
-            
-            break;
+                showCenterToBig(windowBase, isOpen);
+                break;
             case WindowShowStyle.FromTop:
-            
-            break;
             case WindowShowStyle.FromDown:
-            
-            break;
             case WindowShowStyle.FromLeft:
-            
-            break;
             case WindowShowStyle.FromRight:
-            
-            break;
+                showFromDir(windowBase, windowBase.showStyle, isOpen);
+                break;
+            default:
+                break;
 
         }
     }
@@ -157,41 +134,118 @@ public class WindowUIMgr : Singleton<WindowUIMgr>
     /// 销毁窗口
     /// </summary>
     /// <param name="obj"></param>
-    private void DestroyWindow(GameObject obj)
+    private void DestroyWindow(UIWindowBase windowBase)
     {
-        GameObject.Destroy(obj);
+        Debug.Log("WindowUIMgr: destroyWindow");
+        m_DicWindow.Remove(windowBase.WinUIType);
+        GameObject.Destroy(windowBase.gameObject);
     }
 
-    private void showNormal(GameObject obj, bool isOpen)
+    /// <summary>
+    /// 正常打开
+    /// </summary>
+    /// <param name="windowBase"></param>
+    /// <param name="isOpen"></param>
+    private void showNormal(UIWindowBase windowBase, bool isOpen)
     {
         if(isOpen)
         {
-            obj.SetActive(true);
+            windowBase.gameObject.SetActive(true);
         }
         else
         {
-            DestroyWindow(obj);
+            DestroyWindow(windowBase);
         }
     }
 
-    #endregion
+    
 
     /// <summary>
     /// 中间变大
     /// </summary>
-    /// <param name="obj"></param>
+    /// <param name="windowBase"></param>
     /// <param name="isOpen"></param>
-    private void showCenterToBig(GameObject obj, bool isOpen)
+    private void showCenterToBig(UIWindowBase windowBase, bool isOpen)
     {
-
+        Vector3 startScale;
+        Vector3 endScale;
         if(isOpen)
         {
-            obj.SetActive(true);
+            startScale = Vector3.zero;
+            endScale = Vector3.one;
         }
         else
         {
-            DestroyWindow(obj);
+            startScale = Vector3.one;
+            endScale = Vector3.zero;
         }
+
+        windowBase.transform.localScale = startScale;
+        windowBase.transform.DOScale(endScale, windowBase.duration).SetEase(Ease.OutExpo).OnComplete(()=>{
+                                                    if(!isOpen)
+                                                    {
+                                                        DestroyWindow(windowBase);
+                                                    }
+                                                });
+        windowBase.gameObject.SetActive(true);
+
     }
+
+    /// <summary>
+    /// 从不同的方向打开
+    /// </summary>
+    /// <param name="windowBase"></param>
+    /// <param name="dirType">0=从上，1=从下，2=从左，3=从右</param>
+    /// <param name="isOpen"></param>
+    private void showFromDir(UIWindowBase windowBase, WindowShowStyle dirType, bool isOpen)
+    {
+        Vector3 startPos;
+        Vector3 endPos;
+        Vector3 fromPos;
+        switch(dirType)
+        {
+            case WindowShowStyle.FromTop:
+                fromPos = new Vector3(0, 1000, 0);
+                break;
+            case WindowShowStyle.FromDown:
+                fromPos = new Vector3(0, -1000, 0);
+                break;
+            case WindowShowStyle.FromLeft:
+                fromPos = new Vector3(-1400, 0, 0);
+                break;
+            case WindowShowStyle.FromRight:
+                fromPos = new Vector3(1400, 0, 0);
+                break;
+            default:
+                fromPos = new Vector3(0, 1000, 0);
+                break;
+        }
+
+        if(isOpen)
+        {
+            startPos = fromPos;
+            endPos = Vector3.zero;
+        }
+        else
+        {
+            startPos = Vector3.zero;
+            endPos = fromPos;
+        }
+
+        windowBase.transform.localPosition = startPos;
+        windowBase.transform.DOLocalMove(endPos, windowBase.duration).SetEase(Ease.OutExpo).OnComplete(()=>{
+                                                    if(!isOpen)
+                                                    {
+                                                        DestroyWindow(windowBase);
+                                                    }
+                                                });
+        
+
+        windowBase.gameObject.SetActive(true);
+
+    }
+
+    #endregion
+    
 
 }
