@@ -14,7 +14,7 @@ public class ScriptCreateInit : UnityEditor.AssetModificationProcessor
         {
             string strContent = File.ReadAllText(path);
             strContent = strContent.Replace("#AuthorName#", "FuChong").
-                                    Replace("#CompanyName#", "闲好网络").
+                                    Replace("#CompanyName#", "企业名称").
                                     Replace("#CreateTime#", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")).
                                     Replace("#Version#", "v.1.0");
             File.WriteAllText(path, strContent);
