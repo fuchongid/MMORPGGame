@@ -31,7 +31,12 @@ public class BoxCtrl : MonoBehaviour
     void OnDestroy() 
     {
         //移除对OnChange的监听
-        TestSceneCtrl.Instance.OnChange -= Change;
+        try
+        {
+
+            TestSceneCtrl.Instance.OnChange -= Change;
+        }
+        catch { }
     }
 
     private void Change()

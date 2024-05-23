@@ -7,15 +7,20 @@ public class BoxCtrl_1 : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        m_Collider = GetComponent<BoxCollider>();
     }
 
     private Vector3 m_TargetPos;
     private float m_Speed = 7.0f;
 
+    private BoxCollider m_Collider;
 
     // Update is called once per frame
     void Update()
     {
+
+        #region  箱子移动
+        /**
         if(Input.GetMouseButtonUp(0))
         {
             Debug.Log("点击屏幕");
@@ -30,7 +35,9 @@ public class BoxCtrl_1 : MonoBehaviour
                 if (hitInfo.collider.gameObject.name.Equals("Terrain", System.StringComparison.CurrentCultureIgnoreCase))
                 {
                     //接触点
-                    m_TargetPos = hitInfo.point;
+                    //m_TargetPos = hitInfo.point;
+                    m_TargetPos = Vector3.zero;
+                    m_TargetPos.Set(hitInfo.point.x, hitInfo.point.y + m_Collider.size.y * 0.5f, hitInfo.point.z);
 
 
                 }
@@ -53,6 +60,9 @@ public class BoxCtrl_1 : MonoBehaviour
             }
 
         }
+        */
+        #endregion
+
 
     }
 }
