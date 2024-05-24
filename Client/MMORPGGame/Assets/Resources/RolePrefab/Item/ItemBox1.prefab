@@ -225,7 +225,7 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Size: {x: 1.0516376, y: 1.0422425, z: 1.0301327}
-  m_Center: {x: 1.5456553, y: 0.0021082163, z: 0.002561152}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &4401459137636561486
 MonoBehaviour:
   m_ObjectHideFlags: 0

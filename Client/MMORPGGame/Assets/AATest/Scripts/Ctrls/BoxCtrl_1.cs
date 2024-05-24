@@ -1,21 +1,29 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class BoxCtrl_1 : MonoBehaviour
 {
-    // Start is called before the first frame update
+    public Action<GameObject> OnHit;
+
     void Start()
     {
-        m_Collider = GetComponent<BoxCollider>();
+        //m_Collider = GetComponent<BoxCollider>();
     }
 
-    private Vector3 m_TargetPos;
-    private float m_Speed = 7.0f;
+    public void Hit()
+    {
+        if(OnHit != null)
+        {
+            OnHit(gameObject);
+        }
+    }
 
-    private BoxCollider m_Collider;
+    //private Vector3 m_TargetPos;
+    //private float m_Speed = 7.0f;
+    //private BoxCollider m_Collider;
 
-    // Update is called once per frame
     void Update()
     {
 

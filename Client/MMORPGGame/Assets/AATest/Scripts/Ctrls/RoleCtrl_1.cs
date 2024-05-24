@@ -44,11 +44,54 @@ public class RoleCtrl_1 : MonoBehaviour
         //判断是否在地面，如果不在地面直接设置到地面为止
         if (!m_CharacterController.isGrounded)
         {
-            m_CharacterController.Move(transform.position + new Vector3(0, -1000, 0) - transform.position);
-            //m_CharacterController.Move(new Vector3(0, -1000, 0));
+            //m_CharacterController.Move(transform.position + new Vector3(0, -1000, 0) - transform.position);
+            m_CharacterController.Move(new Vector3(0, -1000, 0));
 
         }
 
+        //点击右键拾取道具
+        if (Input.GetMouseButtonUp(1))
+        {
+            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+            //点击一个
+            RaycastHit hit;
+            if (Physics.Raycast(ray, out hit, Mathf.Infinity, 1 << LayerMask.NameToLayer("Item")))
+            {
+                Debug.Log("找到了：" + hit.collider.gameObject.name);
+                BoxCtrl_1 boxCtrl = hit.collider.GetComponent<BoxCtrl_1>();
+                if(boxCtrl != null)
+                {
+                    boxCtrl.Hit();
+                }
+                
+            }
+
+            //点击多个
+            //RaycastHit[] hitArr = Physics.RaycastAll(ray, Mathf.Infinity, 1 << LayerMask.NameToLayer("Item"));
+            //if (hitArr.Length > 0)
+            //{
+            //    for (int i = 0; i < hitArr.Length; i++)
+            //    {
+            //        Debug.Log("找到了：" + hitArr[i].collider.gameObject.name);
+            //    }
+            //}
+
+            //球形范围检测
+            //Collider[] collliders = Physics.OverlapSphere(transform.position, 3, 1 << LayerMask.NameToLayer("Item"));
+            //if (collliders.Length > 0)
+            //{
+            //    for (int i = 0; i < collliders.Length; i++)
+            //    {
+            //        Collider collider = collliders[i];
+            //        Debug.Log("找到了：" + collider.gameObject.name);
+            //    }
+            //}
+
+        }
+
+
+
+        #region 点击屏幕
         //鼠标操作
         if (Input.GetMouseButtonUp(0))
         {
@@ -113,11 +156,19 @@ public class RoleCtrl_1 : MonoBehaviour
 
                 m_CharacterController.Move(direction * Time.deltaTime * m_Speed);
 
-
-
             }
 
         }
+        #endregion
+
 
     }
+
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, 3);
+
+    }
+
 }
