@@ -7,6 +7,10 @@ public class RoleCtrl_1 : MonoBehaviour
     void Start()
     {
         m_CharacterController = GetComponent<CharacterController>();
+        if(CameraCtrl_1.Instance != null)
+        {
+            CameraCtrl_1.Instance.Init();
+        }
     }
 
     /// <summary>
@@ -161,14 +165,57 @@ public class RoleCtrl_1 : MonoBehaviour
         }
         #endregion
 
+        CameraAutoFollow();
 
     }
 
-    private void OnDrawGizmos()
+    //摄像机自动跟随主角
+    private void CameraAutoFollow()
     {
-        Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(transform.position, 3);
+        if (CameraCtrl_1.Instance == null)
+            return;
+
+        CameraCtrl_1.Instance.transform.position = transform.position;
+
+        //CameraCtrl_1.Instance.AutoLookAt(gameObject.transform.position);
+
+
+        //操作
+        if (Input.GetKey(KeyCode.A))
+        {
+            CameraCtrl_1.Instance.SetCameraRotate(0);
+        }
+        else if (Input.GetKey(KeyCode.D))
+        {
+            CameraCtrl_1.Instance.SetCameraRotate(1);
+        }
+
+        if (Input.GetKey(KeyCode.S))
+        {
+            CameraCtrl_1.Instance.SetCameraUpAndDown(0);
+        }
+        else if (Input.GetKey(KeyCode.W))
+        {
+            CameraCtrl_1.Instance.SetCameraUpAndDown(1);
+        }
+
+        if (Input.GetKey(KeyCode.I))
+        {
+            CameraCtrl_1.Instance.SetCameraZoom(0);
+        }
+        else if (Input.GetKey(KeyCode.O))
+        {
+            CameraCtrl_1.Instance.SetCameraZoom(1);
+        }
+
 
     }
+
+    //private void OnDrawGizmos()
+    //{
+    //    Gizmos.color = Color.red;
+    //    Gizmos.DrawWireSphere(transform.position, 3);
+
+    //}
 
 }
