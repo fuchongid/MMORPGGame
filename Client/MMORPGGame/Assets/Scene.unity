@@ -131,6 +131,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 400000, guid: 96f4356a25e065446a6e8c4500a99fa0, type: 3}
+      propertyPath: m_RootOrder
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 400000, guid: 96f4356a25e065446a6e8c4500a99fa0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 7.92488003
       objectReference: {fileID: 0}
@@ -160,6 +164,55 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 96f4356a25e065446a6e8c4500a99fa0, type: 3}
+--- !u!1 &543845329
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 100000, guid: 96f4356a25e065446a6e8c4500a99fa0, type: 3}
+  m_PrefabInstance: {fileID: 153658089}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 543845330}
+  - component: {fileID: 543845331}
+  m_Layer: 0
+  m_Name: Finger Gestures Initializer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &543845330
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 400000, guid: 96f4356a25e065446a6e8c4500a99fa0, type: 3}
+  m_PrefabInstance: {fileID: 153658089}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 543845329}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 7.92488, y: 0.07614136, z: -13.81292}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_RootOrder: 2
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &543845331
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 11400000, guid: 96f4356a25e065446a6e8c4500a99fa0, type: 3}
+  m_PrefabInstance: {fileID: 153658089}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 543845329}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8245b5a1189874a45acaaa457982787a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  editorGestures: {fileID: 11400000, guid: 0db729b87c6f49947938f8d8f0bc66a2, type: 3}
+  desktopGestures: {fileID: 11400000, guid: 0db729b87c6f49947938f8d8f0bc66a2, type: 3}
+  iosGestures: {fileID: 11400000, guid: 25a1ca465418dc74fbf93d1ea113c68f, type: 3}
+  androidGestures: {fileID: 11400000, guid: 25a1ca465418dc74fbf93d1ea113c68f, type: 3}
+  makePersistent: 1
 --- !u!1 &798470282
 GameObject:
   m_ObjectHideFlags: 0
@@ -190,6 +243,7 @@ Transform:
   m_LocalRotation: {x: -0.19282387, y: -0.0018818363, z: -0.9811849, w: 0.009575732}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_RootOrder: 0
@@ -205,6 +259,7 @@ MeshRenderer:
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
   m_MotionVectors: 1
   m_LightProbeUsage: 0
   m_ReflectionProbeUsage: 1
@@ -297,6 +352,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.600626, z: -3.764082}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_RootOrder: 3
@@ -387,6 +443,7 @@ Transform:
   m_LocalRotation: {x: 0.40821794, y: -0.23456973, z: 0.109381676, w: 0.87542605}
   m_LocalPosition: {x: -0.18355465, y: -2.9611275, z: -0.00000023841858}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_RootOrder: 1

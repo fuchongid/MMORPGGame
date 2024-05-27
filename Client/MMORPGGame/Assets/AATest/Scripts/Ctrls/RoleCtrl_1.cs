@@ -154,7 +154,7 @@ public class RoleCtrl_1 : MonoBehaviour
                     //    m_RotationOver = true;
                     //}
 
-                    Debug.Log("m_RotationSpeed = " + m_RotationSpeed);
+                    //Debug.Log("m_RotationSpeed = " + m_RotationSpeed);
 
                 }
 

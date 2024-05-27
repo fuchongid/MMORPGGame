@@ -44,8 +44,8 @@ public class RoleCtrl : MonoBehaviour
         }
 
         //创建手势识别对象
-        CreateTapGesture();         //单击
-        CreateLongPressGesture();   //长按滑动
+        //CreateTapGesture();         //单击
+        //CreateLongPressGesture();   //长按滑动
         // CreateScaleGesture();       //缩放
     }
 
@@ -314,63 +314,63 @@ public class RoleCtrl : MonoBehaviour
     /// <summary>
     /// 创建单击手势识别器
     /// </summary>
-    private void CreateTapGesture()
-    {
-        tapGesture = new TapGestureRecognizer();
-        tapGesture.StateUpdated += TapGestureCallback;
-        //当检测到有两根手指的时候单手势失效
-        // tapGesture.RequireGestureRecognizerToFail = doubleTapGesture;
-        FingersScript.Instance.AddGesture(tapGesture);
+    //private void CreateTapGesture()
+    //{
+    //    tapGesture = new TapGestureRecognizer();
+    //    tapGesture.StateUpdated += TapGestureCallback;
+    //    //当检测到有两根手指的时候单手势失效
+    //    // tapGesture.RequireGestureRecognizerToFail = doubleTapGesture;
+    //    FingersScript.Instance.AddGesture(tapGesture);
 
-    }
+    //}
 
-    private void TapGestureCallback(GestureRecognizer gesture)
-    {
-        // Debug.Log("手势状态：" + gesture.State);
-        // if (gesture.State == GestureRecognizerState.Ended)
-        // {
-        //      DebugText("Tapped at {0}, {1}", gesture.FocusX, gesture.FocusY);
-        // }
+    //private void TapGestureCallback(GestureRecognizer gesture)
+    //{
+    //    // Debug.Log("手势状态：" + gesture.State);
+    //    // if (gesture.State == GestureRecognizerState.Ended)
+    //    // {
+    //    //      DebugText("Tapped at {0}, {1}", gesture.FocusX, gesture.FocusY);
+    //    // }
 
-        if (gesture.State == GestureRecognizerState.Ended)
-        {
-            SetRoleMoveTarget();
-        }
+    //    if (gesture.State == GestureRecognizerState.Ended)
+    //    {
+    //        SetRoleMoveTarget();
+    //    }
 
-    }
+    //}
 
 
-    private void LongPressGestureCallback(GestureRecognizer gesture)
-    {
-        if (gesture.State == GestureRecognizerState.Began)
-        {
-            DebugText("长按开始: {0}, {1}", gesture.FocusX, gesture.FocusY);
-            BeginDrag(gesture.FocusX, gesture.FocusY);
-        }
-        else if (gesture.State == GestureRecognizerState.Executing)
-        {
-            DebugText("长按移动: {0}, {1}", gesture.FocusX, gesture.FocusY);
-            DragTo(gesture.FocusX, gesture.FocusY);
-        }
-        else if (gesture.State == GestureRecognizerState.Ended)
-        {
-            DebugText("长按结束: {0}, {1}, delta: {2}, {3}", gesture.FocusX, gesture.FocusY, gesture.DeltaX, gesture.DeltaY);
-            EndDrag(longPressGesture.VelocityX, longPressGesture.VelocityY);
-        }
-    }
+    //private void LongPressGestureCallback(GestureRecognizer gesture)
+    //{
+    //    if (gesture.State == GestureRecognizerState.Began)
+    //    {
+    //        DebugText("长按开始: {0}, {1}", gesture.FocusX, gesture.FocusY);
+    //        BeginDrag(gesture.FocusX, gesture.FocusY);
+    //    }
+    //    else if (gesture.State == GestureRecognizerState.Executing)
+    //    {
+    //        DebugText("长按移动: {0}, {1}", gesture.FocusX, gesture.FocusY);
+    //        DragTo(gesture.FocusX, gesture.FocusY);
+    //    }
+    //    else if (gesture.State == GestureRecognizerState.Ended)
+    //    {
+    //        DebugText("长按结束: {0}, {1}, delta: {2}, {3}", gesture.FocusX, gesture.FocusY, gesture.DeltaX, gesture.DeltaY);
+    //        EndDrag(longPressGesture.VelocityX, longPressGesture.VelocityY);
+    //    }
+    //}
 
     /// <summary>
     /// 长按手势识别器(拖拽)
     /// </summary>
-    private void CreateLongPressGesture()
-    {
-        longPressGesture = new LongPressGestureRecognizer();
-        longPressGesture.MaximumNumberOfTouchesToTrack = 1;
-        //按住到可以移动间隔时间
-        longPressGesture.MinimumDurationSeconds = 0.1f;
-        longPressGesture.StateUpdated += LongPressGestureCallback;
-        FingersScript.Instance.AddGesture(longPressGesture);
-    }
+    //private void CreateLongPressGesture()
+    //{
+    //    longPressGesture = new LongPressGestureRecognizer();
+    //    longPressGesture.MaximumNumberOfTouchesToTrack = 1;
+    //    //按住到可以移动间隔时间
+    //    longPressGesture.MinimumDurationSeconds = 0.1f;
+    //    longPressGesture.StateUpdated += LongPressGestureCallback;
+    //    FingersScript.Instance.AddGesture(longPressGesture);
+    //}
 
     private void BeginDrag(float screenX, float screenY)
     {
