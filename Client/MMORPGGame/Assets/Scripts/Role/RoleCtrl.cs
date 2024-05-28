@@ -15,7 +15,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using DigitalRubyShared;
 
 public class RoleCtrl : MonoBehaviour
 {
@@ -296,7 +295,7 @@ public class RoleCtrl : MonoBehaviour
     /// <summary>
     /// 单击手势识别器对象
     /// </summary>
-    private TapGestureRecognizer tapGesture;
+    //private TapGestureRecognizer tapGesture;
     /// <summary>
     /// 双击手势识别器对象
     /// </summary>
@@ -304,7 +303,7 @@ public class RoleCtrl : MonoBehaviour
     /// <summary>
     /// 长按手势对象
     /// </summary>
-    private LongPressGestureRecognizer longPressGesture;
+    //private LongPressGestureRecognizer longPressGesture;
     /// <summary>
     /// 缩放手势识别器对象
     /// </summary>

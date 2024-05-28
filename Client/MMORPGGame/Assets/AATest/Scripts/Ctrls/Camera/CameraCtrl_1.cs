@@ -50,6 +50,18 @@ public class CameraCtrl_1 : MonoBehaviour
     }
 
     /// <summary>
+    /// 摄像机旋转
+    /// </summary>
+    public void CameraRotate(Vector2 mouseLook)
+    {
+        //左右  Vector3.up:围绕y轴旋转
+        transform.localRotation = Quaternion.AngleAxis(-mouseLook.x, Vector3.up);
+        //上下
+        m_CameraUpAndDown.transform.localRotation = Quaternion.AngleAxis(-mouseLook.y, Vector3.right);
+
+    }
+
+    /// <summary>
     /// 摄像机左右旋转
     /// </summary>
     /// <param name="type">0=左， 1 = 右</param>
