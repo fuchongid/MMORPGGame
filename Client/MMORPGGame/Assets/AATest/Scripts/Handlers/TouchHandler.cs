@@ -2,15 +2,11 @@ using UnityEngine;
 
 public class TouchHandler : MonoBehaviour
 {
-    /// <summary>
-    /// 手指上一次的位置
-    /// </summary>
-    private Vector2 m_OldFingerPos;
-    /// <summary>
-    /// 手指滑动方向
-    /// </summary>
-    private Vector2 m_Dir;
+    private Vector2 m_TempFingerPos1;
+    private Vector2 m_TempFingerPos2;
 
+    private Vector2 m_OldFingerPos1;
+    private Vector2 m_OldFingerPos2;
 
 
     private void DebugText(string text, params object[] format)
@@ -51,6 +47,41 @@ public class TouchHandler : MonoBehaviour
     //鼠标滚轮操作
     private void MouseWheelRolling()
     {
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
+        if(Input.GetAxis("Mouse ScrollWheel") < 0)
+        {
+            CameraCtrl_1.Instance.SetCameraZoom(CameraCtrl_1.ZoomType.IN);
+        }
+        else if (Input.GetAxis("Mouse ScrollWheel") > 0)
+        {
+            CameraCtrl_1.Instance.SetCameraZoom(CameraCtrl_1.ZoomType.OUT);
+
+        }
+
+#elif UNITY_ANDROID || UNITY_IPHONE
+        //
+        if (Input.touchCount >  1)
+        {
+            if(Input.GetTouch(0).phase == TouchPhase.Moved || Input.GetTouch(1).phase == TouchPhase.Moved)
+            {
+                m_TempFingerPos1 = Input.GetTouch(0).position;
+                m_TempFingerPos2 = Input.GetTouch(1).position;
+
+                float value = Vector2.Distance(m_OldFingerPos1, m_OldFingerPos2) - Vector2.Distance(m_TempFingerPos1, m_TempFingerPos2);
+                if (value < 0)
+                {
+                    //放大
+                    CameraCtrl_1.Instance.SetCameraZoom(CameraCtrl_1.ZoomType.IN);
+                }
+                else
+                {
+                    //缩小
+                    CameraCtrl_1.Instance.SetCameraZoom(CameraCtrl_1.ZoomType.OUT);
+                }
+            }
+        }
+#endif
+
 
     }
 

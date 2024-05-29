@@ -9,6 +9,15 @@ public class CameraCtrl_1 : MonoBehaviour
 {
     public static CameraCtrl_1 Instance;
 
+    /// <summary>
+    /// 缩放方式
+    /// </summary>
+    public enum ZoomType
+    {
+        IN,
+        OUT
+    }
+
     [SerializeField]
     /// <summary>
     /// camera 上下移动控制
@@ -25,15 +34,17 @@ public class CameraCtrl_1 : MonoBehaviour
     /// </summary>
     private Transform m_CamerContainer;
 
+    [SerializeField]
     /// <summary>
     /// 摄像机旋转速度
     /// </summary>
     private float rotateSpeed = 20f;
 
+    [SerializeField]
     /// <summary>
     /// 摄像机缩放速度
     /// </summary>
-    private float zoomSpeed = 5f;
+    private float zoomSpeed = 20f;
 
     private void Awake()
     {
@@ -85,9 +96,9 @@ public class CameraCtrl_1 : MonoBehaviour
     /// 摄像机缩放
     /// </summary>
     /// <param name="type">0=近， 1 = 远</param>
-    public void SetCameraZoom(int type)
+    public void SetCameraZoom(ZoomType type)
     {
-        m_CamerContainer.transform.Translate(Vector3.forward * Time.deltaTime * (type == 0 ? -zoomSpeed : zoomSpeed));
+        m_CamerContainer.transform.Translate(Vector3.forward * Time.deltaTime * (type == ZoomType.OUT ? -zoomSpeed : zoomSpeed));
         m_CamerContainer.transform.localPosition = new Vector3(0, 0, Mathf.Clamp(m_CamerContainer.transform.localPosition.z, -7f, -3f));
     }
 

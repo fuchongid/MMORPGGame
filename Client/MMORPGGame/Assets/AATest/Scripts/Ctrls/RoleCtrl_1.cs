@@ -201,11 +201,11 @@ public class RoleCtrl_1 : MonoBehaviour
 
         if (Input.GetKey(KeyCode.I))
         {
-            CameraCtrl_1.Instance.SetCameraZoom(0);
+            CameraCtrl_1.Instance.SetCameraZoom(CameraCtrl_1.ZoomType.IN);
         }
         else if (Input.GetKey(KeyCode.O))
         {
-            CameraCtrl_1.Instance.SetCameraZoom(1);
+            CameraCtrl_1.Instance.SetCameraZoom(CameraCtrl_1.ZoomType.OUT);
         }
 
 
