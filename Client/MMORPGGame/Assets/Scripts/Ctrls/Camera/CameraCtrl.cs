@@ -5,9 +5,9 @@ using UnityEngine;
 /// <summary>
 /// Camera 控制器
 /// </summary>
-public class CameraCtrl_1 : MonoBehaviour
+public class CameraCtrl : MonoBehaviour
 {
-    public static CameraCtrl_1 Instance;
+    public static CameraCtrl Instance;
 
     /// <summary>
     /// 缩放方式

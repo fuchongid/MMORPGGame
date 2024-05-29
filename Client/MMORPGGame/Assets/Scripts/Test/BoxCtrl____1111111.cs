@@ -16,7 +16,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class BoxCtrl : MonoBehaviour
+public class BoxCtrl____1111111 : MonoBehaviour
 {
     /// <summary>
     /// 声明一个委托

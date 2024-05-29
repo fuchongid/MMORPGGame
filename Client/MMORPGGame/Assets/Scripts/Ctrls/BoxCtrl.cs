@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class BoxCtrl_1 : MonoBehaviour
+public class BoxCtrl : MonoBehaviour
 {
     public Action<GameObject> OnHit;
 

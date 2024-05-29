@@ -43,6 +43,7 @@ public class TouchHandler : MonoBehaviour
 
     }
 
+    
     //--------------------
     //鼠标滚轮操作
     private void MouseWheelRolling()
@@ -50,11 +51,11 @@ public class TouchHandler : MonoBehaviour
 #if UNITY_EDITOR || UNITY_STANDALONE_WIN
         if(Input.GetAxis("Mouse ScrollWheel") < 0)
         {
-            CameraCtrl_1.Instance.SetCameraZoom(CameraCtrl_1.ZoomType.IN);
+            CameraCtrl.Instance.SetCameraZoom(CameraCtrl.ZoomType.IN);
         }
         else if (Input.GetAxis("Mouse ScrollWheel") > 0)
         {
-            CameraCtrl_1.Instance.SetCameraZoom(CameraCtrl_1.ZoomType.OUT);
+            CameraCtrl.Instance.SetCameraZoom(CameraCtrl.ZoomType.OUT);
 
         }
 
@@ -71,12 +72,12 @@ public class TouchHandler : MonoBehaviour
                 if (value < 0)
                 {
                     //放大
-                    CameraCtrl_1.Instance.SetCameraZoom(CameraCtrl_1.ZoomType.IN);
+                    CameraCtrl.Instance.SetCameraZoom(CameraCtrl.ZoomType.IN);
                 }
                 else
                 {
                     //缩小
-                    CameraCtrl_1.Instance.SetCameraZoom(CameraCtrl_1.ZoomType.OUT);
+                    CameraCtrl.Instance.SetCameraZoom(CameraCtrl.ZoomType.OUT);
                 }
             }
         }
@@ -134,7 +135,7 @@ public class TouchHandler : MonoBehaviour
 
         mouseLook += input * sensitivity;
 
-        CameraCtrl_1.Instance.CameraRotate(mouseLook);
+        CameraCtrl.Instance.CameraRotate(mouseLook);
     }
 
     //private void DragTo(float screenX, float screenY)
@@ -152,25 +153,25 @@ public class TouchHandler : MonoBehaviour
     //    {
     //        //向左
     //        Debug.Log("向左");
-    //        CameraCtrl_1.Instance.SetCameraRotate(0);
+    //        CameraCtrl.Instance.SetCameraRotate(0);
     //    }
     //    else if (m_Dir.y > m_Dir.x && m_Dir.y < -m_Dir.x)
     //    {
     //        //向右
     //        Debug.Log("向右");
-    //        CameraCtrl_1.Instance.SetCameraRotate(1);
+    //        CameraCtrl.Instance.SetCameraRotate(1);
     //    }
     //    else if (m_Dir.y > m_Dir.x && m_Dir.y > -m_Dir.x)
     //    {
     //        //向上
     //        Debug.Log("向上");
-    //        CameraCtrl_1.Instance.SetCameraUpAndDown(0);
+    //        CameraCtrl.Instance.SetCameraUpAndDown(0);
     //    }
     //    else
     //    {
     //        //向下
     //        Debug.Log("向下");
-    //        CameraCtrl_1.Instance.SetCameraUpAndDown(1);
+    //        CameraCtrl.Instance.SetCameraUpAndDown(1);
     //    }
 
     //}

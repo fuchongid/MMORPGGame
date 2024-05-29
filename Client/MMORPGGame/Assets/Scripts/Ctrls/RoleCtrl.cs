@@ -2,14 +2,14 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class RoleCtrl_1 : MonoBehaviour
+public class RoleCtrl : MonoBehaviour
 {
     void Start()
     {
         m_CharacterController = GetComponent<CharacterController>();
-        if(CameraCtrl_1.Instance != null)
+        if(CameraCtrl.Instance != null)
         {
-            CameraCtrl_1.Instance.Init();
+            CameraCtrl.Instance.Init();
         }
     }
 
@@ -62,7 +62,7 @@ public class RoleCtrl_1 : MonoBehaviour
             if (Physics.Raycast(ray, out hit, Mathf.Infinity, 1 << LayerMask.NameToLayer("Item")))
             {
                 Debug.Log("找到了：" + hit.collider.gameObject.name);
-                BoxCtrl_1 boxCtrl = hit.collider.GetComponent<BoxCtrl_1>();
+                BoxCtrl boxCtrl = hit.collider.GetComponent<BoxCtrl>();
                 if(boxCtrl != null)
                 {
                     boxCtrl.Hit();
@@ -172,40 +172,40 @@ public class RoleCtrl_1 : MonoBehaviour
     //摄像机自动跟随主角
     private void CameraAutoFollow()
     {
-        if (CameraCtrl_1.Instance == null)
+        if (CameraCtrl.Instance == null)
             return;
 
-        CameraCtrl_1.Instance.transform.position = transform.position;
+        CameraCtrl.Instance.transform.position = transform.position;
 
-        //CameraCtrl_1.Instance.AutoLookAt(gameObject.transform.position);
+        //CameraCtrl.Instance.AutoLookAt(gameObject.transform.position);
 
 
         //操作
         if (Input.GetKey(KeyCode.A))
         {
-            CameraCtrl_1.Instance.SetCameraRotate(0);
+            CameraCtrl.Instance.SetCameraRotate(0);
         }
         else if (Input.GetKey(KeyCode.D))
         {
-            CameraCtrl_1.Instance.SetCameraRotate(1);
+            CameraCtrl.Instance.SetCameraRotate(1);
         }
 
         if (Input.GetKey(KeyCode.S))
         {
-            CameraCtrl_1.Instance.SetCameraUpAndDown(0);
+            CameraCtrl.Instance.SetCameraUpAndDown(0);
         }
         else if (Input.GetKey(KeyCode.W))
         {
-            CameraCtrl_1.Instance.SetCameraUpAndDown(1);
+            CameraCtrl.Instance.SetCameraUpAndDown(1);
         }
 
         if (Input.GetKey(KeyCode.I))
         {
-            CameraCtrl_1.Instance.SetCameraZoom(CameraCtrl_1.ZoomType.IN);
+            CameraCtrl.Instance.SetCameraZoom(CameraCtrl.ZoomType.IN);
         }
         else if (Input.GetKey(KeyCode.O))
         {
-            CameraCtrl_1.Instance.SetCameraZoom(CameraCtrl_1.ZoomType.OUT);
+            CameraCtrl.Instance.SetCameraZoom(CameraCtrl.ZoomType.OUT);
         }
 
 

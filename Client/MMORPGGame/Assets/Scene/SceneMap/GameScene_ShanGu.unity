@@ -22077,12 +22077,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 961500396}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 082ad362b3090b647a167d884cf0ad6d, type: 3}
+  m_Script: {fileID: 11500000, guid: d245fca2f2f1c344d9144a6b3d1707d3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   m_CameraUpAndDown: {fileID: 1459171466}
   m_CameraZoomContainer: {fileID: 13298406}
-  m_CameraContainer: {fileID: 1927896145}
+  m_CamerContainer: {fileID: 1927896145}
+  rotateSpeed: 20
+  zoomSpeed: 20
 --- !u!1 &964834945
 GameObject:
   m_ObjectHideFlags: 0
@@ -26996,7 +26998,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1130511325}
-  - component: {fileID: 1130511324}
   m_Layer: 0
   m_Name: SceneCtrl
   m_TagString: Untagged
@@ -27004,20 +27005,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1130511324
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1130511323}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ad2ad568b9c8acc4795562c564b02411, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  transCreateBox: {fileID: 1171795352}
-  boxContainer: {fileID: 1762165123}
 --- !u!4 &1130511325
 Transform:
   m_ObjectHideFlags: 0
@@ -35292,10 +35279,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1493233242}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3368211c55d9bc04ea9684c5459748f5, type: 3}
+  m_Script: {fileID: 11500000, guid: 2e4a1f22d923acf4fb2fea5176d71623, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Speed: 10
 --- !u!1 &1496337847
 GameObject:
   m_ObjectHideFlags: 0
@@ -37975,18 +37961,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08baa3d19a3754108af85534c7824251, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  EnableMultiTouch: 1
-  TreatMousePointerAsFinger: 1
-  TreatMouseWheelAsFingers: 1
-  SimulateMouseWithTouches: 1
-  ProcessUnityTouches: 1
-  RequireControlKeyForMouseZoom: 1
-  MouseDistanceInUnitsForScaleAndRotate: 1
-  MouseWheelDeltaMultiplier: 0.1
-  PassThroughObjects: []
-  AutoAddRequiredComponents: 1
-  DefaultDPI: 200
-  LevelUnloadOption: 2
 --- !u!4 &1607592953
 Transform:
   m_ObjectHideFlags: 0
