@@ -66,7 +66,7 @@ public class TestSceneCtrl : MonoBehaviour
 
     void Start()
     {
-        m_BoxPrefab = Resources.Load("RolePrefab/Item/ItemBox1") as GameObject;
+        m_BoxPrefab = Resources.Load("Prefabs/Items/Box") as GameObject;
         // Debug.Log("m_BoxPrefab:" + m_BoxPrefab);
         m_PreCount = PlayerPrefs.GetInt(m_BoxKey, 0);
     }
@@ -90,7 +90,10 @@ public class TestSceneCtrl : MonoBehaviour
                 //克隆
                 GameObject objClone = Instantiate(m_BoxPrefab);
                 objClone.transform.parent = boxContainer;
-                objClone.transform.position = transCreateBox.transform.TransformPoint(new Vector3(Random.Range(-0.5f, 0.5f), 0, Random.Range(-0.5f, 0.5f)));
+                //objClone.transform.position = transCreateBox.transform.TransformPoint(new Vector3(Random.Range(-0.5f, 0.5f), 0, Random.Range(-0.5f, 0.5f)));
+                objClone.transform.localPosition = new Vector3(Random.Range(-0.5f, 0.5f), 0, Random.Range(-0.5f, 0.5f));
+                //Debug.LogFormat("箱子位置:{0}", objClone.transform.position);
+                
                 BoxCtrl boxCtrl = objClone.GetComponent<BoxCtrl>();
                 if(boxCtrl != null)
                 {
