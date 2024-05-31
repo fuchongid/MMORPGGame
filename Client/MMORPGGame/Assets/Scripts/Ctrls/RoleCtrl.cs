@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class RoleCtrl : MonoBehaviour
 {
@@ -53,6 +54,10 @@ public class RoleCtrl : MonoBehaviour
 
         }
 
+
+
+
+
         //点击右键拾取道具
         if (Input.GetMouseButtonUp(1))
         {
@@ -93,6 +98,25 @@ public class RoleCtrl : MonoBehaviour
 
         }
 
+        OnPlayerClickGround();
+        
+
+        CameraAutoFollow();
+
+    }
+
+
+    private void OnPlayerClickGround()
+    {
+        //判断点击到ui对象了
+        if (EventSystem.current.IsPointerOverGameObject())
+        {
+            //点击ui对象
+            //Debug.Log("点击到UI");
+            return;
+        }
+
+
 
 
         #region 点击屏幕
@@ -113,12 +137,12 @@ public class RoleCtrl : MonoBehaviour
                     //接触点
                     //m_TargetPos = hitInfo.point;
                     m_TargetPos = Vector3.zero;
-                    m_TargetPos.Set(hitInfo.point.x, hitInfo.point.y , hitInfo.point.z);
+                    m_TargetPos.Set(hitInfo.point.x, hitInfo.point.y, hitInfo.point.z);
                     m_RotationSpeed = 0;
                 }
             }
         }
-        
+
 
         if (m_TargetPos != Vector3.zero)
         {
@@ -164,9 +188,6 @@ public class RoleCtrl : MonoBehaviour
 
         }
         #endregion
-
-        CameraAutoFollow();
-
     }
 
     //摄像机自动跟随主角
@@ -211,11 +232,10 @@ public class RoleCtrl : MonoBehaviour
 
     }
 
-    //private void OnDrawGizmos()
-    //{
-    //    Gizmos.color = Color.red;
-    //    Gizmos.DrawWireSphere(transform.position, 3);
-
-    //}
+    private void OnDrawGizmos()
+    {
+        //Gizmos.color = Color.red;
+        //Gizmos.DrawWireSphere(transform.position, 3);
+    }
 
 }

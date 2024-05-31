@@ -55,7 +55,7 @@ public class LoadingSceneCtrl : MonoBehaviour
                 strSceneName = "Scene_Login";
                 break;
             case SceneType.City:
-                strSceneName = "GameScene_ShanGu";
+                strSceneName = "Scene_Main_City";
                 break;
         }
 

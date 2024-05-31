@@ -67,6 +67,7 @@ public class UIBase : MonoBehaviour
     private void OnClick(Button btn)
     {
         OnBtnClick(btn);
+
     }
 
     
@@ -75,4 +76,5 @@ public class UIBase : MonoBehaviour
     protected virtual void OnStart(){}
     protected virtual void BeforeOnDestroy(){}
     protected virtual void OnBtnClick(Button btn){}
+
 }
