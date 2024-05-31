@@ -61,8 +61,9 @@ public class SceneUIMgr : Singleton<SceneUIMgr>
             
             break;
             case SceneUIType.MainCity:
-
-            break;
+                obj = ResourcesMgr.Instance.Load(ResourcesMgr.ResourcesType.UIScene, "UICanvas_City");
+                CurrentUIScene = obj.GetComponent<UISceneCityCtrl>();
+                break;
         }
 
         return obj;

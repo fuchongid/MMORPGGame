@@ -107,8 +107,8 @@ public class WindowUIMgr : Singleton<WindowUIMgr>
     /// <param name="isOpen">是否打开</param>
     private void StartShowWindow(UIWindowBase windowBase, bool isOpen)
     {
-        // Debug.Log("showStyle = " + showStyle);
-        switch(windowBase.showStyle)
+        Debug.Log("isOpen = " + isOpen);
+        switch (windowBase.showStyle)
         {
             case WindowShowStyle.Normal:
                 showNormal(windowBase, isOpen);

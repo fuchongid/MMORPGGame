@@ -46,6 +46,10 @@ public enum WindowUIType
     /// 注册窗口
     /// </summary>
     Reg,
+    /// <summary>
+    /// 角色界面
+    /// </summary>
+    RoleInfo
 
 
 }
