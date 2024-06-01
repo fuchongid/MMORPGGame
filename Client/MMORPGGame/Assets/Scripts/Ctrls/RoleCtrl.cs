@@ -39,7 +39,9 @@ public class RoleCtrl : MonoBehaviour
     /// 转身的目标方向
     /// </summary>
     private Quaternion m_TargetQuaternion;
-        
+
+    [SerializeField]
+    private Animator m_Animator;
 
     void Update()
     {
@@ -99,9 +101,30 @@ public class RoleCtrl : MonoBehaviour
         }
 
         OnPlayerClickGround();
-        
-
         CameraAutoFollow();
+
+        //动画控制
+        animatorCtrl();
+    }
+
+    //动画播放
+    private void animatorCtrl()
+    {
+        if (!m_Animator)
+            return;
+
+        if(Input.GetKeyDown(KeyCode.W))
+        {
+            Debug.Log("press w down");
+            m_Animator.SetBool("isRun", true);
+        }
+
+        if (Input.GetKeyUp(KeyCode.W))
+        {
+            Debug.Log("press w up");
+            m_Animator.SetBool("isRun", false);
+        }
+
 
     }
 
@@ -115,9 +138,6 @@ public class RoleCtrl : MonoBehaviour
             //Debug.Log("点击到UI");
             return;
         }
-
-
-
 
         #region 点击屏幕
         //鼠标操作
@@ -202,32 +222,32 @@ public class RoleCtrl : MonoBehaviour
 
 
         //操作
-        if (Input.GetKey(KeyCode.A))
-        {
-            CameraCtrl.Instance.SetCameraRotate(0);
-        }
-        else if (Input.GetKey(KeyCode.D))
-        {
-            CameraCtrl.Instance.SetCameraRotate(1);
-        }
+        //if (Input.GetKey(KeyCode.A))
+        //{
+        //    CameraCtrl.Instance.SetCameraRotate(0);
+        //}
+        //else if (Input.GetKey(KeyCode.D))
+        //{
+        //    CameraCtrl.Instance.SetCameraRotate(1);
+        //}
 
-        if (Input.GetKey(KeyCode.S))
-        {
-            CameraCtrl.Instance.SetCameraUpAndDown(0);
-        }
-        else if (Input.GetKey(KeyCode.W))
-        {
-            CameraCtrl.Instance.SetCameraUpAndDown(1);
-        }
+        //if (Input.GetKey(KeyCode.S))
+        //{
+        //    CameraCtrl.Instance.SetCameraUpAndDown(0);
+        //}
+        //else if (Input.GetKey(KeyCode.W))
+        //{
+        //    CameraCtrl.Instance.SetCameraUpAndDown(1);
+        //}
 
-        if (Input.GetKey(KeyCode.I))
-        {
-            CameraCtrl.Instance.SetCameraZoom(CameraCtrl.ZoomType.IN);
-        }
-        else if (Input.GetKey(KeyCode.O))
-        {
-            CameraCtrl.Instance.SetCameraZoom(CameraCtrl.ZoomType.OUT);
-        }
+        //if (Input.GetKey(KeyCode.I))
+        //{
+        //    CameraCtrl.Instance.SetCameraZoom(CameraCtrl.ZoomType.IN);
+        //}
+        //else if (Input.GetKey(KeyCode.O))
+        //{
+        //    CameraCtrl.Instance.SetCameraZoom(CameraCtrl.ZoomType.OUT);
+        //}
 
 
     }
