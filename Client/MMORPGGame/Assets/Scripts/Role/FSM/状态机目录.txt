@@ -1,0 +1,2 @@
+State 状态类文件夹
+RoleFSMMgr.cs   有限状态机管理器

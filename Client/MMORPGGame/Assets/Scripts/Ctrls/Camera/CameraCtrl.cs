@@ -113,14 +113,14 @@ public class CameraCtrl : MonoBehaviour
 
     private void OnDrawGizmos()
     {
-        Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(transform.position, 15f);
+        //Gizmos.color = Color.red;
+        //Gizmos.DrawWireSphere(transform.position, 15f);
 
-        Gizmos.color = Color.blue;
-        Gizmos.DrawWireSphere(transform.position, 14f);
+        //Gizmos.color = Color.blue;
+        //Gizmos.DrawWireSphere(transform.position, 14f);
 
-        Gizmos.color = Color.green;
-        Gizmos.DrawWireSphere(transform.position, 13f);
+        //Gizmos.color = Color.green;
+        //Gizmos.DrawWireSphere(transform.position, 13f);
 
     }
 

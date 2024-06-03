@@ -12,6 +12,14 @@ public class RoleCtrl : MonoBehaviour
         {
             CameraCtrl.Instance.Init();
         }
+
+        if(m_Animator != null)
+        {
+            m_Animator.SetInteger("CurState", 1);
+            m_Animator.SetBool("ToIdleNormal", true);
+        }
+
+
     }
 
     /// <summary>
@@ -107,22 +115,75 @@ public class RoleCtrl : MonoBehaviour
         animatorCtrl();
     }
 
+    private void Reset()
+    {
+        m_Animator.SetBool("ToRun", false);
+        m_Animator.SetBool("ToIdleNormal", false);
+        m_Animator.SetInteger("ToPhysicalAtk", 0);
+        m_Animator.SetBool("ToHurt", false);
+        m_Animator.SetBool("ToDie", false);
+        m_Animator.SetBool("ToIdleFight", false);
+    }
+
     //¶¯»­²¥·Å
     private void animatorCtrl()
     {
-        if (!m_Animator)
-            return;
 
-        if(Input.GetKeyDown(KeyCode.W))
+        if (!m_Animator)
         {
-            Debug.Log("press w down");
-            m_Animator.SetBool("isRun", true);
+            return;
         }
 
-        if (Input.GetKeyUp(KeyCode.W))
+        AnimatorStateInfo info = m_Animator.GetCurrentAnimatorStateInfo(0);
+
+        if (info.IsName("Idel_Normal"))
         {
-            Debug.Log("press w up");
-            m_Animator.SetBool("isRun", false);
+            m_Animator.SetInteger("CurState", 1);
+        }
+        else if (info.IsName("Idle_Fight"))
+        {
+            m_Animator.SetInteger("CurState", 2);
+        }
+        else if (info.IsName("Run"))
+        {
+            m_Animator.SetInteger("CurState", 3);
+        }
+        else if (info.IsName("Hurt"))
+        {
+            m_Animator.SetInteger("CurState", 4);
+        }
+        else if (info.IsName("Die"))
+        {
+            m_Animator.SetInteger("CurState", 5);
+        }
+        else if (info.IsName("PhyAttack1"))
+        {
+            m_Animator.SetInteger("CurState", 6);
+            if (info.normalizedTime >= 1.0f)
+            {
+                Reset();
+                m_Animator.SetBool("ToIdleNormal", true);
+            }
+        }
+
+        int curState = m_Animator.GetInteger("curState");
+
+
+
+        if (Input.GetKeyUp(KeyCode.R))
+        {
+            Reset();
+            m_Animator.SetBool("ToRun", true);
+        }
+        else if (Input.GetKeyUp(KeyCode.N))
+        {
+            Reset();
+            m_Animator.SetBool("ToIdleNormal", true);
+        }
+        else if (Input.GetKeyUp(KeyCode.A))
+        {
+            Reset();
+            m_Animator.SetInteger("ToPhysicalAtk", 1);
         }
 
 
