@@ -17,9 +17,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-/// <summary>
-/// 场景类型
-/// </summary>
+#region 场景类型
 public enum SceneType
 {
     //登录场景
@@ -27,6 +25,7 @@ public enum SceneType
     //主城场景
     City,
 }
+#endregion
 
 #region WindowUIType 窗口类型
 /// <summary>
@@ -101,3 +100,79 @@ public enum WindowShowStyle
     FromRight,
 }
 #endregion
+
+#region 角色类型
+public enum RoleType
+{
+    /// <summary>
+    /// 未设置
+    /// </summary>
+    None = 0,
+    /// <summary>
+    /// 当前玩家
+    /// </summary>
+    MainPlayer = 1,
+    /// <summary>
+    /// 怪
+    /// </summary>
+    Monster = 2,
+}
+#endregion
+
+#region 角色状态
+public enum RoleState
+{
+    None = 0,
+    /// <summary>
+    /// 待机
+    /// </summary>
+    Idle = 1,
+    /// <summary>
+    /// 跑
+    /// </summary>
+    Run = 2,
+    /// <summary>
+    /// 攻击
+    /// </summary>
+    Attack = 3,
+    /// <summary>
+    /// 受伤
+    /// </summary>
+    Hurt = 4,
+    /// <summary>
+    /// 死亡
+    /// </summary>
+    Die = 5
+
+}
+#endregion
+
+/// <summary>
+/// 角儿动画名称
+/// </summary>
+public enum RoleAnimatorName
+{
+    Idle_Normal,
+    Idle_Fight,
+    Run,
+    Hurt,
+    Die,
+    PhyAttack1,
+    PhyAttack2,
+    PhyAttack3
+}
+
+/// <summary>
+/// 切换动画条件
+/// </summary>
+public enum ToAnimatorCondition
+{
+    ToIdleNormal,
+    ToIdleFight,
+    ToRun,
+    ToHurt,
+    ToDie,
+    ToPhysicalAtk,
+    CurState
+    
+}

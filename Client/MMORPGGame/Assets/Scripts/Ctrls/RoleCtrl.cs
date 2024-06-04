@@ -3,25 +3,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
+/// <summary>
+/// 角色控制器
+/// </summary>
 public class RoleCtrl : MonoBehaviour
 {
-    void Start()
-    {
-        m_CharacterController = GetComponent<CharacterController>();
-        if(CameraCtrl.Instance != null)
-        {
-            CameraCtrl.Instance.Init();
-        }
-
-        if(m_Animator != null)
-        {
-            m_Animator.SetInteger("CurState", 1);
-            m_Animator.SetBool("ToIdleNormal", true);
-        }
-
-
-    }
-
     /// <summary>
     /// 角色控制器
     /// </summary>
@@ -48,11 +34,66 @@ public class RoleCtrl : MonoBehaviour
     /// </summary>
     private Quaternion m_TargetQuaternion;
 
-    [SerializeField]
-    private Animator m_Animator;
+    public Animator CurAnimator;
+
+    /// <summary>
+    /// 角色类型
+    /// </summary>
+    public RoleType CurRoleType = RoleType.None;
+
+    /// <summary>
+    /// 当前角色信息
+    /// </summary>
+    public RoleInfoBase CurRoleInfo = null;
+
+    /// <summary>
+    /// 当前角色AI
+    /// </summary>
+    public IRoleAI CurRoleAI = null;
+
+    /// <summary>
+    /// 当前状态机管理器
+    /// </summary>
+    public RoleFSMMgr CurRoleFSMMgr = null;
+
+    /// <summary>
+    /// 角色初始化方法
+    /// </summary>
+    public void Init(RoleType roleType, RoleInfoBase roleInfo, IRoleAI ai)
+    {
+        CurRoleType = roleType;
+        CurRoleInfo = roleInfo;
+        CurRoleAI = ai;
+
+    }
+
+
+    void Start()
+    {
+        m_CharacterController = GetComponent<CharacterController>();
+        if(CameraCtrl.Instance != null)
+        {
+            CameraCtrl.Instance.Init();
+        }
+
+        
+        //状态机管理器实例化
+        CurRoleFSMMgr = new RoleFSMMgr(this);
+        ToIdle();
+
+    }
 
     void Update()
     {
+        //角色没有AI
+        //if (CurRoleAI == null)
+        //    return;
+        ////执行AI
+        //CurRoleAI.excute();
+
+        if (CurRoleFSMMgr != null)
+            CurRoleFSMMgr.OnUpdate();
+
         if (m_CharacterController == null)
             return;
 
@@ -63,11 +104,7 @@ public class RoleCtrl : MonoBehaviour
             m_CharacterController.Move(new Vector3(0, -1000, 0));
 
         }
-
-
-
-
-
+        
         //点击右键拾取道具
         if (Input.GetMouseButtonUp(1))
         {
@@ -111,10 +148,61 @@ public class RoleCtrl : MonoBehaviour
         OnPlayerClickGround();
         CameraAutoFollow();
 
+        if(Input.GetKeyUp(KeyCode.R))
+        {
+            //Debug.Log("Press R");
+            ToRun();
+        }
+        else if(Input.GetKeyUp(KeyCode.N))
+        {
+            //Debug.Log("Press N");
+            ToIdle();
+        }
+        else if (Input.GetKeyUp(KeyCode.A))
+        {
+            ToAttack();
+        }
+        else if (Input.GetKeyUp(KeyCode.H))
+        {
+            ToHurt();
+        }
+        else if (Input.GetKeyUp(KeyCode.D))
+        {
+            ToDie();
+        }
+
         //动画控制
-        animatorCtrl();
+        //animatorCtrl();
     }
 
+    #region 角色控制方法
+    public void ToIdle()
+    {
+        CurRoleFSMMgr.ChangeState(RoleState.Idle);
+    }
+
+    public void ToRun()
+    {
+        CurRoleFSMMgr.ChangeState(RoleState.Run);
+    }
+
+    public void ToAttack()
+    {
+        CurRoleFSMMgr.ChangeState(RoleState.Attack);
+    }
+
+    public void ToHurt()
+    {
+        CurRoleFSMMgr.ChangeState(RoleState.Hurt);
+    }
+
+    public void ToDie()
+    {
+        CurRoleFSMMgr.ChangeState(RoleState.Die);
+    }
+    #endregion
+
+    /**
     private void Reset()
     {
         m_Animator.SetBool("ToRun", false);
@@ -189,7 +277,11 @@ public class RoleCtrl : MonoBehaviour
 
     }
 
+    */
 
+    /// <summary>
+    /// 点击地面
+    /// </summary>
     private void OnPlayerClickGround()
     {
         //判断点击到ui对象了

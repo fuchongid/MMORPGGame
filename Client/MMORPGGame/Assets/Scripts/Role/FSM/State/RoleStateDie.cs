@@ -2,17 +2,53 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class RoleStateDie : MonoBehaviour
+/// <summary>
+/// 死亡状态
+/// </summary>
+public class RoleStateDie : RoleStateAbstract
 {
-    // Start is called before the first frame update
-    void Start()
+    /// <summary>
+    /// 构造函数需要继承基类的构造函数
+    /// </summary>
+    /// <param name="RoleFSMMgr"></param>
+    public RoleStateDie(RoleFSMMgr RoleFSMMgr) : base(RoleFSMMgr)
     {
-        
+
     }
 
-    // Update is called once per frame
-    void Update()
+    /// <summary>
+    /// 进入状态
+    /// </summary>
+    public override void OnEnter()
     {
-        
+        base.OnEnter();
+        //播放待机动画
+        this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetBool(ToAnimatorCondition.ToDie.ToString(), true);
     }
+
+    /// <summary>
+    /// 执行状态
+    /// </summary>
+    public override void OnUpdate()
+    {
+        base.OnUpdate();
+
+        //当前动画状态
+        CurRoleAnimatorStateInfo = CurRoleFSMMgr.CurRoleCtrl.CurAnimator.GetCurrentAnimatorStateInfo(0);
+
+        if (CurRoleAnimatorStateInfo.IsName(RoleAnimatorName.Die.ToString()))
+        {
+            this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetInteger(ToAnimatorCondition.CurState.ToString(), (int)RoleState.Die);
+        }
+    }
+
+    /// <summary>
+    /// 离开状态
+    /// </summary>
+    public override void OnLeave()
+    {
+        base.OnLeave();
+        this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetBool(ToAnimatorCondition.ToDie.ToString(), false);
+    }
+
 }

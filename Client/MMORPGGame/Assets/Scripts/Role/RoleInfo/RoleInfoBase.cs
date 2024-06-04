@@ -2,17 +2,34 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class RoleInfoBase : MonoBehaviour
+/// <summary>
+/// 角色信息基类
+/// </summary>
+public class RoleInfoBase
 {
-    // Start is called before the first frame update
-    void Start()
-    {
-        
-    }
+    /// <summary>
+    /// 角色服务器编号
+    /// </summary>
+    public int RoleServerID;
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    /// <summary>
+    /// 角色编号
+    /// </summary>
+    public int RoleID;
+
+    /// <summary>
+    /// 昵称
+    /// </summary>
+    public string NickName;
+
+    /// <summary>
+    /// 最大血量
+    /// </summary>
+    public int MaxHp;
+
+    /// <summary>
+    /// 当前血量
+    /// </summary>
+    public int CurHp;
+    
 }

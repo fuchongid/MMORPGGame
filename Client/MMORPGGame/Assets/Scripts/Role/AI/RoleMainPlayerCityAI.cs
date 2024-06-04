@@ -2,17 +2,14 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class RoleMainPlayerCityAI : MonoBehaviour
+/// <summary>
+/// Ö÷½ÇAI
+/// </summary>
+public class RoleMainPlayerCityAI : IRoleAI
 {
-    // Start is called before the first frame update
-    void Start()
+    public void excute()
     {
-        
+
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
 }
