@@ -105,6 +105,8 @@ public class UIRegCtrl : UIWindowBase
         PlayerPrefs.SetString(GlobalInit.MMO_USERNAME, userName);
         PlayerPrefs.SetString(GlobalInit.MMO_PASSWORD, password);
 
+        GlobalInit.Instance.CurRoleNickName = userName;
+
         SceneMgr.Instance.LoadToCity();
     }
 

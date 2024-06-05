@@ -98,6 +98,8 @@ public class UILoginCtrl : UIWindowBase
             m_TxtTip.text = "";
         }
 
+        GlobalInit.Instance.CurRoleNickName = userName;
+
         SceneMgr.Instance.LoadToCity();
     }
 

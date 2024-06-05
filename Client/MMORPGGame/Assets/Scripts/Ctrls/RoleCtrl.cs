@@ -8,31 +8,32 @@ using UnityEngine.EventSystems;
 /// </summary>
 public class RoleCtrl : MonoBehaviour
 {
+    #region 成员变量或属性
+    /// <summary>
+    /// 昵称挂点
+    /// </summary>
+    [SerializeField]
+    private Transform m_TitlePos;
+
     /// <summary>
     /// 角色控制器
     /// </summary>
-    private CharacterController m_CharacterController;
+    [HideInInspector]
+    public CharacterController CharacterController;
 
     /// <summary>
     /// 目标位置
     /// </summary>
-    private Vector3 m_TargetPos;
+    [HideInInspector]
+    public Vector3 TargetPos = Vector3.zero;
 
     /// <summary>
     /// 移动速度
     /// </summary>
-    //[SerializeField]
-    private float m_Speed = 15.0f;
+    [HideInInspector]
+    public float Speed = 15.0f;
 
-    /// <summary>
-    /// 转身速度
-    /// </summary>
-    private float m_RotationSpeed = 0.2f;
-
-    /// <summary>
-    /// 转身的目标方向
-    /// </summary>
-    private Quaternion m_TargetQuaternion;
+    
 
     public Animator CurAnimator;
 
@@ -56,6 +57,8 @@ public class RoleCtrl : MonoBehaviour
     /// </summary>
     public RoleFSMMgr CurRoleFSMMgr = null;
 
+    #endregion
+
     /// <summary>
     /// 角色初始化方法
     /// </summary>
@@ -70,10 +73,14 @@ public class RoleCtrl : MonoBehaviour
 
     void Start()
     {
-        m_CharacterController = GetComponent<CharacterController>();
-        if(CameraCtrl.Instance != null)
+        CharacterController = GetComponent<CharacterController>();
+
+        if(CurRoleType == RoleType.MainPlayer)
         {
-            CameraCtrl.Instance.Init();
+            if(CameraCtrl.Instance != null)
+            {
+                CameraCtrl.Instance.Init();
+            }
         }
 
         
@@ -86,25 +93,35 @@ public class RoleCtrl : MonoBehaviour
     void Update()
     {
         //角色没有AI
-        //if (CurRoleAI == null)
-        //    return;
-        ////执行AI
-        //CurRoleAI.excute();
+        if (CurRoleAI == null)
+            return;
+        //执行AI
+        CurRoleAI.excute();
 
         if (CurRoleFSMMgr != null)
             CurRoleFSMMgr.OnUpdate();
 
-        if (m_CharacterController == null)
+        if (CharacterController == null)
             return;
 
         //判断是否在地面，如果不在地面直接设置到地面为止
-        if (!m_CharacterController.isGrounded)
+        if (!CharacterController.isGrounded)
         {
             //m_CharacterController.Move(transform.position + new Vector3(0, -1000, 0) - transform.position);
-            m_CharacterController.Move(new Vector3(0, -1000, 0));
+            CharacterController.Move(new Vector3(0, -1000, 0));
 
         }
-        
+
+        //摄像机跟随
+        if(CurRoleType == RoleType.MainPlayer)
+        {
+            CameraAutoFollow();
+        }
+
+        #region 操作控制
+
+        OnPlayerClickGround();
+        /**
         //点击右键拾取道具
         if (Input.GetMouseButtonUp(1))
         {
@@ -145,8 +162,8 @@ public class RoleCtrl : MonoBehaviour
 
         }
 
-        OnPlayerClickGround();
-        CameraAutoFollow();
+        
+        
 
         if(Input.GetKeyUp(KeyCode.R))
         {
@@ -173,6 +190,8 @@ public class RoleCtrl : MonoBehaviour
 
         //动画控制
         //animatorCtrl();
+        */
+        #endregion
     }
 
     #region 角色控制方法
@@ -181,8 +200,15 @@ public class RoleCtrl : MonoBehaviour
         CurRoleFSMMgr.ChangeState(RoleState.Idle);
     }
 
-    public void ToRun()
+    public void MoveTo(Vector3 targetPos)
     {
+        //Debug.Log("RoleCtrl Move To TargetPos = " + targetPos);
+        if (targetPos == Vector3.zero)
+        {
+            return;
+        }
+        //Debug.DrawLine(Camera.main.transform.position, TargetPos, Color.red);
+        TargetPos = targetPos;
         CurRoleFSMMgr.ChangeState(RoleState.Run);
     }
 
@@ -308,58 +334,21 @@ public class RoleCtrl : MonoBehaviour
                 if (hitInfo.collider.gameObject.name.Equals("Terrain", System.StringComparison.CurrentCultureIgnoreCase))
                 {
                     //接触点
-                    //m_TargetPos = hitInfo.point;
-                    m_TargetPos = Vector3.zero;
-                    m_TargetPos.Set(hitInfo.point.x, hitInfo.point.y, hitInfo.point.z);
-                    m_RotationSpeed = 0;
+                    //TargetPos = Vector3.zero;
+                    //TargetPos.Set(hitInfo.point.x, hitInfo.point.y, hitInfo.point.z);
+                    //m_RotationSpeed = 0;
+
+
+                    if(GlobalInit.Instance.CurPlayer != null)
+                    {
+                        GlobalInit.Instance.CurPlayer.MoveTo(hitInfo.point);
+                    }
                 }
             }
         }
 
 
-        if (m_TargetPos != Vector3.zero)
-        {
-
-            Debug.DrawLine(Camera.main.transform.position, m_TargetPos, Color.red);
-
-            float dis = Vector3.Distance(m_TargetPos, transform.position);
-            //Debug.Log("距离 = " + dis);
-
-            if (Vector3.Distance(m_TargetPos, transform.position) > 0.1f)
-            {
-                //确定朝向
-                Vector3 direction = m_TargetPos - transform.position;
-                //归一化
-                direction = direction.normalized;
-                direction = direction * Time.deltaTime * m_Speed;
-                direction.y = 0;
-
-                //X和Z轴朝向目标点
-                //transform.LookAt(new Vector3(m_TargetPos.x, transform.position.y, m_TargetPos.z));
-                //转身过程
-                if (m_RotationSpeed <= 1)
-                {
-                    m_RotationSpeed += 2f * Time.deltaTime;
-                    //到目标需要旋转的角度
-                    m_TargetQuaternion = Quaternion.LookRotation(direction);
-                    //计算插值，算出当前帧需要旋转的角度
-                    transform.rotation = Quaternion.Lerp(transform.rotation, m_TargetQuaternion, m_RotationSpeed);
-
-                    //if(Quaternion.Angle(m_TargetQuaternion, transform.rotation) < 1f)
-                    //{
-                    //    m_RotationSpeed = 1f;
-                    //    m_RotationOver = true;
-                    //}
-
-                    //Debug.Log("m_RotationSpeed = " + m_RotationSpeed);
-
-                }
-
-                m_CharacterController.Move(direction * Time.deltaTime * m_Speed);
-
-            }
-
-        }
+        
         #endregion
     }
 
@@ -372,7 +361,6 @@ public class RoleCtrl : MonoBehaviour
         CameraCtrl.Instance.transform.position = transform.position;
 
         //CameraCtrl.Instance.AutoLookAt(gameObject.transform.position);
-
 
         //操作
         //if (Input.GetKey(KeyCode.A))

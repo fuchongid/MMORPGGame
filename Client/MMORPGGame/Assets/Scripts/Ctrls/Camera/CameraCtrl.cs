@@ -38,7 +38,7 @@ public class CameraCtrl : MonoBehaviour
     /// <summary>
     /// 摄像机旋转速度
     /// </summary>
-    private float rotateSpeed = 20f;
+    private float rotateSpeed = 60f;
 
     [SerializeField]
     /// <summary>

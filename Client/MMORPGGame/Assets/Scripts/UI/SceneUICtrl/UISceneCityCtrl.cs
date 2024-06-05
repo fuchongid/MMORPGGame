@@ -5,7 +5,7 @@ public class UISceneCityCtrl : UISceneBase
 {
     protected override void OnBtnClick(Button btn)
     {
-        Debug.Log("按钮名称 : " + btn.gameObject.name);
+        //Debug.Log("按钮名称 : " + btn.gameObject.name);
         switch(btn.gameObject.name)
         {
             case "btnHead":

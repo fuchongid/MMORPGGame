@@ -69,11 +69,12 @@ public class RoleFSMMgr
     /// <param name="state"></param>
     public void ChangeState(RoleState state)
     {
-        //Debug.Log("ChangeState state = " + state);
-        //Debug.Log("ChangeState CurRoleStateEnum = " + CurRoleStateEnum);
-        
+        Debug.Log("ChangeState state = " + state);
+        Debug.Log("ChangeState CurRoleStateEnum = " + CurRoleStateEnum);
+
         if (CurRoleStateEnum == state)
             return;
+
 
         //ÏÈÀë¿ª¾ÉµÄ×´Ì¬
         if(m_CurRoleState != null)

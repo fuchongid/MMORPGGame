@@ -31,10 +31,24 @@ public class GlobalInit : MonoBehaviour
     /// </summary>
     public const string MMO_PASSWORD = "MMO_PASSWORD";
 
-    
+
     #endregion
+
+    /// <summary>
+    /// 玩家注册时的昵称
+    /// </summary>
     [HideInInspector]
-    public GlobalInit Instance;
+    public string CurRoleNickName;
+
+    /// <summary>
+    /// 当前玩家
+    /// </summary>
+    [HideInInspector]
+    public RoleCtrl CurPlayer;
+
+
+    [HideInInspector]
+    public static GlobalInit Instance;
     void Awake()
     {
         Instance = this;

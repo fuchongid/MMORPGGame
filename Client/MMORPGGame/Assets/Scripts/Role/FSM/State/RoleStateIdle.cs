@@ -37,12 +37,20 @@ public class RoleStateIdle : RoleStateAbstract
     {
         base.OnUpdate();
 
+        Debug.Log("Idle Update");
+
         //当前动画状态
         CurRoleAnimatorStateInfo = CurRoleFSMMgr.CurRoleCtrl.CurAnimator.GetCurrentAnimatorStateInfo(0);
 
         if(CurRoleAnimatorStateInfo.IsName(RoleAnimatorName.Idle_Normal.ToString()))
         {
             this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetInteger(ToAnimatorCondition.CurState.ToString(), (int)RoleState.Idle);
+        }
+        else
+        {
+            //如果当前动画不是站立动画，将当前状态设置成0
+            //（设置为0之后，动画状态机会根据参数重新设置动画，原因是因为有动画融合，就是同一个状态会出现两种动画）
+            this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetInteger(ToAnimatorCondition.CurState.ToString(), 0);
         }
 
     }

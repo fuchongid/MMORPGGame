@@ -86,7 +86,7 @@ public class ResourcesMgr : Singleton<ResourcesMgr>
             }
 
             sbr.Append(path);
-            // Debug.LogFormat("sbr = {0}", sbr);
+            //Debug.LogFormat("sbr = {0}", sbr);
 
             obj = Resources.Load(sbr.ToString()) as GameObject;
             if(cache == true)

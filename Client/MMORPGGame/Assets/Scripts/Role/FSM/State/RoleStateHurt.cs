@@ -40,6 +40,7 @@ public class RoleStateHurt : RoleStateAbstract
         {
             this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetInteger(ToAnimatorCondition.CurState.ToString(), (int)RoleState.Hurt);
         }
+        
     }
 
     /// <summary>
