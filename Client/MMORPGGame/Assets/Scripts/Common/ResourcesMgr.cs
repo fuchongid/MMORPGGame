@@ -40,13 +40,19 @@ public class ResourcesMgr : Singleton<ResourcesMgr>
         /// </summary>
         UIWindow,
         /// <summary>
+        /// UI组件
+        /// </summary>
+        UIComponent,
+        /// <summary>
         /// 角色
         /// </summary>
         Role,
         /// <summary>
         /// 特效
         /// </summary>
-        Effect
+        Effect,
+        
+
     }
 
     #region Load加载资源
@@ -57,7 +63,7 @@ public class ResourcesMgr : Singleton<ResourcesMgr>
     /// <param name="path"> 资源路径 </param>
     /// <param name="cache">是否缓存</param>
     /// <returns>预设克隆体</returns>
-    public GameObject Load(ResourcesType type, string path, bool cache = false)
+    public GameObject Load(ResourcesType type, string path, bool cache = true)
     {
         
         GameObject obj = null;
@@ -72,17 +78,21 @@ public class ResourcesMgr : Singleton<ResourcesMgr>
             switch(type)
             {
                 case ResourcesType.UIScene:
-                sbr.Append("UIPrefab/UIScene/");
+                    sbr.Append("UIPrefab/UIScene/");
                 break;
                 case ResourcesType.UIWindow:
-                sbr.Append("UIPrefab/UIWindows/");
+                    sbr.Append("UIPrefab/UIWindows/");
                 break;
+                case ResourcesType.UIComponent:
+                    sbr.Append("UIPrefab/UIComponent/");
+                    break;
                 case ResourcesType.Role:
-                sbr.Append("RolePrefab/");
+                    sbr.Append("RolePrefab/");
                 break;
                 case ResourcesType.Effect:
-                sbr.Append("EffectPrefab/");
+                    sbr.Append("EffectPrefab/");
                 break;
+                
             }
 
             sbr.Append(path);

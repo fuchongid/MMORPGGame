@@ -17,13 +17,15 @@ namespace Editor.Component
                 if (Selection.activeGameObject.GetComponentInParent<Canvas>() != null)
                 {
                     GameObject go = new GameObject("Text", typeof(Text));
-                    go.GetComponent<Text>().raycastTarget = false;
+                    Text text = go.GetComponent<Text>();
+                    text.raycastTarget = false;
                     go.transform.SetParent(Selection.activeTransform);
                     go.transform.localScale = Vector3.one;
                     go.transform.localPosition = Vector3.zero;
                     go.transform.localRotation = Quaternion.identity;
                     go.layer = go.transform.parent.gameObject.layer;
-                    go.transform.GetComponent<Text>().text = "Text";
+                    text.text = "Text";
+                    text.fontSize = 22;
 
                 }
             }

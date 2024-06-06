@@ -5,6 +5,9 @@ using System;
 using UnityEngine;
 using UnityEditor;
 
+/// <summary>
+/// Unity 2021已经没用了
+/// </summary>
 public class ScriptCreateInit : UnityEditor.AssetModificationProcessor
 {
     private static void OnWillCreateAsset(string path) 

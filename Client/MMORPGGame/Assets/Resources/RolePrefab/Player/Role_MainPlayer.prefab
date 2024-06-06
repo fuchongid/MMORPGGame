@@ -97,7 +97,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e4a1f22d923acf4fb2fea5176d71623, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_TitlePos: {fileID: 3725547283840704713}
+  m_HeadBarPos: {fileID: 3725547283840704713}
   CharacterController: {fileID: 0}
   TargetPos: {x: 0, y: 0, z: 0}
   Speed: 15
@@ -113,7 +113,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3725547283840704713}
   m_Layer: 9
-  m_Name: TitleBarPos
+  m_Name: HeadBarPos
   m_TagString: Untagged
   m_Icon: {fileID: -964228994112308473, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0

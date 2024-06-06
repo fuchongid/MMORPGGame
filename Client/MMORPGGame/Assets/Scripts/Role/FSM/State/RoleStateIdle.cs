@@ -37,7 +37,7 @@ public class RoleStateIdle : RoleStateAbstract
     {
         base.OnUpdate();
 
-        Debug.Log("Idle Update");
+        //Debug.Log("Idle Update");
 
         //µ±Ç°¶¯»­×´Ì¬
         CurRoleAnimatorStateInfo = CurRoleFSMMgr.CurRoleCtrl.CurAnimator.GetCurrentAnimatorStateInfo(0);

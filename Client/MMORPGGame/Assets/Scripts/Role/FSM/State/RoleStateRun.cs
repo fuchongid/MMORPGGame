@@ -44,7 +44,7 @@ public class RoleStateRun : RoleStateAbstract
     {
         base.OnUpdate();
 
-        Debug.Log("Run Update");
+        //Debug.Log("Run Update");
 
 
         //µ±Ç°¶¯»­×´Ì¬

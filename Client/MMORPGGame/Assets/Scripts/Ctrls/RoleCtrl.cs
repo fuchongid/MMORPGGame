@@ -4,31 +4,36 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 
 /// <summary>
-/// ½ÇÉ«¿ØÖÆÆ÷
+/// è§’è‰²æ§åˆ¶å™¨
 /// </summary>
 public class RoleCtrl : MonoBehaviour
 {
-    #region ³ÉÔ±±äÁ¿»òÊôĞÔ
+    #region æˆå‘˜å˜é‡æˆ–å±æ€§
     /// <summary>
-    /// êÇ³Æ¹Òµã
+    /// æ˜µç§°æŒ‚ç‚¹
     /// </summary>
     [SerializeField]
-    private Transform m_TitlePos;
+    private Transform m_HeadBarPos;
 
     /// <summary>
-    /// ½ÇÉ«¿ØÖÆÆ÷
+    /// è§’è‰²æ§åˆ¶å™¨
+    /// </summary>
+    private GameObject m_HeadBar;
+
+    /// <summary>
+    /// è§’è‰²æ§åˆ¶å™¨
     /// </summary>
     [HideInInspector]
     public CharacterController CharacterController;
 
     /// <summary>
-    /// Ä¿±êÎ»ÖÃ
+    /// ç›®æ ‡ä½ç½®
     /// </summary>
     [HideInInspector]
     public Vector3 TargetPos = Vector3.zero;
 
     /// <summary>
-    /// ÒÆ¶¯ËÙ¶È
+    /// ç§»åŠ¨é€Ÿåº¦
     /// </summary>
     [HideInInspector]
     public float Speed = 15.0f;
@@ -38,29 +43,29 @@ public class RoleCtrl : MonoBehaviour
     public Animator CurAnimator;
 
     /// <summary>
-    /// ½ÇÉ«ÀàĞÍ
+    /// è§’è‰²ç±»å‹
     /// </summary>
     public RoleType CurRoleType = RoleType.None;
 
     /// <summary>
-    /// µ±Ç°½ÇÉ«ĞÅÏ¢
+    /// å½“å‰è§’è‰²ä¿¡æ¯
     /// </summary>
     public RoleInfoBase CurRoleInfo = null;
 
     /// <summary>
-    /// µ±Ç°½ÇÉ«AI
+    /// å½“å‰è§’è‰²AI
     /// </summary>
     public IRoleAI CurRoleAI = null;
 
     /// <summary>
-    /// µ±Ç°×´Ì¬»ú¹ÜÀíÆ÷
+    /// å½“å‰çŠ¶æ€æœºç®¡ç†å™¨
     /// </summary>
     public RoleFSMMgr CurRoleFSMMgr = null;
 
     #endregion
 
     /// <summary>
-    /// ½ÇÉ«³õÊ¼»¯·½·¨
+    /// è§’è‰²åˆå§‹åŒ–æ–¹æ³•
     /// </summary>
     public void Init(RoleType roleType, RoleInfoBase roleInfo, IRoleAI ai)
     {
@@ -84,18 +89,39 @@ public class RoleCtrl : MonoBehaviour
         }
 
         
-        //×´Ì¬»ú¹ÜÀíÆ÷ÊµÀı»¯
+        //çŠ¶æ€æœºç®¡ç†å™¨å®ä¾‹åŒ–
         CurRoleFSMMgr = new RoleFSMMgr(this);
         ToIdle();
+        InitHeadBar();
+
+        StartCoroutine(SetRoleOnGround());
 
     }
 
+    /// <summary>
+    /// æ¥åœ°
+    /// </summary>
+    IEnumerator SetRoleOnGround()
+    {
+        yield return new WaitForFixedUpdate();
+        //åˆ¤æ–­æ˜¯å¦åœ¨åœ°é¢ï¼Œå¦‚æœä¸åœ¨åœ°é¢ç›´æ¥è®¾ç½®åˆ°åœ°é¢ä¸ºæ­¢
+        if (CharacterController && !CharacterController.isGrounded)
+        {
+            //CharacterController.Move(transform.position + new Vector3(0, -1000, 0) - transform.position);
+            CharacterController.Move(new Vector3(0, -1000, 0));
+
+        }
+        yield return null;
+    }
+
+    #region Update
+
     void Update()
     {
-        //½ÇÉ«Ã»ÓĞAI
+        //è§’è‰²æ²¡æœ‰AI
         if (CurRoleAI == null)
             return;
-        //Ö´ĞĞAI
+        //æ‰§è¡ŒAI
         CurRoleAI.excute();
 
         if (CurRoleFSMMgr != null)
@@ -104,33 +130,26 @@ public class RoleCtrl : MonoBehaviour
         if (CharacterController == null)
             return;
 
-        //ÅĞ¶ÏÊÇ·ñÔÚµØÃæ£¬Èç¹û²»ÔÚµØÃæÖ±½ÓÉèÖÃµ½µØÃæÎªÖ¹
-        if (!CharacterController.isGrounded)
-        {
-            //m_CharacterController.Move(transform.position + new Vector3(0, -1000, 0) - transform.position);
-            CharacterController.Move(new Vector3(0, -1000, 0));
 
-        }
-
-        //ÉãÏñ»ú¸úËæ
+        //æ‘„åƒæœºè·Ÿéš
         if(CurRoleType == RoleType.MainPlayer)
         {
             CameraAutoFollow();
         }
 
-        #region ²Ù×÷¿ØÖÆ
+        #region æ“ä½œæ§åˆ¶
 
         OnPlayerClickGround();
         /**
-        //µã»÷ÓÒ¼üÊ°È¡µÀ¾ß
+        //ç‚¹å‡»å³é”®æ‹¾å–é“å…·
         if (Input.GetMouseButtonUp(1))
         {
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-            //µã»÷Ò»¸ö
+            //ç‚¹å‡»ä¸€ä¸ª
             RaycastHit hit;
             if (Physics.Raycast(ray, out hit, Mathf.Infinity, 1 << LayerMask.NameToLayer("Item")))
             {
-                Debug.Log("ÕÒµ½ÁË£º" + hit.collider.gameObject.name);
+                Debug.Log("æ‰¾åˆ°äº†ï¼š" + hit.collider.gameObject.name);
                 BoxCtrl boxCtrl = hit.collider.GetComponent<BoxCtrl>();
                 if(boxCtrl != null)
                 {
@@ -139,24 +158,24 @@ public class RoleCtrl : MonoBehaviour
                 
             }
 
-            //µã»÷¶à¸ö
+            //ç‚¹å‡»å¤šä¸ª
             //RaycastHit[] hitArr = Physics.RaycastAll(ray, Mathf.Infinity, 1 << LayerMask.NameToLayer("Item"));
             //if (hitArr.Length > 0)
             //{
             //    for (int i = 0; i < hitArr.Length; i++)
             //    {
-            //        Debug.Log("ÕÒµ½ÁË£º" + hitArr[i].collider.gameObject.name);
+            //        Debug.Log("æ‰¾åˆ°äº†ï¼š" + hitArr[i].collider.gameObject.name);
             //    }
             //}
 
-            //ÇòĞÎ·¶Î§¼ì²â
+            //çƒå½¢èŒƒå›´æ£€æµ‹
             //Collider[] collliders = Physics.OverlapSphere(transform.position, 3, 1 << LayerMask.NameToLayer("Item"));
             //if (collliders.Length > 0)
             //{
             //    for (int i = 0; i < collliders.Length; i++)
             //    {
             //        Collider collider = collliders[i];
-            //        Debug.Log("ÕÒµ½ÁË£º" + collider.gameObject.name);
+            //        Debug.Log("æ‰¾åˆ°äº†ï¼š" + collider.gameObject.name);
             //    }
             //}
 
@@ -188,13 +207,40 @@ public class RoleCtrl : MonoBehaviour
             ToDie();
         }
 
-        //¶¯»­¿ØÖÆ
+        //åŠ¨ç”»æ§åˆ¶
         //animatorCtrl();
         */
         #endregion
     }
+    #endregion
 
-    #region ½ÇÉ«¿ØÖÆ·½·¨
+    /// <summary>
+    /// è§’è‰²å¤´é¡¶Title
+    /// </summary>
+    private void InitHeadBar()
+    {
+        //åŠ è½½Titleèµ„æº
+        m_HeadBar = ResourcesMgr.Instance.Load(ResourcesMgr.ResourcesType.UIComponent, "RoleHeadBar");
+        if (m_HeadBar != null)
+        {
+            if (RoleHeadBarRoot.Instance == null) return;
+
+            if (CurRoleInfo == null) return;
+
+            if (m_HeadBarPos == null) return;
+
+            m_HeadBar.transform.SetParent(RoleHeadBarRoot.Instance.gameObject.transform, false);
+            m_HeadBar.transform.localScale = Vector3.one;
+            RoleHeadBarCtrl roleHeadBarCtrl = m_HeadBar.GetComponent<RoleHeadBarCtrl>();
+            roleHeadBarCtrl.Init(m_HeadBarPos, CurRoleInfo.NickName);
+
+
+        }
+
+
+    }
+
+    #region è§’è‰²æ§åˆ¶æ–¹æ³•
     public void ToIdle()
     {
         CurRoleFSMMgr.ChangeState(RoleState.Idle);
@@ -239,7 +285,7 @@ public class RoleCtrl : MonoBehaviour
         m_Animator.SetBool("ToIdleFight", false);
     }
 
-    //¶¯»­²¥·Å
+    //åŠ¨ç”»æ’­æ”¾
     private void animatorCtrl()
     {
 
@@ -306,25 +352,25 @@ public class RoleCtrl : MonoBehaviour
     */
 
     /// <summary>
-    /// µã»÷µØÃæ
+    /// ç‚¹å‡»åœ°é¢
     /// </summary>
     private void OnPlayerClickGround()
     {
-        //ÅĞ¶Ïµã»÷µ½ui¶ÔÏóÁË
+        //åˆ¤æ–­ç‚¹å‡»åˆ°uiå¯¹è±¡äº†
         if (EventSystem.current.IsPointerOverGameObject())
         {
-            //µã»÷ui¶ÔÏó
-            //Debug.Log("µã»÷µ½UI");
+            //ç‚¹å‡»uiå¯¹è±¡
+            //Debug.Log("ç‚¹å‡»åˆ°UI");
             return;
         }
 
-        #region µã»÷ÆÁÄ»
-        //Êó±ê²Ù×÷
+        #region ç‚¹å‡»å±å¹•
+        //é¼ æ ‡æ“ä½œ
         if (Input.GetMouseButtonUp(0))
         {
-            //Debug.Log("µã»÷ÆÁÄ»");
+            //Debug.Log("ç‚¹å‡»å±å¹•");
 
-            //´ÓÉãÏñ»ú·¢³öÉäÏß
+            //ä»æ‘„åƒæœºå‘å‡ºå°„çº¿
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
 
             RaycastHit hitInfo;
@@ -333,7 +379,7 @@ public class RoleCtrl : MonoBehaviour
             {
                 if (hitInfo.collider.gameObject.name.Equals("Terrain", System.StringComparison.CurrentCultureIgnoreCase))
                 {
-                    //½Ó´¥µã
+                    //æ¥è§¦ç‚¹
                     //TargetPos = Vector3.zero;
                     //TargetPos.Set(hitInfo.point.x, hitInfo.point.y, hitInfo.point.z);
                     //m_RotationSpeed = 0;
@@ -346,13 +392,10 @@ public class RoleCtrl : MonoBehaviour
                 }
             }
         }
-
-
-        
         #endregion
     }
 
-    //ÉãÏñ»ú×Ô¶¯¸úËæÖ÷½Ç
+    //æ‘„åƒæœºè‡ªåŠ¨è·Ÿéšä¸»è§’
     private void CameraAutoFollow()
     {
         if (CameraCtrl.Instance == null)
@@ -362,7 +405,7 @@ public class RoleCtrl : MonoBehaviour
 
         //CameraCtrl.Instance.AutoLookAt(gameObject.transform.position);
 
-        //²Ù×÷
+        //æ“ä½œ
         //if (Input.GetKey(KeyCode.A))
         //{
         //    CameraCtrl.Instance.SetCameraRotate(0);
