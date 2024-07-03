@@ -52,6 +52,14 @@ public class CameraCtrl : MonoBehaviour
     }
 
     /// <summary>
+    /// 横向旋转角度
+    /// </summary>
+    public Quaternion CameraRotation
+    {
+        get { return transform.rotation; }
+    }
+
+    /// <summary>
     /// 初始化，如果上下旋转不在范围内，设置到范围内
     /// </summary>
     public void Init()

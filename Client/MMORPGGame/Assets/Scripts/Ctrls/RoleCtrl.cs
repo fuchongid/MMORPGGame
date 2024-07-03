@@ -16,7 +16,7 @@ public class RoleCtrl : MonoBehaviour
     private Transform m_HeadBarPos;
 
     /// <summary>
-    /// 角色控制器
+    /// Title 血条
     /// </summary>
     private GameObject m_HeadBar;
 
@@ -95,7 +95,7 @@ public class RoleCtrl : MonoBehaviour
         InitHeadBar();
 
         StartCoroutine(SetRoleOnGround());
-
+        SetRoleRotationByCamera();
     }
 
     /// <summary>
@@ -366,32 +366,32 @@ public class RoleCtrl : MonoBehaviour
 
         #region 点击屏幕
         //鼠标操作
-        if (Input.GetMouseButtonUp(0))
-        {
-            //Debug.Log("点击屏幕");
+        //if (Input.GetMouseButtonUp(0))
+        //{
+        //    //Debug.Log("点击屏幕");
 
-            //从摄像机发出射线
-            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        //    //从摄像机发出射线
+        //    Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
 
-            RaycastHit hitInfo;
+        //    RaycastHit hitInfo;
+            
+        //    if (Physics.Raycast(ray, out hitInfo))
+        //    {
+        //        if (hitInfo.collider.gameObject.name.Equals("Terrain", System.StringComparison.CurrentCultureIgnoreCase))
+        //        {
+        //            //接触点
+        //            //TargetPos = Vector3.zero;
+        //            //TargetPos.Set(hitInfo.point.x, hitInfo.point.y, hitInfo.point.z);
+        //            //m_RotationSpeed = 0;
 
-            if (Physics.Raycast(ray, out hitInfo))
-            {
-                if (hitInfo.collider.gameObject.name.Equals("Terrain", System.StringComparison.CurrentCultureIgnoreCase))
-                {
-                    //接触点
-                    //TargetPos = Vector3.zero;
-                    //TargetPos.Set(hitInfo.point.x, hitInfo.point.y, hitInfo.point.z);
-                    //m_RotationSpeed = 0;
 
-
-                    if(GlobalInit.Instance.CurPlayer != null)
-                    {
-                        GlobalInit.Instance.CurPlayer.MoveTo(hitInfo.point);
-                    }
-                }
-            }
-        }
+        //            if(GlobalInit.Instance.CurPlayer != null)
+        //            {
+        //                GlobalInit.Instance.CurPlayer.MoveTo(hitInfo.point);
+        //            }
+        //        }
+        //    }
+        //}
         #endregion
     }
 
@@ -414,7 +414,7 @@ public class RoleCtrl : MonoBehaviour
         //{
         //    CameraCtrl.Instance.SetCameraRotate(1);
         //}
-
+        
         //if (Input.GetKey(KeyCode.S))
         //{
         //    CameraCtrl.Instance.SetCameraUpAndDown(0);
@@ -433,8 +433,35 @@ public class RoleCtrl : MonoBehaviour
         //    CameraCtrl.Instance.SetCameraZoom(CameraCtrl.ZoomType.OUT);
         //}
 
+        //操作
+        float axisH = Input.GetAxis("Horizontal");
+        if (axisH < 0)
+        {
+            //向左转
+            CameraCtrl.Instance.SetCameraRotate(0);
+            //角色旋转
+            SetRoleRotationByCamera();
+
+
+        }
+        else if (axisH > 0)
+        {
+            //向右转
+            CameraCtrl.Instance.SetCameraRotate(1);
+            //角色旋转
+            SetRoleRotationByCamera();
+        }
+
 
     }
+
+    //角色朝向背对着摄像机
+    private void SetRoleRotationByCamera()
+    {
+        Quaternion quat = CameraCtrl.Instance.CameraRotation;
+        transform.rotation = quat;
+    }
+
 
     private void OnDrawGizmos()
     {

@@ -53,11 +53,11 @@ SpriteAtlas:
       allowAlphaSplitting: 0
       enableRotation: 1
       enableTightPacking: 1
-      enableAlphaDilation: 0
     secondaryTextureSettings: {}
     variantMultiplier: 1
     packables:
     - {fileID: 102900000, guid: cc7fd37461fd38541b5a4251c301d5a6, type: 3}
+    totalSpriteSurfaceArea: 409505
     bindAsDefault: 1
     isAtlasV2: 0
     cachedData: {fileID: 0}
