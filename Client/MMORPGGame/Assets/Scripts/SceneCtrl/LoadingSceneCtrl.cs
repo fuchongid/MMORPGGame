@@ -1,17 +1,3 @@
-/*
- 2 * ==============================================================================
- 3 *
- 4 * Filename: LoadingSceneCtrl.cs
- 5 * Description: 
- 6 *
- 7 * Version: v.1.0
- 8 * Created: 2022-05-30 10:44:35
-10 *
-11 * Author: FuChong
-12 * Company: 闲好网络
-13 *
-14 * ==============================================================================
-15 */
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -70,6 +56,9 @@ public class LoadingSceneCtrl : MonoBehaviour
     
     void Update()
     {
+        if (m_Async == null)
+            return;
+
         int toProgress = 0;
         if(m_Async.progress < 0.9f)
         {

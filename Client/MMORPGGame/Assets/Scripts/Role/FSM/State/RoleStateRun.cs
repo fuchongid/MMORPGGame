@@ -3,22 +3,22 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// ¹¥»÷×´Ì¬
+/// æ”»å‡»çŠ¶æ€
 /// </summary>
 public class RoleStateRun : RoleStateAbstract
 {
     /// <summary>
-    /// ×ªÉíËÙ¶È
+    /// è½¬èº«é€Ÿåº¦
     /// </summary>
     private float m_RotationSpeed = 0.2f;
 
     /// <summary>
-    /// ×ªÉíµÄÄ¿±ê·½Ïò
+    /// è½¬èº«çš„ç›®æ ‡æ–¹å‘
     /// </summary>
     private Quaternion m_TargetQuaternion;
 
     /// <summary>
-    /// ¹¹Ôìº¯ÊıĞèÒª¼Ì³Ğ»ùÀàµÄ¹¹Ôìº¯Êı
+    /// æ„é€ å‡½æ•°éœ€è¦ç»§æ‰¿åŸºç±»çš„æ„é€ å‡½æ•°
     /// </summary>
     /// <param name="RoleFSMMgr"></param>
     public RoleStateRun(RoleFSMMgr RoleFSMMgr) : base(RoleFSMMgr)
@@ -26,19 +26,19 @@ public class RoleStateRun : RoleStateAbstract
     }
 
     /// <summary>
-    /// ½øÈë×´Ì¬
+    /// è¿›å…¥çŠ¶æ€
     /// </summary>
     public override void OnEnter()
     {
         base.OnEnter();
-        //²¥·Å´ı»ú¶¯»­
-        //Debug.Log("Play Run OnEnter");
+        //æ’­æ”¾å¾…æœºåŠ¨ç”»
+        Debug.Log("RoleStateRun OnEnter");
         m_RotationSpeed = 0;
         this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetBool(ToAnimatorCondition.ToRun.ToString(), true);
     }
 
     /// <summary>
-    /// Ö´ĞĞ×´Ì¬
+    /// æ‰§è¡ŒçŠ¶æ€
     /// </summary>
     public override void OnUpdate()
     {
@@ -47,7 +47,7 @@ public class RoleStateRun : RoleStateAbstract
         //Debug.Log("Run Update");
 
 
-        //µ±Ç°¶¯»­×´Ì¬
+        //å½“å‰åŠ¨ç”»çŠ¶æ€
         CurRoleAnimatorStateInfo = CurRoleFSMMgr.CurRoleCtrl.CurAnimator.GetCurrentAnimatorStateInfo(0);
 
         if (CurRoleAnimatorStateInfo.IsName(RoleAnimatorName.Run.ToString()))
@@ -62,31 +62,37 @@ public class RoleStateRun : RoleStateAbstract
         }
         else
         {
+            //é˜²æ­¢å‰é¢å…¶ä»–çš„åŠ¨ç”»æ²¡æœ‰æ’­æ”¾å®Œï¼Œå¼ºè¡Œç»“æŸå…¶ä»–åŠ¨ç”»
             this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetInteger(ToAnimatorCondition.CurState.ToString(), 0);
         }
 
+        Vector3 targetPos = CurRoleFSMMgr.CurRoleCtrl.TargetPos;
+        Vector3 curPos = CurRoleFSMMgr.CurRoleCtrl.transform.position;
 
-        if (Vector3.Distance(this.CurRoleFSMMgr.CurRoleCtrl.TargetPos, this.CurRoleFSMMgr.CurRoleCtrl.transform.position) > 0.2f)
+        //Debug.Log("TargetPos = " + targetPos);
+        //Debug.Log("CurPos = " + curPos);
+
+        if (Vector3.Distance(new Vector3(targetPos.x, 0, targetPos.z), new Vector3(curPos.x, 0, curPos.z)) > 0.1f)
         {
-            //È·¶¨³¯Ïò
-            Vector3 direction = this.CurRoleFSMMgr.CurRoleCtrl.TargetPos - this.CurRoleFSMMgr.CurRoleCtrl.transform.position;
-            //¹éÒ»»¯
+            //ç¡®å®šæœå‘
+            Vector3 direction = targetPos - curPos;
+            //å½’ä¸€åŒ–
             direction = direction.normalized;
             direction = direction * Time.deltaTime * this.CurRoleFSMMgr.CurRoleCtrl.Speed;
             direction.y = 0;
 
-            //XºÍZÖá³¯ÏòÄ¿±êµã
+            //Xå’ŒZè½´æœå‘ç›®æ ‡ç‚¹
             //transform.LookAt(new Vector3(m_TargetPos.x, transform.position.y, m_TargetPos.z));
-            //×ªÉí¹ı³Ì
+            //è½¬èº«è¿‡ç¨‹
             if (m_RotationSpeed <= 1)
             {
                 m_RotationSpeed += 10f * Time.deltaTime;
-                //µ½Ä¿±êĞèÒªĞı×ªµÄ½Ç¶È
+                //åˆ°ç›®æ ‡éœ€è¦æ—‹è½¬çš„è§’åº¦
                 m_TargetQuaternion = Quaternion.LookRotation(direction);
-                //¼ÆËã²åÖµ£¬Ëã³öµ±Ç°Ö¡ĞèÒªĞı×ªµÄ½Ç¶È
+                //è®¡ç®—æ’å€¼ï¼Œç®—å‡ºå½“å‰å¸§éœ€è¦æ—‹è½¬çš„è§’åº¦
                 this.CurRoleFSMMgr.CurRoleCtrl.transform.rotation = Quaternion.Lerp(this.CurRoleFSMMgr.CurRoleCtrl.transform.rotation, m_TargetQuaternion, m_RotationSpeed);
 
-                //Èç¹ûÀëÄ¿±ê½Ç¶È <1 ¾Í²»Ğı×ªÁË£¬·ÀÖ¹³öÏÖµã»÷ÒÆ¶¯µÄ·´·½Ïò£¬³¯Ïò
+                //å¦‚æœç¦»ç›®æ ‡è§’åº¦ <1 å°±ä¸æ—‹è½¬äº†ï¼Œé˜²æ­¢å‡ºç°ç‚¹å‡»ç§»åŠ¨çš„åæ–¹å‘ï¼Œæœå‘
                 if(Quaternion.Angle(CurRoleFSMMgr.CurRoleCtrl.transform.rotation, m_TargetQuaternion) < 1)
                 {
                     m_RotationSpeed = 0;
@@ -95,16 +101,20 @@ public class RoleStateRun : RoleStateAbstract
 
             }
 
+            //å¼ºåˆ¶æŠŠå½“å‰ Transform ç»„ä»¶ä¸Šçš„æœ€æ–°ä½ç½®ã€æ—‹è½¬å’Œç¼©æ”¾ï¼Œç«‹åˆ»åŒæ­¥åˆ°ç‰©ç†å¼•æ“å†…éƒ¨çš„æ•°æ®ç»“æ„ä¸­,
+            //å¦‚æœä¸åŒæ­¥ï¼Œå¯èƒ½ä¼šå¯¼è‡´ä½ç½®è¢«é‡ç½®åˆ°åŸç‚¹çš„æƒ…å†µå‡ºç°
+            //Physics.SyncTransforms();
+            //Debug.Log("CurPos_1 = " + CurRoleFSMMgr.CurRoleCtrl.transform.position);
             this.CurRoleFSMMgr.CurRoleCtrl.CharacterController.Move(direction);
+            //Debug.Log("CurPos_2 = " + CurRoleFSMMgr.CurRoleCtrl.transform.position);
 
-            Debug.Log("Run");
+            //Debug.Log("Run");
 
         }
         else
         {
-            Debug.Log("Stop");
-
-            //Í£Ö¹ÒÆ¶¯
+            //Debug.Log("Stop");
+            //åœæ­¢ç§»åŠ¨
             this.CurRoleFSMMgr.CurRoleCtrl.ToIdle();
         }
 
@@ -112,7 +122,7 @@ public class RoleStateRun : RoleStateAbstract
     }
 
     /// <summary>
-    /// Àë¿ª×´Ì¬
+    /// ç¦»å¼€çŠ¶æ€
     /// </summary>
     public override void OnLeave()
     {

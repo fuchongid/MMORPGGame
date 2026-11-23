@@ -33,7 +33,6 @@ SpriteAtlas:
     variantMultiplier: 1
     packables:
     - {fileID: 102900000, guid: cdacd0946f722b545a763fd2282e5cc9, type: 3}
-    totalSpriteSurfaceArea: 31200
     bindAsDefault: 1
     isAtlasV2: 0
     cachedData: {fileID: 0}

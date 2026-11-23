@@ -4,27 +4,38 @@ using UnityEngine;
 
 public class RoleMgr : Singleton<RoleMgr>
 {
-    //½ÇÉ«¾µÏñ×Öµä
-    private Dictionary<string, GameObject> m_Role = new Dictionary<string, GameObject> ();
+    //è§’è‰²é•œåƒå­—å…¸
+    //private Dictionary<string, GameObject> m_Role = new Dictionary<string, GameObject> ();
 
-    #region ¸ù¾İ½ÇÉ«µÄÔ¤ÉèÃû³Æ¿ËÂ¡½ÇÉ«
+    #region æ ¹æ®ä¸»è§’çš„é¢„è®¾åç§°åŠ è½½è§’è‰²
     /// <summary>
-    /// ¸ù¾İ½ÇÉ«µÄÔ¤ÉèÃû³Æ¿ËÂ¡½ÇÉ«
+    /// æ ¹æ®è§’è‰²çš„é¢„è®¾åç§°å…‹éš†è§’è‰²
     /// </summary>
     /// <param name="name"></param>
     /// <returns></returns>
-    public GameObject LoadPlayer(string name)
+    public GameObject LoadRole(string name, RoleType type)
     {
         GameObject obj = null;
-        if(m_Role.ContainsKey(name))
-        {
-            obj = m_Role[name];
-        }
-        else
-        {
-            obj = ResourcesMgr.Instance.Load(ResourcesMgr.ResourcesType.Role, string.Format("Player/{0}", name));
-            m_Role.Add(name, obj);
-        }
+        //if(m_Role.ContainsKey(name))
+        //{
+        //    obj = m_Role[name];
+        //}
+        //else
+        //{
+            string path = string.Empty;
+            switch(type)
+            {
+                case RoleType.MainPlayer:
+                    path = "Player";
+                    break;
+                case RoleType.Monster:
+                    path = "Monster";
+                    break;
+            }
+
+            obj = ResourcesMgr.Instance.Load(ResourcesMgr.ResourcesType.Role, string.Format("{0}/{1}", path, name));
+            //m_Role.Add(name, obj);
+        //}
         
         return obj;
     }
@@ -34,8 +45,7 @@ public class RoleMgr : Singleton<RoleMgr>
     public override void Dispose()
     {
         base.Dispose();
-
-        m_Role.Clear();
+        //m_Role.Clear();
     }
 
 }

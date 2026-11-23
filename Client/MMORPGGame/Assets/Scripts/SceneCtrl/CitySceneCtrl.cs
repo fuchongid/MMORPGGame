@@ -1,9 +1,10 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class CitySceneCtrl : MonoBehaviour
 {
     /// <summary>
-    /// ���ǳ�����
+    /// 主角出生点
     /// </summary>
     [SerializeField]
     private Transform m_PlayerBornPos;
@@ -15,9 +16,9 @@ public class CitySceneCtrl : MonoBehaviour
 
     void Start()
     {
-        //�������
-        GameObject obj = RoleMgr.Instance.LoadPlayer("Role_MainPlayer");
-        if(m_PlayerBornPos != null)
+        //加载玩家
+        GameObject obj = RoleMgr.Instance.LoadRole("Role_MainPlayer", RoleType.MainPlayer);
+        if (m_PlayerBornPos != null)
         {
             obj.transform.position = m_PlayerBornPos.position;
         }
@@ -25,28 +26,89 @@ public class CitySceneCtrl : MonoBehaviour
         {
             obj.transform.position = new Vector3(500, 18, 410);
         }
-        obj.transform.SetParent(GameObject.Find("Characters").transform);
+        obj.transform.SetParent(GameObject.Find("SceneCtrl/PlayerBornPos").transform);
 
-        //����ǰ��Ҹ�ֵ
+        //给当前玩家赋值
         //Debug.Log("GameObject.name = " + obj.name);
 
-        GlobalInit.Instance.CurPlayer = obj.GetComponent<RoleCtrl>();
-        GlobalInit.Instance.CurPlayer.Init(RoleType.MainPlayer, new RoleInfoBase(), new RoleMainPlayerCityAI());
+        //场景如果没有添加GlobalInit，表示不是从登录进来的，所有要新创建一个全局初始化对象
+        if (GlobalInit.Instance == null)
+        {
+            GameObject globalObj = GameObject.Find("GlobalInit");
+            if (globalObj == null)
+            {
+                globalObj = new GameObject("GlobalInit");  // 场景里没有就新建一个
+            }
+            globalObj.AddComponent<GlobalInit>();
+            GlobalInit.Instance.CurRoleNickName = "小花";
+        }
 
+        GlobalInit.Instance.CurPlayer = obj.GetComponent<RoleCtrl>();
+        GlobalInit.Instance.CurPlayer.Init(RoleType.MainPlayer,
+                                            new RoleInfoBase() { NickName = GlobalInit.Instance.CurRoleNickName, CurHp = 1000, MaxHp = 1000 },
+                                            new RoleMainPlayerCityAI(GlobalInit.Instance.CurPlayer));
+        //初始化ui玩家信息
+        UIPlayerInfo.Instance.SetPlayerInfo();
 
         //StartCoroutine(AddParent(obj));
     }
 
-    //IEnumerator AddParent(GameObject obj)
-    //{
-    //    yield return new WaitForSeconds(0.5f);
-    //    Debug.Log("AddParent transform = " + transform);
-    //    Debug.Log("AddParent transform.gameobject = " + transform.gameObject);
-    //    Debug.Log("AddParent transform.parent = " + transform.parent);
-    //    Transform characters = GameObject.Find("Characters").transform;
-    //    Debug.Log("AddParent characters = " + characters);
-    //    obj.transform.SetParent(characters, true);
-    //    yield return null;
-    //}
+    void Update()
+    {
+        OnPlayerClick();
+    }
+
+    /// <summary>
+    /// 玩家点击
+    /// </summary>
+    private void OnPlayerClick()
+    {
+        //判断点击到ui对象了
+        if (EventSystem.current.IsPointerOverGameObject())
+        {
+            //点击ui对象
+            //Debug.Log("点击到UI");
+            return;
+        }
+
+        #region 点击屏幕
+        //鼠标操作
+        if (Input.GetMouseButtonUp(0))
+        {
+            //Debug.Log("点击屏幕");
+
+            //从摄像机发出射线
+            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+
+            RaycastHit hitInfo;
+
+            RaycastHit[] hitArr = Physics.RaycastAll(ray, Mathf.Infinity, 1 << LayerMask.NameToLayer("Role"));
+            if (hitArr.Length > 0)
+            {
+                RoleCtrl hitRole = hitArr[0].collider.gameObject.GetComponent<RoleCtrl>();
+                if(hitRole.CurRoleType == RoleType.Monster)
+                {
+                    //点击到怪身上
+                    GlobalInit.Instance.CurPlayer.LockEnemy = hitRole;
+                }
+            }
+            else
+            {
+                if (Physics.Raycast(ray, out hitInfo))
+                {
+                    if (hitInfo.collider.gameObject.name.Equals("Terrain", System.StringComparison.CurrentCultureIgnoreCase))
+                    {
+                        if (GlobalInit.Instance.CurPlayer != null)
+                        {
+                            GlobalInit.Instance.CurPlayer.LockEnemy = null;
+                            GlobalInit.Instance.CurPlayer.MoveTo(hitInfo.point);
+                        }
+
+                    }
+                }
+            }
+        }
+        #endregion
+    }
 
 }

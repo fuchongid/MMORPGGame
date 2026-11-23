@@ -17,4 +17,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scene/SceneMap/GameScene_ShanGu.unity
     guid: f96403e49583fdb499a7b7df4234af11
+  - enabled: 1
+    path: Assets/Scene/SceneMap/Scene_Main_City.unity
+    guid: 808cd804e5d53ee4f809acdddd74f993
   m_configObjects: {}

@@ -3,23 +3,23 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// ½ÇÉ«×´Ì¬»ú¹ÜÀíÆ÷
-/// (½ÇÉ«¿ØÖÆÆ÷Í¨¹ı×´Ì¬»ú¹ÜÀíÆ÷¿ØÖÆ×´Ì¬)
+/// è§’è‰²çŠ¶æ€æœºç®¡ç†å™¨
+/// (è§’è‰²æ§åˆ¶å™¨é€šè¿‡çŠ¶æ€æœºç®¡ç†å™¨æ§åˆ¶çŠ¶æ€)
 /// </summary>
 public class RoleFSMMgr
 {
     /// <summary>
-    /// µ±Ç°½ÇÉ«¿ØÖÆÆ÷
+    /// å½“å‰è§’è‰²æ§åˆ¶å™¨
     /// </summary>
     public RoleCtrl CurRoleCtrl { get; private set; }
 
     /// <summary>
-    /// µ±Ç°½ÇÉ«×´Ì¬Ã¶¾Ù
+    /// å½“å‰è§’è‰²çŠ¶æ€æšä¸¾
     /// </summary>
     public RoleState CurRoleStateEnum { get; private set; }
 
     /// <summary>
-    /// µ±Ç°½ÇÉ«×´Ì¬
+    /// å½“å‰è§’è‰²çŠ¶æ€
     /// </summary>
     private RoleStateAbstract m_CurRoleState = null;
 
@@ -27,7 +27,7 @@ public class RoleFSMMgr
     public Dictionary<RoleState, RoleStateAbstract> m_RoleStateDic;
 
     /// <summary>
-    /// ¹¹Ôìº¯Êı
+    /// æ„é€ å‡½æ•°
     /// </summary>
     /// <param name="roleCtrl"></param>
     public RoleFSMMgr(RoleCtrl roleCtrl) 
@@ -35,7 +35,7 @@ public class RoleFSMMgr
         CurRoleCtrl = roleCtrl;
         m_RoleStateDic = new Dictionary<RoleState, RoleStateAbstract>();
 
-        //³õÊ¼»¯ËùÓĞ×´Ì¬
+        //åˆå§‹åŒ–æ‰€æœ‰çŠ¶æ€
         m_RoleStateDic[RoleState.Idle] = new RoleStateIdle(this);
         m_RoleStateDic[RoleState.Run] = new RoleStateRun(this);
         m_RoleStateDic[RoleState.Attack] = new RoleStateAttack(this);
@@ -51,7 +51,7 @@ public class RoleFSMMgr
     }
 
     /// <summary>
-    /// Ã¿Ö¡Ö´ĞĞ
+    /// æ¯å¸§æ‰§è¡Œ
     /// </summary>
     public void OnUpdate()
     {
@@ -64,31 +64,38 @@ public class RoleFSMMgr
     }
 
     /// <summary>
-    /// ÇĞ»»×´Ì¬
+    /// åˆ‡æ¢çŠ¶æ€
     /// </summary>
     /// <param name="state"></param>
     public void ChangeState(RoleState state)
     {
-        Debug.Log("ChangeState state = " + state);
-        Debug.Log("ChangeState CurRoleStateEnum = " + CurRoleStateEnum);
+        //Debug.Log(string.Format("ChangeState state = {0}", state.ToString()));
+        //Debug.Log(string.Format("State Role Name = {0}", CurRoleCtrl.gameObject.name));
+
+        if (CurRoleCtrl.CurRoleType == RoleType.MainPlayer && state == RoleState.Idle)
+        {
+            Debug.Log(string.Format("ChangeState state = {0}", state.ToString()));
+        }
+        
+        //Debug.Log("ChangeState CurRoleStateEnum = " + CurRoleStateEnum);
 
         if (CurRoleStateEnum == state)
             return;
 
 
-        //ÏÈÀë¿ª¾ÉµÄ×´Ì¬
+        //å…ˆç¦»å¼€æ—§çš„çŠ¶æ€
         if(m_CurRoleState != null)
         {
             //Debug.Log("ChangeState OnLeave = ");
             m_CurRoleState.OnLeave();
         }
-        //¸ü¸Äµ±Ç°×´Ì¬Ã¶¾Ù
+        //æ›´æ”¹å½“å‰çŠ¶æ€æšä¸¾
         CurRoleStateEnum = state;
 
-        //¸ü¸Äµ±Ç°×´Ì¬
+        //æ›´æ”¹å½“å‰çŠ¶æ€
         m_CurRoleState = m_RoleStateDic[state];
 
-        //½øÈëĞÂµÄ×´Ì¬
+        //è¿›å…¥æ–°çš„çŠ¶æ€
         m_CurRoleState.OnEnter();
 
         //Debug.Log("ChangeState OnEnter");

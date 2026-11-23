@@ -3,32 +3,32 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// ½ÇÉ«ĞÅÏ¢»ùÀà
+/// è§’è‰²ä¿¡æ¯åŸºç±»
 /// </summary>
 public class RoleInfoBase
 {
     /// <summary>
-    /// ½ÇÉ«·şÎñÆ÷±àºÅ
+    /// è§’è‰²æœåŠ¡å™¨ç¼–å·
     /// </summary>
-    public int RoleServerID;
+    public long RoleServerID;
 
     /// <summary>
-    /// ½ÇÉ«±àºÅ
+    /// è§’è‰²ç¼–å·
     /// </summary>
     public int RoleID;
 
     /// <summary>
-    /// êÇ³Æ
+    /// æ˜µç§°
     /// </summary>
     public string NickName;
 
     /// <summary>
-    /// ×î´óÑªÁ¿
+    /// æœ€å¤§è¡€é‡
     /// </summary>
     public int MaxHp;
 
     /// <summary>
-    /// µ±Ç°ÑªÁ¿
+    /// å½“å‰è¡€é‡
     /// </summary>
     public int CurHp;
     

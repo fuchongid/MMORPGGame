@@ -1,17 +1,3 @@
-/*
- 2 * ==============================================================================
- 3 *
- 4 * Filename: GlobalInit.cs
- 5 * Description: 
- 6 *
- 7 * Version: v.1.0
- 8 * Created: 2022-05-29 17:50:37
-10 *
-11 * Author: FuChong
-12 * Company: 闲好网络
-13 *
-14 * ==============================================================================
-15 */
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -37,7 +23,7 @@ public class GlobalInit : MonoBehaviour
     /// <summary>
     /// 玩家注册时的昵称
     /// </summary>
-    [HideInInspector]
+    //[HideInInspector]
     public string CurRoleNickName;
 
     /// <summary>

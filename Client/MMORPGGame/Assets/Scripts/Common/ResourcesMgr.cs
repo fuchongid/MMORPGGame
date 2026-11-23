@@ -1,17 +1,3 @@
-/*
- 2 * ==============================================================================
- 3 *
- 4 * Filename: ResourcesMgr.cs
- 5 * Description: 
- 6 *
- 7 * Version: v.1.0
- 8 * Created: 2022-05-24 16:41:28
-10 *
-11 * Author: FuChong
-12 * Company: 闲好网络
-13 *
-14 * ==============================================================================
-15 */
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -51,6 +37,10 @@ public class ResourcesMgr : Singleton<ResourcesMgr>
         /// 特效
         /// </summary>
         Effect,
+        /// <summary>
+        /// 其他
+        /// </summary>
+        UIOther,
         
 
     }
@@ -79,24 +69,26 @@ public class ResourcesMgr : Singleton<ResourcesMgr>
             {
                 case ResourcesType.UIScene:
                     sbr.Append("UIPrefab/UIScene/");
-                break;
+                    break;
                 case ResourcesType.UIWindow:
                     sbr.Append("UIPrefab/UIWindows/");
-                break;
+                    break;
                 case ResourcesType.UIComponent:
                     sbr.Append("UIPrefab/UIComponent/");
                     break;
                 case ResourcesType.Role:
                     sbr.Append("RolePrefab/");
-                break;
+                    break;
                 case ResourcesType.Effect:
                     sbr.Append("EffectPrefab/");
-                break;
-                
+                    break;
+                default:
+                    break;
             }
 
             sbr.Append(path);
             //Debug.LogFormat("sbr = {0}", sbr);
+
 
             obj = Resources.Load(sbr.ToString()) as GameObject;
             if(cache == true)

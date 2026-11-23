@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// ¹¥»÷×´Ì¬
+/// æ”»å‡»çŠ¶æ€
 /// </summary>
 public class RoleStateIdle : RoleStateAbstract
 {
     /// <summary>
-    /// ¹¹Ôìº¯ÊıĞèÒª¼Ì³Ğ»ùÀàµÄ¹¹Ôìº¯Êı
+    /// æ„é€ å‡½æ•°éœ€è¦ç»§æ‰¿åŸºç±»çš„æ„é€ å‡½æ•°
     /// </summary>
     /// <param name="RoleFSMMgr"></param>
     public RoleStateIdle(RoleFSMMgr RoleFSMMgr) : base(RoleFSMMgr)
@@ -16,22 +16,23 @@ public class RoleStateIdle : RoleStateAbstract
 
     }
 
-    //ÊµÏÖ³éÏó·½·¨
+    //å®ç°æŠ½è±¡æ–¹æ³•
 
     /// <summary>
-    /// ½øÈë×´Ì¬
+    /// è¿›å…¥çŠ¶æ€
     /// </summary>
     public override void OnEnter()
     {
         base.OnEnter();
-        //²¥·Å´ı»ú¶¯»­
+        //æ’­æ”¾å¾…æœºåŠ¨ç”»
+        Debug.Log("RoleStateIdle OnEnter");
         this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetBool(ToAnimatorCondition.ToIdleNormal.ToString(), true);
 
        
     }
 
     /// <summary>
-    /// Ö´ĞĞ×´Ì¬
+    /// æ‰§è¡ŒçŠ¶æ€
     /// </summary>
     public override void OnUpdate()
     {
@@ -39,24 +40,33 @@ public class RoleStateIdle : RoleStateAbstract
 
         //Debug.Log("Idle Update");
 
-        //µ±Ç°¶¯»­×´Ì¬
+        //å½“å‰åŠ¨ç”»çŠ¶æ€
         CurRoleAnimatorStateInfo = CurRoleFSMMgr.CurRoleCtrl.CurAnimator.GetCurrentAnimatorStateInfo(0);
 
         if(CurRoleAnimatorStateInfo.IsName(RoleAnimatorName.Idle_Normal.ToString()))
         {
+            //å…¶å®è¿™é‡Œå°±æ˜¯
+            //this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetInteger("CurState", (int)RoleState.Idle);
+            //è¿™é‡Œçš„ToAnimatorCondition.CurState.ToString() å°±æ˜¯ "CurState"
             this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetInteger(ToAnimatorCondition.CurState.ToString(), (int)RoleState.Idle);
+
         }
         else
         {
-            //Èç¹ûµ±Ç°¶¯»­²»ÊÇÕ¾Á¢¶¯»­£¬½«µ±Ç°×´Ì¬ÉèÖÃ³É0
-            //£¨ÉèÖÃÎª0Ö®ºó£¬¶¯»­×´Ì¬»ú»á¸ù¾İ²ÎÊıÖØĞÂÉèÖÃ¶¯»­£¬Ô­ÒòÊÇÒòÎªÓĞ¶¯»­ÈÚºÏ£¬¾ÍÊÇÍ¬Ò»¸ö×´Ì¬»á³öÏÖÁ½ÖÖ¶¯»­£©
+            //å¦‚æœå½“å‰åŠ¨ç”»ä¸æ˜¯ç«™ç«‹åŠ¨ç”»ï¼Œå°†å½“å‰çŠ¶æ€è®¾ç½®æˆ0
+            //ï¼ˆè®¾ç½®ä¸º0ä¹‹åï¼ŒåŠ¨ç”»çŠ¶æ€æœºä¼šæ ¹æ®å‚æ•°é‡æ–°è®¾ç½®åŠ¨ç”»ï¼ŒåŸå› æ˜¯å› ä¸ºæœ‰åŠ¨ç”»èåˆï¼Œå°±æ˜¯åŒä¸€ä¸ªçŠ¶æ€ä¼šå‡ºç°ä¸¤ç§åŠ¨ç”»ï¼‰
+            /**
+             *  è®¾ä¸º 0 = å‘Šè¯‰ Animator "ç°åœ¨æ˜¯è¿‡æ¸¡/æœªç¡®å®šæ€ï¼Œå…ˆåˆ«æŒ‰æ—§çŠ¶æ€èµ°"ã€‚
+             *  å®ƒé¿å…äº†"å‚æ•°è¿˜åœåœ¨æ—§çŠ¶æ€ â†’ çŠ¶æ€æœºè¯¯åˆ¤ â†’ åŠ¨ç”»æŠ–åŠ¨/å¡æ­»"çš„é—®é¢˜ï¼Œ
+             *  è®©ä¸‹ä¸€å¸§èƒ½å¤Ÿæ ¹æ®çœŸå®æ’­æ”¾çš„åŠ¨ç”»é‡æ–°æ ¡å‡†ï¼Œæ˜¯ä¸€ç§"æ¯å¸§è‡ªçº æ­£"çš„é˜²å¾¡æ€§å†™æ³•ã€‚ 
+             */
             this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetInteger(ToAnimatorCondition.CurState.ToString(), 0);
         }
 
     }
 
     /// <summary>
-    /// Àë¿ª×´Ì¬
+    /// ç¦»å¼€çŠ¶æ€
     /// </summary>
     public override void OnLeave()
     {

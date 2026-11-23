@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// ¹¥»÷×´Ì¬
+/// æ”»å‡»çŠ¶æ€
 /// </summary>
 public class RoleStateHurt : RoleStateAbstract
 {
     /// <summary>
-    /// ¹¹Ôìº¯ÊıĞèÒª¼Ì³Ğ»ùÀàµÄ¹¹Ôìº¯Êı
+    /// æ„é€ å‡½æ•°éœ€è¦ç»§æ‰¿åŸºç±»çš„æ„é€ å‡½æ•°
     /// </summary>
     /// <param name="RoleFSMMgr"></param>
     public RoleStateHurt(RoleFSMMgr RoleFSMMgr) : base(RoleFSMMgr)
@@ -17,23 +17,24 @@ public class RoleStateHurt : RoleStateAbstract
     }
 
     /// <summary>
-    /// ½øÈë×´Ì¬
+    /// è¿›å…¥çŠ¶æ€
     /// </summary>
     public override void OnEnter()
     {
         base.OnEnter();
-        //²¥·Å´ı»ú¶¯»­
+        //æ’­æ”¾å¾…æœºåŠ¨ç”»
+        Debug.Log("RoleStateHurt OnEnter");
         this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetBool(ToAnimatorCondition.ToHurt.ToString(), true);
     }
 
     /// <summary>
-    /// Ö´ĞĞ×´Ì¬
+    /// æ‰§è¡ŒçŠ¶æ€
     /// </summary>
     public override void OnUpdate()
     {
         base.OnUpdate();
 
-        //µ±Ç°¶¯»­×´Ì¬
+        //å½“å‰åŠ¨ç”»çŠ¶æ€
         CurRoleAnimatorStateInfo = CurRoleFSMMgr.CurRoleCtrl.CurAnimator.GetCurrentAnimatorStateInfo(0);
 
         if (CurRoleAnimatorStateInfo.IsName(RoleAnimatorName.Hurt.ToString()))
@@ -44,7 +45,7 @@ public class RoleStateHurt : RoleStateAbstract
     }
 
     /// <summary>
-    /// Àë¿ª×´Ì¬
+    /// ç¦»å¼€çŠ¶æ€
     /// </summary>
     public override void OnLeave()
     {

@@ -1,17 +1,3 @@
-/*
- 2 * ==============================================================================
- 3 *
- 4 * Filename: SimpleFrameAnim.cs
- 5 * Description: 
- 6 *
- 7 * Version: v.1.0
- 8 * Created: 2022-05-31 00:20:45
-10 *
-11 * Author: FuChong
-12 * Company: 闲好网络
-13 *
-14 * ==============================================================================
-15 */
 using System;
 using System.Collections;
 using System.Collections.Generic;

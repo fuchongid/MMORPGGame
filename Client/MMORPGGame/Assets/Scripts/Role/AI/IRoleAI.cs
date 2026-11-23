@@ -3,13 +3,22 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// ��ɫAI�ӿ�
+/// 角色AI接口
 /// </summary>
 public interface IRoleAI
 {
     /// <summary>
-    /// AIִ��
+    /// 当前控制的角色
     /// </summary>
-    void excute();
+    RoleCtrl CurrRole
+    {
+        get;
+        set;
+    }
+
+    /// <summary>
+    /// AI执行
+    /// </summary>
+    void DoAI();
 
 }

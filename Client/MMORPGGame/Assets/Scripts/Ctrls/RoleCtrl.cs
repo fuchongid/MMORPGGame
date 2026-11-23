@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.EventSystems;
 
 /// <summary>
@@ -36,11 +37,33 @@ public class RoleCtrl : MonoBehaviour
     /// 移动速度
     /// </summary>
     [HideInInspector]
-    public float Speed = 15.0f;
+    public float Speed = 10.0f;
 
-    
+    /// <summary>
+    /// 出生点
+    /// </summary>
+    [HideInInspector]
+    public Vector3 BornPoint;
+
+    /// <summary>
+    /// 视野范围
+    /// </summary>
+    public float ViewRange;
+
+    /// <summary>
+    /// 巡逻范围
+    /// </summary>
+    public float PatroRange;
+
+    /// <summary>
+    /// 攻击范围
+    /// </summary>
+    public float AttackRange;
+
 
     public Animator CurAnimator;
+
+    private RoleHeadBarCtrl roleHeadBarCtrl;
 
     /// <summary>
     /// 角色类型
@@ -58,9 +81,32 @@ public class RoleCtrl : MonoBehaviour
     public IRoleAI CurRoleAI = null;
 
     /// <summary>
+    /// 锁定敌人
+    /// </summary>
+    [HideInInspector]
+    public RoleCtrl LockEnemy;
+
+    /// <summary>
+    /// 角色受伤委托
+    /// </summary>
+    public System.Action OnRoleHurt;
+
+    /// <summary>
+    /// 角色销毁
+    /// </summary>
+    public System.Action<RoleCtrl> OnRoleDie;
+
+    /// <summary>
     /// 当前状态机管理器
     /// </summary>
     public RoleFSMMgr CurRoleFSMMgr = null;
+
+    /// <summary>
+    /// 更新延迟时间，不能刚初始化就开始更新，
+    /// 否则可能会导致DoAI调用CharacterController.Move 的时候位置计算跟物理系统数据不一致，导致位置被重置到原点
+    /// 在移动之前调用Physics.SyncTransforms()也可以解决，但是会更消耗性能
+    /// </summary>
+    private float UpdateDelayTime = 0.0f;
 
     #endregion
 
@@ -73,6 +119,24 @@ public class RoleCtrl : MonoBehaviour
         CurRoleInfo = roleInfo;
         CurRoleAI = ai;
 
+        SetSInfo();
+
+    }
+
+    private void SetSInfo()
+    {
+        switch (CurRoleType)
+        {
+            case RoleType.MainPlayer:
+                Speed = 30;
+                break;
+            case RoleType.Monster:
+                Speed = 10;
+                break;
+            default:
+                Speed = 5;
+                break;
+        }
     }
 
 
@@ -80,15 +144,15 @@ public class RoleCtrl : MonoBehaviour
     {
         CharacterController = GetComponent<CharacterController>();
 
-        if(CurRoleType == RoleType.MainPlayer)
+        if (CurRoleType == RoleType.MainPlayer)
         {
-            if(CameraCtrl.Instance != null)
+            if (CameraCtrl.Instance != null)
             {
                 CameraCtrl.Instance.Init();
             }
         }
 
-        
+
         //状态机管理器实例化
         CurRoleFSMMgr = new RoleFSMMgr(this);
         ToIdle();
@@ -96,6 +160,8 @@ public class RoleCtrl : MonoBehaviour
 
         StartCoroutine(SetRoleOnGround());
         SetRoleRotationByCamera();
+
+        UpdateDelayTime = Time.time + 1.0f;
     }
 
     /// <summary>
@@ -121,8 +187,13 @@ public class RoleCtrl : MonoBehaviour
         //角色没有AI
         if (CurRoleAI == null)
             return;
+
+        //延时
+        if (Time.time < UpdateDelayTime)
+            return;
+
         //执行AI
-        CurRoleAI.excute();
+        CurRoleAI.DoAI();
 
         if (CurRoleFSMMgr != null)
             CurRoleFSMMgr.OnUpdate();
@@ -132,14 +203,14 @@ public class RoleCtrl : MonoBehaviour
 
 
         //摄像机跟随
-        if(CurRoleType == RoleType.MainPlayer)
+        if (CurRoleType == RoleType.MainPlayer)
         {
             CameraAutoFollow();
         }
 
         #region 操作控制
 
-        OnPlayerClickGround();
+        
         /**
         //点击右键拾取道具
         if (Input.GetMouseButtonUp(1))
@@ -231,10 +302,8 @@ public class RoleCtrl : MonoBehaviour
 
             m_HeadBar.transform.SetParent(RoleHeadBarRoot.Instance.gameObject.transform, false);
             m_HeadBar.transform.localScale = Vector3.one;
-            RoleHeadBarCtrl roleHeadBarCtrl = m_HeadBar.GetComponent<RoleHeadBarCtrl>();
-            roleHeadBarCtrl.Init(m_HeadBarPos, CurRoleInfo.NickName);
-
-
+            roleHeadBarCtrl = m_HeadBar.GetComponent<RoleHeadBarCtrl>();
+            roleHeadBarCtrl.Init(m_HeadBarPos, CurRoleInfo.NickName, roleInfo : CurRoleInfo, isShowHpBar: (CurRoleType == RoleType.MainPlayer ? false : true));
         }
 
 
@@ -260,12 +329,53 @@ public class RoleCtrl : MonoBehaviour
 
     public void ToAttack()
     {
+        if (LockEnemy == null)
+            return;
+
+        if(CurRoleFSMMgr.CurRoleCtrl.CurRoleType == RoleType.MainPlayer)
+        { 
+            Debug.Log("Player To Attack atk");
+        }
+        
         CurRoleFSMMgr.ChangeState(RoleState.Attack);
+        LockEnemy.ToHurt(10, 0.5f);
     }
 
-    public void ToHurt()
+    /// <summary>
+    /// 受伤
+    /// </summary>
+    /// <param name="attackValue">伤害值</param>
+    /// <param name="delay">受伤延迟</param>
+    public void ToHurt(int attackValue, float delay)
     {
-        CurRoleFSMMgr.ChangeState(RoleState.Hurt);
+        StartCoroutine(ToHurtCoroutine(attackValue, delay));
+    }
+
+    private IEnumerator ToHurtCoroutine(int attackValue, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+
+        //Debug.Log("CurHpBefore = " + CurRoleInfo.CurHp);
+
+        //计算得出伤害数值
+        int damageValue = attackValue;
+        //调用受伤委托
+        OnRoleHurt?.Invoke();
+
+        roleHeadBarCtrl.Hurt(damageValue, CurRoleInfo);
+        CurRoleInfo.CurHp -= damageValue;
+
+        //Debug.Log("damageValue = " + damageValue);
+        //Debug.Log("CurHp = " + CurRoleInfo.CurHp);
+        if (CurRoleInfo.CurHp <= 0)
+        {
+            CurRoleInfo.CurHp = 0;
+            CurRoleFSMMgr.ChangeState(RoleState.Die);
+        }
+        else
+        {
+            CurRoleFSMMgr.ChangeState(RoleState.Hurt);
+        }
     }
 
     public void ToDie()
@@ -274,126 +384,18 @@ public class RoleCtrl : MonoBehaviour
     }
     #endregion
 
-    /**
-    private void Reset()
-    {
-        m_Animator.SetBool("ToRun", false);
-        m_Animator.SetBool("ToIdleNormal", false);
-        m_Animator.SetInteger("ToPhysicalAtk", 0);
-        m_Animator.SetBool("ToHurt", false);
-        m_Animator.SetBool("ToDie", false);
-        m_Animator.SetBool("ToIdleFight", false);
-    }
-
-    //动画播放
-    private void animatorCtrl()
-    {
-
-        if (!m_Animator)
-        {
-            return;
-        }
-
-        AnimatorStateInfo info = m_Animator.GetCurrentAnimatorStateInfo(0);
-
-        if (info.IsName("Idel_Normal"))
-        {
-            m_Animator.SetInteger("CurState", 1);
-        }
-        else if (info.IsName("Idle_Fight"))
-        {
-            m_Animator.SetInteger("CurState", 2);
-        }
-        else if (info.IsName("Run"))
-        {
-            m_Animator.SetInteger("CurState", 3);
-        }
-        else if (info.IsName("Hurt"))
-        {
-            m_Animator.SetInteger("CurState", 4);
-        }
-        else if (info.IsName("Die"))
-        {
-            m_Animator.SetInteger("CurState", 5);
-        }
-        else if (info.IsName("PhyAttack1"))
-        {
-            m_Animator.SetInteger("CurState", 6);
-            if (info.normalizedTime >= 1.0f)
-            {
-                Reset();
-                m_Animator.SetBool("ToIdleNormal", true);
-            }
-        }
-
-        int curState = m_Animator.GetInteger("curState");
-
-
-
-        if (Input.GetKeyUp(KeyCode.R))
-        {
-            Reset();
-            m_Animator.SetBool("ToRun", true);
-        }
-        else if (Input.GetKeyUp(KeyCode.N))
-        {
-            Reset();
-            m_Animator.SetBool("ToIdleNormal", true);
-        }
-        else if (Input.GetKeyUp(KeyCode.A))
-        {
-            Reset();
-            m_Animator.SetInteger("ToPhysicalAtk", 1);
-        }
-
-
-    }
-
-    */
-
     /// <summary>
-    /// 点击地面
+    /// 销毁
     /// </summary>
-    private void OnPlayerClickGround()
+    void OnDestroy()
     {
-        //判断点击到ui对象了
-        if (EventSystem.current.IsPointerOverGameObject())
+        if(m_HeadBar != null)
         {
-            //点击ui对象
-            //Debug.Log("点击到UI");
-            return;
+            Destroy(m_HeadBar);
         }
-
-        #region 点击屏幕
-        //鼠标操作
-        //if (Input.GetMouseButtonUp(0))
-        //{
-        //    //Debug.Log("点击屏幕");
-
-        //    //从摄像机发出射线
-        //    Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-
-        //    RaycastHit hitInfo;
-            
-        //    if (Physics.Raycast(ray, out hitInfo))
-        //    {
-        //        if (hitInfo.collider.gameObject.name.Equals("Terrain", System.StringComparison.CurrentCultureIgnoreCase))
-        //        {
-        //            //接触点
-        //            //TargetPos = Vector3.zero;
-        //            //TargetPos.Set(hitInfo.point.x, hitInfo.point.y, hitInfo.point.z);
-        //            //m_RotationSpeed = 0;
-
-
-        //            if(GlobalInit.Instance.CurPlayer != null)
-        //            {
-        //                GlobalInit.Instance.CurPlayer.MoveTo(hitInfo.point);
-        //            }
-        //        }
-        //    }
-        //}
-        #endregion
     }
+
+
 
     //摄像机自动跟随主角
     private void CameraAutoFollow()
@@ -414,7 +416,7 @@ public class RoleCtrl : MonoBehaviour
         //{
         //    CameraCtrl.Instance.SetCameraRotate(1);
         //}
-        
+
         //if (Input.GetKey(KeyCode.S))
         //{
         //    CameraCtrl.Instance.SetCameraUpAndDown(0);

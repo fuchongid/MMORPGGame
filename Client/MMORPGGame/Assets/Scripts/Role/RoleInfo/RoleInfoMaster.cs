@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// ¹ÖÎïĞÅÏ¢
+/// æ€ªç‰©ä¿¡æ¯
 /// </summary>
 public class RoleInfoMaster : RoleInfoBase
 {
     
+
 }
