@@ -1,13 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Data.OleDb;
-using System.Drawing;
 using System.IO;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace ReadExcel
@@ -109,7 +104,7 @@ namespace ReadExcel
                 myCommand.Dispose();
             }
 
-            CreateBytes(path, dt);
+            CreateData(path, dt);
         }
 
         /// <summary>
@@ -167,16 +162,173 @@ namespace ReadExcel
 
             return null;
         }
+        #endregion
+
+        #region 自动生成类的相关代码
+        /// <summary>
+        /// 创建数据实体类
+        /// </summary>
+        private void CreateEntity(string filePath, string fileName, string[,] dataArr)
+        {
+            if (dataArr == null)
+                return;
+
+            //判断Create文件夹是否存在,不存在则创建
+            if(!Directory.Exists(string.Format("{0}Create", filePath)))
+            {
+                Directory.CreateDirectory(string.Format("{0}Create", filePath));
+            }
+
+            //文件内容
+            StringBuilder sbr = new StringBuilder();
+            //文件模版写入
+            sbr.Append("\r\n");
+
+            sbr.Append("//=====================================================================================\r\n");
+            sbr.Append("// Create文件夹下，使用工具生成的类，不能修改，如需添加扩展属性和方法，在DBModel中添加Ext扩展文件\r\n");
+            sbr.Append(string.Format("// 创建时间{0}\r\n", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")));
+            sbr.Append("//=====================================================================================\r\n");
+
+            sbr.Append("/// <summary>\r\n");
+            sbr.Append(string.Format("/// {0}实体\r\n", fileName));
+            sbr.Append("/// </summary>\r\n");
+            sbr.Append(string.Format("public partial class {0}Entity : AbstractEntity\r\n", fileName));
+            sbr.Append("{\r\n");
+
+            //索引i从1开始，因为id在基类中定义了，这里就不需要再定义
+            for (int i = 1; i < dataArr.GetLength(0); i++)
+            {
+                string fieldName = dataArr[i, 0];
+                string typeStr = dataArr[i, 1];
+                string desc = dataArr[i, 2];
+                sbr.Append("\t/// <summary>\r\n");
+                sbr.Append(string.Format("\t/// {0}\r\n", desc));
+                sbr.Append("\t/// <summary>\r\n");
+                //这里的大括号需要转义
+                sbr.Append(string.Format("\tpublic {0} {1} {{ get; set; }}\r\n", typeStr, fieldName));
+                sbr.Append("\r\n");
+            }
+
+            sbr.Append("}\r\n");
+
+
+            //创建文件
+            using (FileStream fs = new FileStream(string.Format("{0}Create/{1}Entity.cs", filePath, fileName), FileMode.Create))
+            {
+                using (StreamWriter sw = new StreamWriter(fs))
+                {
+                    sw.Write(sbr);
+                    sw.Close();
+                }
+                fs.Close();
+            }
+
+        }
+
+        /// <summary>
+        /// 创建数据管理类
+        /// </summary>
+        private void CreateDBModel(string filePath, string fileName, string[,] dataArr)
+        {
+            if (dataArr == null)
+                return;
+
+            //判断Create文件夹是否存在,不存在则创建
+            if (!Directory.Exists(string.Format("{0}Create", filePath)))
+            {
+                Directory.CreateDirectory(string.Format("{0}Create", filePath));
+            }
+
+            //文件内容
+            StringBuilder sbr = new StringBuilder();
+            //文件模版写入
+            sbr.Append("\r\n");
+
+            sbr.Append("//=====================================================================================\r\n");
+            sbr.Append("// Create文件夹下，使用工具生成的类，不能修改，如需添加扩展属性和方法，在DBModel中添加Ext扩展文件\r\n");
+            sbr.Append(string.Format("// 创建时间{0}\r\n", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")));
+            sbr.Append("//=====================================================================================\r\n");
+
+            sbr.Append("/// <summary>\r\n");
+            sbr.Append(string.Format("/// {0}数据管理\r\n", fileName));
+            sbr.Append("/// </summary>\r\n");
+            sbr.Append(string.Format("public partial class {0}DBModel : AbstractDBModel<{1}DBModel, {2}Entity>\r\n", fileName, fileName, fileName));
+            sbr.Append("{\r\n");
+            sbr.Append("\t/// <summary>\r\n");
+            sbr.Append("\t/// 文件名称\r\n");
+            sbr.Append("\t/// </summary>\r\n");
+            sbr.Append("\tprotected override string FileName\r\n");
+            sbr.Append("\t{\r\n");
+            sbr.Append(string.Format("\t\tget {{ return \"{0}.data\";}}\r\n", fileName));
+            sbr.Append("\t}\r\n");
+            sbr.Append("\r\n");
+            sbr.Append("\t/// <summary>\r\n");
+            sbr.Append(string.Format("\t/// 创建{0}实体\r\n", fileName));
+            sbr.Append("\t/// </summary>\r\n");
+            sbr.Append("\t/// <param name=\"parser\"></param>\r\n");
+            sbr.Append("\t/// <returns></returns>\r\n");
+            sbr.Append(string.Format("\tprotected override {0}Entity MakeEntity(GameDataTableParser parser)\r\n", fileName));
+            sbr.Append("\t{\r\n");
+            sbr.Append(string.Format("\t\t{0}Entity entity = new {1}Entity();\r\n", fileName, fileName));
+
+            for (int i = 0; i < dataArr.GetLength(0); i++)
+            {
+                string fieldName = dataArr[i, 0];
+                string typeStr = dataArr[i, 1];
+                string desc = dataArr[i, 2];
+                string showTypeStr = ChangeTypeName(typeStr);
+                sbr.Append(string.Format("\t\tentity.{0} = parser.GetFiledValue(\"{1}\"){2};\r\n", fieldName, fieldName, showTypeStr));
+            }
+
+            sbr.Append("\t\treturn entity;\r\n");
+            sbr.Append("\t}\r\n");
+
+            sbr.Append("}\r\n");
+
+
+            //创建文件
+            using (FileStream fs = new FileStream(string.Format("{0}Create/{1}DBModel.cs", filePath, fileName), FileMode.Create))
+            {
+                using (StreamWriter sw = new StreamWriter(fs))
+                {
+                    sw.Write(sbr);
+                    sw.Close();
+                }
+                fs.Close();
+            }
+        }
+
+        private string ChangeTypeName(string typeStr)
+        {
+            string showTypeStr;
+            switch (typeStr)
+            {
+                case "int":
+                    showTypeStr = ".ToInt()";
+                    break;
+                case "float":
+                    showTypeStr = ".ToFloat()";
+                    break;
+                case "double":
+                    showTypeStr = ".ToDouble()";
+                    break;
+                default:
+                    showTypeStr = string.Empty;
+                    break;
+            }
+            return showTypeStr;
+        }
 
         #endregion
 
-        #region CreateBytes生成加密后的的文件
+
+        #region CreateData生成加密后的的文件
         /// <summary>
         /// 生成加密后的的文件
         /// </summary>
         /// <param name="path">数据路径</param>
         /// <param name="dt">数据</param>
-        private void CreateBytes(string path, DataTable dt)
+        private void CreateData(string path, DataTable dt)
         {
             //数据格式行数、列数、二维数组每项的值这里不做判断，都用string存储
             string filePath = path.Substring(0, path.LastIndexOf('\\') + 1);
@@ -184,10 +336,16 @@ namespace ReadExcel
             string fileName = fileFullName.Substring(0, fileFullName.LastIndexOf('.'));
 
             byte[] buffer = null;
+            string[,] dataArr;
             using (MMOMemoryStream ms = new MMOMemoryStream())
             {
                 int row = dt.Rows.Count;
                 int columns = dt.Columns.Count;
+
+                ///保存配置表前三行的信息【数据名称、数据类型、数据描述】
+                ///类似这样的 Product[[Id,int,物品id],[Name,string,物品名称],......]
+                ///所以arr[i,j] ，i就代表外层有几条数据，j代表内层的每条数据里面会有几种数据(按照上面j==3)
+                dataArr = new string[columns, 3];
 
                 //将行列数写入数据流
                 ms.WriteInt(row);
@@ -196,13 +354,30 @@ namespace ReadExcel
                 {
                     for(int j = 0; j < columns; j++)
                     {
+                        if(i < 3)
+                        {
+                            dataArr[j, i] = dt.Rows[i][j].ToString().Trim();
+                        }
+
                         //每一个单元格的数据用utf8格式，顺序写入到数据流中
                         ms.WriteUTF8String(dt.Rows[i][j].ToString().Trim());
                     }
                 }
                 //将数据转换成byte数组
                 buffer = ms.ToArray();
+
+                //自动生成数据类文件
+                CreateEntity(filePath, fileName, dataArr);
+                CreateDBModel(filePath, fileName, dataArr);
             }
+
+            //for(int i = 0; i < dataArr.GetLength(0); i++)
+            //{
+            //    for(int j = 0; j < dataArr.GetLength(1); j++)
+            //    {
+            //        Console.WriteLine(string.Format("dataArr[{0}][{1}] = {2}", i, j, dataArr[i,j]));
+            //    }
+            //}
 
             //-------------
             //第1步：xor加密
