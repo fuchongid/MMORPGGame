@@ -16,6 +16,10 @@ public class GlobalInit : MonoBehaviour
     /// 密码key
     /// </summary>
     public const string MMO_PASSWORD = "MMO_PASSWORD";
+    /// <summary>
+    /// 账号服务器地址
+    /// </summary>
+    public const string WebAccountUrl = "https://localhost:7203/";
 
 
     #endregion

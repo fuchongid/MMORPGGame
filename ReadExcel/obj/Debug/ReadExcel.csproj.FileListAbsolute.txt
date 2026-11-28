@@ -17,7 +17,6 @@ D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\ReadExcel\bin\Debug\ReadEx
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\ReadExcel\bin\Debug\ReadExcel.pdb
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\ReadExcel\bin\Debug\byn\ReadExcel.resources.dll
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\ReadExcel\obj\Debug\ReadExcel.csproj.AssemblyReference.cache
-D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\ReadExcel\obj\Debug\ReadExcel.exe.config
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\ReadExcel\obj\Debug\ReadExcel.FormTest.resources
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\ReadExcel\obj\Debug\ReadExcel.FrmMain.resources
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\ReadExcel\obj\Debug\ReadExcel.Properties.Resources.resources
@@ -27,3 +26,4 @@ D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\ReadExcel\obj\Debug\ReadEx
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\ReadExcel\obj\Debug\byn\ReadExcel.resources.dll
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\ReadExcel\obj\Debug\ReadExcel.exe
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\ReadExcel\obj\Debug\ReadExcel.pdb
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\ReadExcel\obj\Debug\ReadExcel.exe.config

@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 /// <summary>
 /// 数据转换的类，将Data转换成数据
@@ -59,7 +62,7 @@ public class GameDataTableParser : IDisposable
     {
         get
         {
-            return m_CurRowNo == m_Row - 1;
+            return m_CurRowNo == m_Row;
         }
     }
 
@@ -71,7 +74,7 @@ public class GameDataTableParser : IDisposable
     /// </summary>
     public void Next()
     {
-        if(Eof)
+        if (Eof)
             return;
         m_CurRowNo++;
     }
@@ -133,7 +136,7 @@ public class GameDataTableParser : IDisposable
         //第3步：xor解密
         //-------------
         int iScaleLen = xorScale.Length;
-        for(int i = 0; i < buffer.Length; i++)
+        for (int i = 0; i < buffer.Length; i++)
         {
             buffer[i] = (byte)(buffer[i] ^ xorScale[i % iScaleLen]);
         }
@@ -149,22 +152,22 @@ public class GameDataTableParser : IDisposable
             m_GameData = new String[m_Row, m_Column];
             m_FieldName = new string[m_Column];
 
-            for(int i = 0; i < m_Row; i++)
+            for (int i = 0; i < m_Row; i++)
             {
-                for(int j = 0; j < m_Column; j++)
+                for (int j = 0; j < m_Column; j++)
                 {
                     string str = ms.ReadUTF8String();
 
-                    if(i == 0)
+                    if (i == 0)
                     {
                         //表示读取的是字段名称
                         m_FieldName[j] = str;
                         m_FieldNameDic[str] = j;
                     }
-                    else if(i > 2)
+                    else if (i > 2)
                     {
                         //读取的是内容
-                        m_GameData[i,j] = str;
+                        m_GameData[i, j] = str;
 
                     }
                 }
@@ -178,5 +181,5 @@ public class GameDataTableParser : IDisposable
 
 
 
-        
+
 }

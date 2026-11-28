@@ -64,7 +64,7 @@ namespace ReadExcel
         {
             get
             {
-                return m_CurRowNo == m_Row - 1;
+                return m_CurRowNo == m_Row;
             }
         }
 

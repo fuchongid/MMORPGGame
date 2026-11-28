@@ -252,7 +252,7 @@ namespace ReadExcel
             sbr.Append("/// <summary>\r\n");
             sbr.Append(string.Format("/// {0}数据管理\r\n", fileName));
             sbr.Append("/// </summary>\r\n");
-            sbr.Append(string.Format("public partial class {0}DBModel : AbstractDBModel<{1}DBModel, {2}Entity>\r\n", fileName, fileName, fileName));
+            sbr.Append(string.Format("public partial class {0}DBModel : AbstractDBModel<{0}DBModel, {0}Entity>\r\n", fileName));
             sbr.Append("{\r\n");
             sbr.Append("\t/// <summary>\r\n");
             sbr.Append("\t/// 文件名称\r\n");
@@ -269,7 +269,7 @@ namespace ReadExcel
             sbr.Append("\t/// <returns></returns>\r\n");
             sbr.Append(string.Format("\tprotected override {0}Entity MakeEntity(GameDataTableParser parser)\r\n", fileName));
             sbr.Append("\t{\r\n");
-            sbr.Append(string.Format("\t\t{0}Entity entity = new {1}Entity();\r\n", fileName, fileName));
+            sbr.Append(string.Format("\t\t{0}Entity entity = new {0}Entity();\r\n", fileName));
 
             for (int i = 0; i < dataArr.GetLength(0); i++)
             {
@@ -277,7 +277,7 @@ namespace ReadExcel
                 string typeStr = dataArr[i, 1];
                 string desc = dataArr[i, 2];
                 string showTypeStr = ChangeTypeName(typeStr);
-                sbr.Append(string.Format("\t\tentity.{0} = parser.GetFiledValue(\"{1}\"){2};\r\n", fieldName, fieldName, showTypeStr));
+                sbr.Append(string.Format("\t\tentity.{0} = parser.GetFiledValue(\"{0}\"){1};\r\n", fieldName, showTypeStr));
             }
 
             sbr.Append("\t\treturn entity;\r\n");
