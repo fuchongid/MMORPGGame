@@ -20,6 +20,14 @@ public class GlobalInit : MonoBehaviour
     /// 账号服务器地址
     /// </summary>
     public const string WebAccountUrl = "https://localhost:7203/";
+    /// <summary>
+    /// 游戏服务器ip地址
+    /// </summary>
+    public const string ServerIp = "127.0.0.1";
+    /// <summary>
+    /// 游戏服务器端口号
+    /// </summary>
+    public const int ServerPort = 1011;
 
 
     #endregion
