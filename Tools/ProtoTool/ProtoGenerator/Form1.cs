@@ -1,0 +1,466 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+
+namespace ProtoGenerator
+{
+    public partial class Form1 : Form
+    {
+        readonly List<ProtoModule> m_Modules = new List<ProtoModule>();
+        Proto m_CurrentProto;
+        bool loading;
+        public Form1()
+        {
+            InitializeComponent();
+            LoadData();
+            RefreshTree();
+        }
+
+        private void tree_AfterSelect(object sender, TreeViewEventArgs e) => SelectNode(e.Node);
+        private void grid_DataError(object sender, DataGridViewDataErrorEventArgs e)
+        {
+            var row = e.RowIndex >= 0 && e.RowIndex < grid.Rows.Count
+                ? grid.Rows[e.RowIndex]
+                : null;
+            string fieldName = row == null ? "（未知字段）" : Convert.ToString(row.Cells[1].Value);
+            string fieldType = row == null ? "（未知类型）" : Convert.ToString(row.Cells[0].Value);
+            if (string.IsNullOrWhiteSpace(fieldName)) fieldName = "（未填写字段名）";
+            if (string.IsNullOrWhiteSpace(fieldType)) fieldType = "（未填写类型）";
+
+            string message = string.Format(
+                "字段数据有问题：第 {0} 行\n字段名称：{1}\n字段类型：{2}\n错误信息：{3}",
+                e.RowIndex + 1,
+                fieldName,
+                fieldType,
+                e.Exception == null ? "字段值与下拉框选项不匹配。" : e.Exception.Message);
+            MessageBox.Show(this, message, "字段数据错误", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+            // Show the field-specific message above instead of the generic grid dialog.
+            e.ThrowException = false;
+        }
+        private void tree_AfterLabelEdit(object sender, NodeLabelEditEventArgs e)
+        {
+            var module = e.Node.Tag as ProtoModule;
+            if (module == null) return;
+            if (string.IsNullOrWhiteSpace(e.Label))
+            {
+                e.CancelEdit = true;
+                return;
+            }
+
+            module.Name = e.Label.Trim();
+            Persist();
+        }
+        private void addModuleButton_Click(object sender, EventArgs e)
+        {
+            m_Modules.Add(new ProtoModule());
+            Persist();
+            RefreshTree();
+        }
+        private void deleteModuleButton_Click(object sender, EventArgs e) => DeleteModule();
+        private void addProtoButton_Click(object sender, EventArgs e) => AddProto();
+        private void moveModuleUpButton_Click(object sender, EventArgs e) => MoveModule(-1);
+        private void moveModuleDownButton_Click(object sender, EventArgs e) => MoveModule(1);
+        private void saveProtoButton_Click(object sender, EventArgs e) => SaveProto();
+        private void deleteProtoButton_Click(object sender, EventArgs e) => DeleteProto();
+        private void moveFieldUpButton_Click(object sender, EventArgs e) => MoveField(-1);
+        private void moveFieldDownButton_Click(object sender, EventArgs e) => MoveField(1);
+        private void deleteFieldButton_Click(object sender, EventArgs e) => DeleteField();
+        private void previewButton_Click(object sender, EventArgs e) => Preview();
+
+        void AddLabel(Control p, string t, int c, int r)
+        {
+            var label = new Label { Text = t, TextAlign = ContentAlignment.MiddleRight, Dock = DockStyle.Fill };
+            ((TableLayoutPanel)p).Controls.Add(label, c, r);
+        }
+        void AddButton(Control p, string t, Action a)
+        {
+            var b = new Button { Text = t, AutoSize = true, Margin = new Padding(4) };
+            b.Click += (s, e) => a();
+            p.Controls.Add(b);
+        }
+        void LoadData()
+        {
+            try
+            {
+                var path = Path.Combine(Application.StartupPath, "protocols.json");
+                if (File.Exists(path))
+                {
+                    var loadedModules = new JavaScriptSerializer().Deserialize<List<ProtoModule>>(File.ReadAllText(path));
+                    if (loadedModules != null)
+                        m_Modules.AddRange(loadedModules);
+                }
+            }
+            catch
+            {
+                MessageBox.Show("协议文件读取失败，将使用空项目。");
+            }
+            if (!m_Modules.Any())
+            {
+                m_Modules.Add(new ProtoModule { Name = "测试", Protos = new List<Proto> { new Proto { Id = 999999, EnglishName = "Test", ChineseName = "测试协议" } } });
+                Persist();
+            }
+        }
+        void Persist()
+        {
+            var serializer = new JavaScriptSerializer();
+            var json = FormatJson(serializer.Serialize(m_Modules));
+
+            File.WriteAllText(
+                Path.Combine(Application.StartupPath, "protocols.json"),
+                json,
+                new UTF8Encoding(false));
+        }
+
+        #region 格式化json文件
+        string FormatJson(string json)
+        {
+            var result = new StringBuilder();
+            int indent = 0;
+            bool inString = false;
+            bool escaped = false;
+
+            foreach (char c in json)
+            {
+                if (inString)
+                {
+                    result.Append(c);
+                    if (escaped) escaped = false;
+                    else if (c == '\\') escaped = true;
+                    else if (c == '"') inString = false;
+                    continue;
+                }
+
+                if (c == '"')
+                {
+                    inString = true;
+                    result.Append(c);
+                }
+                else if (c == '{' || c == '[')
+                {
+                    result.Append(c).AppendLine();
+                    indent++;
+                    result.Append(' ', indent * 2);
+                }
+                else if (c == '}' || c == ']')
+                {
+                    result.AppendLine();
+                    indent--;
+                    result.Append(' ', Math.Max(0, indent * 2)).Append(c);
+                }
+                else if (c == ',')
+                {
+                    result.Append(c).AppendLine().Append(' ', indent * 2);
+                }
+                else if (c == ':')
+                {
+                    result.Append(": ");
+                }
+                else if (!char.IsWhiteSpace(c))
+                {
+                    result.Append(c);
+                }
+            }
+
+            return result.ToString();
+        }
+        #endregion
+        void RefreshTree()
+        {
+            tree.Nodes.Clear();
+            foreach (var m in m_Modules)
+            {
+                var n = tree.Nodes.Add(m.Name);
+                n.Tag = m;
+                foreach (var p in m.Protos)
+                {
+                    var c = n.Nodes.Add("(" + p.Id + ") " + p.ChineseName);
+                    c.Tag = p;
+                }
+                n.Expand();
+            }
+        }
+        void SelectNode(TreeNode n)
+        {
+            m_CurrentProto = n.Tag as Proto;
+            if (m_CurrentProto == null) return;
+            loading = true;
+            id.Text = m_CurrentProto.Id.ToString();
+            en.Text = m_CurrentProto.EnglishName;
+            zh.Text = m_CurrentProto.ChineseName;
+            desc.Text = m_CurrentProto.Description;
+            grid.Rows.Clear();
+            var typeColumn = (DataGridViewComboBoxColumn)grid.Columns[0];
+            var missingTypeMessages = new List<string>();
+            int fieldRowNumber = 0;
+            foreach (var f in m_CurrentProto.Fields)
+            {
+                fieldRowNumber++;
+                if (!string.IsNullOrWhiteSpace(f.Type) && !typeColumn.Items.Contains(f.Type))
+                {
+                    typeColumn.Items.Add(f.Type);
+                    missingTypeMessages.Add(string.Format("第 {0} 行：字段“{1}”的类型“{2}”不在预设类型中，请自行修改。", fieldRowNumber, f.Name, f.Type));
+                }
+
+                grid.Rows.Add(f.Type, f.Name, f.Description, f.Repeated, f.LoopCount, f.Condition, f.IsResult, f.Parent);
+            }
+            loading = false;
+
+            if (missingTypeMessages.Count > 0)
+            {
+                MessageBox.Show(
+                    this,
+                    string.Join(Environment.NewLine, missingTypeMessages),
+                    "发现未预设的字段类型",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
+        }
+        ProtoModule SelectedModule()
+        {
+            return tree.SelectedNode?.Tag as ProtoModule ?? tree.SelectedNode?.Parent?.Tag as ProtoModule;
+        }
+        void AddProto()
+        {
+            var m = SelectedModule();
+            if (m == null)
+            {
+                MessageBox.Show("请先选择模块");
+                return;
+            }
+            var p = new Proto { Id = m.Protos.Count == 0 ? 1001 : m.Protos.Max(x => x.Id) + 1, EnglishName = "NewProto", ChineseName = "新协议" };
+            m.Protos.Add(p);
+            Persist();
+            RefreshTree();
+            SelectNode(tree.Nodes.Cast<TreeNode>().SelectMany(x => x.Nodes.Cast<TreeNode>()).First(x => x.Tag == p));
+        }
+        void SaveProto()
+        {
+            if (m_CurrentProto == null) return;
+            int n;
+            if (!int.TryParse(id.Text, out n))
+            {
+                MessageBox.Show("协议编号必须是数字");
+                return;
+            }
+            m_CurrentProto.Id = n;
+            m_CurrentProto.EnglishName = en.Text;
+            m_CurrentProto.ChineseName = zh.Text;
+            m_CurrentProto.Description = desc.Text;
+            m_CurrentProto.Fields = grid.Rows.Cast<DataGridViewRow>().Where(r => !r.IsNewRow && r.Cells[1].Value != null).Select(r => new ProtoField { Type = Convert.ToString(r.Cells[0].Value), Name = Convert.ToString(r.Cells[1].Value), Description = Convert.ToString(r.Cells[2].Value), Repeated = Convert.ToBoolean(r.Cells[3].Value ?? false), LoopCount = Convert.ToString(r.Cells[4].Value), Condition = Convert.ToString(r.Cells[5].Value), IsResult = Convert.ToBoolean(r.Cells[6].Value ?? false), Parent = Convert.ToString(r.Cells[7].Value) }).ToList();
+            Persist();
+            RefreshTree();
+            MessageBox.Show("协议已保存");
+        }
+        void DeleteProto()
+        {
+            var m = SelectedModule();
+            if (m_CurrentProto != null && m != null && MessageBox.Show("删除当前协议？", "确认", MessageBoxButtons.YesNo) == DialogResult.Yes)
+            {
+                m.Protos.Remove(m_CurrentProto);
+                m_CurrentProto = null;
+                Persist();
+                RefreshTree();
+            }
+        }
+        void DeleteModule()
+        {
+            var m = SelectedModule();
+            if (m != null)
+            {
+                m_Modules.Remove(m);
+                Persist();
+                RefreshTree();
+            }
+        }
+
+        void MoveModule(int d)
+        {
+            var m = SelectedModule();
+            if (m == null) return;
+            int i = m_Modules.IndexOf(m), j = i + d;
+            if (j < 0 || j >= m_Modules.Count) return;
+            m_Modules.RemoveAt(i);
+            m_Modules.Insert(j, m);
+            RefreshTree();
+            Persist();
+        }
+        void MoveField(int d)
+        {
+            int i = grid.CurrentCell?.RowIndex ?? -1, j = i + d;
+            if (i < 0 || j < 0 || j >= grid.Rows.Count - 1) return;
+            var a = grid.Rows[i].DataGridView;
+            var vals = a.Rows[i].Cells.Cast<DataGridViewCell>().Select(c => c.Value).ToArray();
+            a.Rows.RemoveAt(i);
+            a.Rows.Insert(j, vals);
+        }
+        void DeleteField()
+        {
+            if (grid.CurrentRow != null && !grid.CurrentRow.IsNewRow)
+                grid.Rows.RemoveAt(grid.CurrentRow.Index);
+        }
+        void Preview()
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("{");
+
+            foreach (DataGridViewRow row in grid.Rows)
+            {
+                if (row.IsNewRow)
+                {
+                    continue;
+                }
+
+                string type = Convert.ToString(row.Cells[0].Value);
+                string name = Convert.ToString(row.Cells[1].Value);
+                string description = Convert.ToString(row.Cells[2].Value);
+
+                if (string.IsNullOrWhiteSpace(type) || string.IsNullOrWhiteSpace(name))
+                {
+                    continue;
+                }
+
+                sb.Append("\t")
+                    .Append(type)
+                    .Append(' ')
+                    .Append(name);
+
+                if (!string.IsNullOrWhiteSpace(description))
+                {
+                    sb.Append(" //").Append(description);
+                }
+
+                sb.AppendLine();
+            }
+
+            sb.AppendLine("}");
+            preview.Text = sb.ToString();
+            
+        }
+
+        private void btnCreateCode_Click(object sender, EventArgs e)
+        {
+            //选中的协议
+            if (m_CurrentProto == null) 
+                return;
+            
+            //生成协议代码
+            //SaveProto();
+
+            //test
+            var path = string.Format("{0}CreateProto", Application.StartupPath);
+            //判断Create文件夹是否存在,不存在则创建
+            if (!Directory.Exists(path))
+            {
+                Directory.CreateDirectory(path);
+            }
+
+
+            StringBuilder sbr = new StringBuilder();
+
+            //文件模版写入
+            sbr.Append("\r\n");
+            sbr.Append("/// <summary>\r\n");
+            sbr.Append(string.Format("/// {0}协议\r\n", m_CurrentProto.ChineseName));
+            sbr.Append("/// <summary>\r\n");
+            sbr.Append(string.Format("public struct {0}Proto : IProto\r\n", m_CurrentProto.EnglishName));
+            sbr.Append("{\r\n");
+            sbr.Append("\t/// <summary>\r\n");
+            sbr.Append("\t/// 协议ID\r\n");
+            sbr.Append("\t/// </summary>\r\n");
+            sbr.Append(string.Format("\tpublic ushort ProtoCode {{ get {{ return {0}; }} }}\r\n", m_CurrentProto.Id.ToString()));
+            sbr.Append("\r\n");
+
+            foreach(ProtoField field in m_CurrentProto.Fields)
+            {
+                sbr.Append(string.Format("\tpublic {0} {1}; //{2}\r\n", field.Type, field.Name, field.Description));
+            }
+            
+            sbr.Append("\r\n");
+
+            sbr.Append("\tpublic byte[] ToArray()\r\n");
+            sbr.Append("\t{\r\n");
+            sbr.Append("\t\tusing (MMOMemoryStream ms = new MMOMemoryStream())\r\n");
+            sbr.Append("\t\t{\r\n");
+
+            foreach (ProtoField field in m_CurrentProto.Fields)
+            {
+                //ms.WriteUShort({ 0});
+                sbr.Append(string.Format("\t\t\tms.Write{0}({1});\r\n", GetTypeName(field.Type), field.Name));
+            }
+
+            sbr.Append("\r\n");
+            sbr.Append("\t\t\treturn ms.ToArray();\r\n");
+            sbr.Append("\t\t}\r\n");
+            sbr.Append("\t}\r\n");
+
+            sbr.Append(string.Format("\tpublic static {0}Proto GetProto(byte[] buffer)\r\n", m_CurrentProto.EnglishName));
+            sbr.Append("\t{\r\n");
+            sbr.Append(string.Format("\t\t{0}Proto proto = new {0}Proto();\r\n", m_CurrentProto.EnglishName));
+            sbr.Append("\r\n");
+            sbr.Append("\t\tusing (MMOMemoryStream ms = new MMOMemoryStream(buffer))\r\n");
+            sbr.Append("\t\t{\r\n");
+
+            foreach (ProtoField field in m_CurrentProto.Fields)
+            {
+                sbr.Append(string.Format("\t\t\tproto.{0} = ms.Read{1}();\r\n", field.Name, GetTypeName(field.Type)));
+            }
+
+            sbr.Append("\t\t\treturn proto;\r\n");
+            sbr.Append("\t\t}\r\n");
+            sbr.Append("\t}\r\n");
+            sbr.Append("}\r\n");
+
+            //创建文件
+            using (FileStream fs = new FileStream(string.Format("{0}/{1}Proto.cs", path, m_CurrentProto.EnglishName), FileMode.Create))
+            {
+                using (StreamWriter sw = new StreamWriter(fs))
+                {
+                    sw.Write(sbr);
+                    sw.Close();
+                }
+                fs.Close();
+                MessageBox.Show(this, string.Format("协议代码 {0}Proto.cs  生成成功。", m_CurrentProto.EnglishName), "生成完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+
+        }
+
+        private string GetTypeName(string typeStr)
+        {
+            string showTypeStr;
+            switch (typeStr)
+            {
+                case "int":
+                    showTypeStr = "Int";
+                    break;
+                case "long":
+                    showTypeStr = "Long";
+                    break;
+                case "float":
+                    showTypeStr = "Float";
+                    break;
+                case "double":
+                    showTypeStr = "Double";
+                    break;
+                case "bool":
+                    showTypeStr = "Bool";
+                    break;
+                case "string":
+                    showTypeStr = "UTF8String";
+                    break;
+                default:
+                    showTypeStr = string.Empty;
+                    break;
+            }
+            return showTypeStr;
+        }
+
+    }
+}
+
+

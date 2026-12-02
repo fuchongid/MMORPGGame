@@ -5,5 +5,8 @@
 /// </summary>
 public interface IProto 
 {
-    ushort ProtoID { get; }
+    /// <summary>
+    /// 协议ID
+    /// </summary>
+    ushort ProtoCode { get; }
 }

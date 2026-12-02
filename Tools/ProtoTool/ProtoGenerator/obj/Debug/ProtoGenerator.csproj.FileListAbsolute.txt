@@ -1,0 +1,11 @@
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\obj\Debug\ProtoGenerator.csproj.AssemblyReference.cache
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\obj\Debug\ProtoGenerator.Properties.Resources.resources
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\obj\Debug\ProtoGenerator.csproj.GenerateResource.cache
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\obj\Debug\ProtoGenerator.csproj.CoreCompileInputs.cache
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\bin\Debug\ProtoGenerator.exe.config
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\bin\Debug\ProtoGenerator.exe
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\bin\Debug\ProtoGenerator.pdb
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\obj\Debug\ProtoGenerator.exe
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\obj\Debug\ProtoGenerator.pdb
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\obj\Debug\ProtoGenerator.Form1.resources
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\obj\Debug\ProtoGenerator.exe.config

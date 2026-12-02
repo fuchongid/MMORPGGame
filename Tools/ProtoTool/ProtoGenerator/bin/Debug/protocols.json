@@ -1,0 +1,136 @@
+[
+  {
+    "Name": "邮件",
+    "Protos": [
+      {
+        "Id": 1001,
+        "EnglishName": "Mail",
+        "ChineseName": "发送邮件",
+        "Description": "",
+        "Fields": [
+          {
+            "Type": "int",
+            "Name": "Id",
+            "Description": "邮件Id",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "string",
+            "Name": "Name",
+            "Description": "邮件名称",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "Name": "背包",
+    "Protos": [
+      {
+        "Id": 2001,
+        "EnglishName": "Bag",
+        "ChineseName": "增加物品",
+        "Description": "",
+        "Fields": [
+          {
+            "Type": "int",
+            "Name": "Id",
+            "Description": "背包Id",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          }
+        ]
+      },
+      {
+        "Id": 2002,
+        "EnglishName": "DeleteItem",
+        "ChineseName": "删除物品",
+        "Description": "",
+        "Fields": [
+          {
+            "Type": "int",
+            "Name": "Id",
+            "Description": "物品Id",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "long",
+            "Name": "Count",
+            "Description": "删除数量",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "float",
+            "Name": "FFloat",
+            "Description": "浮点型数据",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "double",
+            "Name": "DDouble",
+            "Description": "Double类型数据",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "bool",
+            "Name": "BBool",
+            "Description": "布尔类型数据",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "string",
+            "Name": "SString",
+            "Description": "字符串类型数据",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "BByte",
+            "Description": "字节数据",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          }
+        ]
+      }
+    ]
+  }
+]

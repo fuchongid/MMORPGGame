@@ -4,7 +4,10 @@
 /// </summary>
 public struct TestProto : IProto
 {
-    public ushort ProtoID { get { return 1001; } }
+    /// <summary>
+    /// 协议ID
+    /// </summary>
+    public ushort ProtoCode { get { return 1001; } }
 
     public int Id;
     public string Name;
@@ -16,7 +19,7 @@ public struct TestProto : IProto
     {
         using (MMOMemoryStream ms = new MMOMemoryStream())
         {
-            ms.WriteUShort(ProtoID);
+            ms.WriteUShort(ProtoCode);
             ms.WriteInt(Id);
             ms.WriteUTF8String(Name);
             ms.WriteInt(Type);
