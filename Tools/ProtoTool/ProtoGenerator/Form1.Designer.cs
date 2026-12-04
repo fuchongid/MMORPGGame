@@ -386,6 +386,8 @@ namespace ProtoGenerator
             this.grid.Size = new System.Drawing.Size(893, 317);
             this.grid.TabIndex = 1;
             this.grid.DataError += new System.Windows.Forms.DataGridViewDataErrorEventHandler(this.grid_DataError);
+            this.grid.CurrentCellDirtyStateChanged += new System.EventHandler(this.grid_CurrentCellDirtyStateChanged);
+            this.grid.CellValueChanged += new System.Windows.Forms.DataGridViewCellEventHandler(this.grid_CellValueChanged);
             // 
             // Type
             // 
@@ -397,7 +399,8 @@ namespace ProtoGenerator
             "float",
             "double",
             "long",
-            "string"});
+            "string",
+            "自定义"});
             this.Type.Name = "Type";
             // 
             // dataGridViewTextBoxColumn1

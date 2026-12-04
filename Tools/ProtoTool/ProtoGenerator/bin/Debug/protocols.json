@@ -246,16 +246,6 @@
             "Parent": ""
           },
           {
-            "Type": "string",
-            "Name": "ItemName",
-            "Description": "物品名称",
-            "Repeated": false,
-            "LoopCount": "ItemCount",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
             "Type": "float",
             "Name": "TestFloat",
             "Description": "测试Float",
@@ -289,11 +279,50 @@
       },
       {
         "Id": 2004,
-        "EnName": "NewProto",
-        "CnName": "新协议",
+        "EnName": "Custom",
+        "CnName": "自定义类型",
         "Description": "",
         "Fields": [
-          
+          {
+            "Type": "ItemData",
+            "Name": "Item",
+            "Description": "自定义类型",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "Id",
+            "Description": "物品ID",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": "Item"
+          },
+          {
+            "Type": "string",
+            "Name": "Name",
+            "Description": "物品名称",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": "Item"
+          },
+          {
+            "Type": "string",
+            "Name": "Desc",
+            "Description": "描述",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          }
         ]
       }
     ]

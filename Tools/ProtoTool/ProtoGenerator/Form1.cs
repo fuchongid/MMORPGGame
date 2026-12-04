@@ -22,6 +22,75 @@ namespace ProtoGenerator
         }
 
         private void tree_AfterSelect(object sender, TreeViewEventArgs e) => SelectNode(e.Node);
+        private void grid_CurrentCellDirtyStateChanged(object sender, EventArgs e)
+        {
+            if (grid.IsCurrentCellDirty)
+            {
+                grid.CommitEdit(DataGridViewDataErrorContexts.Commit);
+            }
+        }
+
+        private void grid_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+        {
+            if (loading || e.RowIndex < 0)
+            {
+                return;
+            }
+
+            if (e.ColumnIndex != 0) return;
+
+            var cell = grid.Rows[e.RowIndex].Cells[e.ColumnIndex];
+            if (!string.Equals(Convert.ToString(cell.Value), "自定义", StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            string typeName = PromptForCustomType();
+            if (string.IsNullOrWhiteSpace(typeName))
+            {
+                cell.Value = null;
+                return;
+            }
+
+            typeName = typeName.Trim();
+            var typeColumn = (DataGridViewComboBoxColumn)grid.Columns[0];
+            if (!typeColumn.Items.Contains(typeName))
+            {
+                typeColumn.Items.Add(typeName);
+            }
+            cell.Value = typeName;
+        }
+
+        private string PromptForCustomType()
+        {
+            using (var dialog = new Form())
+            using (var label = new Label())
+            using (var textBox = new TextBox())
+            using (var okButton = new Button())
+            using (var cancelButton = new Button())
+            {
+                dialog.Text = "输入自定义类型";
+                dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dialog.StartPosition = FormStartPosition.CenterParent;
+                dialog.ClientSize = new Size(340, 112);
+                dialog.MinimizeBox = false;
+                dialog.MaximizeBox = false;
+                label.Text = "请输入字段类型名称：";
+                label.SetBounds(12, 12, 310, 20);
+                textBox.SetBounds(12, 36, 310, 23);
+                okButton.Text = "确定";
+                okButton.DialogResult = DialogResult.OK;
+                okButton.SetBounds(166, 72, 75, 26);
+                cancelButton.Text = "取消";
+                cancelButton.DialogResult = DialogResult.Cancel;
+                cancelButton.SetBounds(247, 72, 75, 26);
+                dialog.Controls.AddRange(new Control[] { label, textBox, okButton, cancelButton });
+                dialog.AcceptButton = okButton;
+                dialog.CancelButton = cancelButton;
+                return dialog.ShowDialog(this) == DialogResult.OK ? textBox.Text : null;
+            }
+        }
+
         private void grid_DataError(object sender, DataGridViewDataErrorEventArgs e)
         {
             var row = e.RowIndex >= 0 && e.RowIndex < grid.Rows.Count
@@ -126,7 +195,7 @@ namespace ProtoGenerator
             desc.Text = m_CurrentProto.Description;
             grid.Rows.Clear();
             var typeColumn = (DataGridViewComboBoxColumn)grid.Columns[0];
-            var missingTypeMessages = new List<string>();
+            //var missingTypeMessages = new List<string>();
             int fieldRowNumber = 0;
             foreach (var f in m_CurrentProto.Fields)
             {
@@ -134,22 +203,22 @@ namespace ProtoGenerator
                 if (!string.IsNullOrWhiteSpace(f.Type) && !typeColumn.Items.Contains(f.Type))
                 {
                     typeColumn.Items.Add(f.Type);
-                    missingTypeMessages.Add(string.Format("第 {0} 行：字段“{1}”的类型“{2}”不在预设类型中，请自行修改。", fieldRowNumber, f.Name, f.Type));
+                    //missingTypeMessages.Add(string.Format("第 {0} 行：字段“{1}”的类型“{2}”不在预设类型中，请自行修改。", fieldRowNumber, f.Name, f.Type));
                 }
 
                 grid.Rows.Add(f.Type, f.Name, f.Description, f.Repeated, f.LoopCount, f.Condition, f.IsResult, f.Parent);
             }
             loading = false;
 
-            if (missingTypeMessages.Count > 0)
-            {
-                MessageBox.Show(
-                    this,
-                    string.Join(Environment.NewLine, missingTypeMessages),
-                    "发现未预设的字段类型",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-            }
+            //if (missingTypeMessages.Count > 0)
+            //{
+            //    MessageBox.Show(
+            //        this,
+            //        string.Join(Environment.NewLine, missingTypeMessages),
+            //        "发现未预设的字段类型",
+            //        MessageBoxButtons.OK,
+            //        MessageBoxIcon.Warning);
+            //}
         }
         ProtoModule SelectedModule()
         {
@@ -236,6 +305,25 @@ namespace ProtoGenerator
         }
         void Preview()
         {
+            var loopConflicts = grid.Rows
+                .Cast<DataGridViewRow>()
+                .Where(row => !row.IsNewRow && !string.IsNullOrWhiteSpace(Convert.ToString(row.Cells[4].Value)))
+                .GroupBy(row => Convert.ToString(row.Cells[4].Value), StringComparer.OrdinalIgnoreCase)
+                .Where(group => group.Count() > 1)
+                .ToList();
+
+            if (loopConflicts.Count > 0)
+            {
+                var conflictMessages = loopConflicts.Select(group =>
+                {
+                    string fieldNames = string.Join("、", group.Select(row => Convert.ToString(row.Cells[1].Value)));
+                    return string.Format("循环字段“{0}”关联了多个字段：{1}", group.Key, fieldNames);
+                });
+                string details = string.Join(Environment.NewLine, conflictMessages);
+                MessageBox.Show(this, details, "循环字段配置错误", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             var sb = new StringBuilder();
             sb.AppendLine("{");
 
@@ -254,10 +342,25 @@ namespace ProtoGenerator
                 string description = Convert.ToString(row.Cells[2].Value);
                 string parentBool = Convert.ToString(row.Cells[5].Value);
                 string loopParent = Convert.ToString(row.Cells[4].Value);
+                string customParent = Convert.ToString(row.Cells[7].Value);
 
-                if (string.IsNullOrWhiteSpace(parentBool) && string.IsNullOrWhiteSpace(loopParent))
+                if (string.IsNullOrWhiteSpace(parentBool)
+                    && string.IsNullOrWhiteSpace(loopParent)
+                    && string.IsNullOrWhiteSpace(customParent))
                 {
                     AppendField(sb, type, name, description, 1);
+
+                    var customChildren = rows.Where(child => string.Equals(
+                        Convert.ToString(child.Cells[7].Value), type, StringComparison.OrdinalIgnoreCase));
+                    foreach (var child in customChildren)
+                    {
+                        AppendField(
+                            sb,
+                            Convert.ToString(child.Cells[0].Value),
+                            Convert.ToString(child.Cells[1].Value),
+                            Convert.ToString(child.Cells[2].Value),
+                            2);
+                    }
 
                     if (Convert.ToBoolean(row.Cells[3].Value ?? false))
                     {
@@ -403,6 +506,19 @@ namespace ProtoGenerator
             //选中的协议
             if (m_CurrentProto == null) 
                 return;
+
+            var duplicateLoopFields = m_CurrentProto.Fields
+                .Where(field => !string.IsNullOrWhiteSpace(field.LoopCount))
+                .GroupBy(field => field.LoopCount, StringComparer.OrdinalIgnoreCase)
+                .Where(group => group.Count() > 1)
+                .ToList();
+            if (duplicateLoopFields.Count > 0)
+            {
+                string details = string.Join(Environment.NewLine, duplicateLoopFields.Select(group =>
+                    string.Format("循环字段“{0}”关联了多个字段：{1}", group.Key, string.Join("、", group.Select(field => field.Name)))));
+                MessageBox.Show(this, details, "循环字段配置错误", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             
             //生成协议代码前先保存协议
             SaveProto();
@@ -419,6 +535,7 @@ namespace ProtoGenerator
             StringBuilder sbr = new StringBuilder();
 
             //文件模版写入
+            sbr.Append("using System.Collections.Generic;\r\n\r\n");
             sbr.Append("\r\n");
             sbr.Append("/// <summary>\r\n");
             sbr.Append(string.Format("/// {0}协议\r\n", m_CurrentProto.CnName));
@@ -433,7 +550,40 @@ namespace ProtoGenerator
 
             foreach(ProtoField field in m_CurrentProto.Fields)
             {
-                sbr.Append(string.Format("\tpublic {0} {1}; //{2}\r\n", field.Type, field.Name, field.Description));
+                if (!string.IsNullOrWhiteSpace(field.Parent))
+                {
+                    continue;
+                }
+
+                if (!string.IsNullOrWhiteSpace(field.LoopCount))
+                {
+                    sbr.AppendFormat("\tpublic List<{0}> {1}List; //{2}\r\n", field.Type, field.Name, field.Description);
+                }
+                else
+                {
+                    sbr.AppendFormat("\tpublic {0} {1}; //{2}\r\n", field.Type, field.Name, field.Description);
+                }
+            }
+
+            // Emit custom type structs after the protocol fields.
+            foreach (var customTypeGroup in m_CurrentProto.Fields
+                .Where(field => !string.IsNullOrWhiteSpace(field.Parent))
+                .GroupBy(field =>
+                {
+                    string parentValue = field.Parent.Trim();
+                    ProtoField parentField = m_CurrentProto.Fields.FirstOrDefault(candidate =>
+                        string.IsNullOrWhiteSpace(candidate.Parent)
+                        && string.Equals(candidate.Name, parentValue, StringComparison.OrdinalIgnoreCase));
+                    return parentField == null ? parentValue : parentField.Type;
+                }, StringComparer.OrdinalIgnoreCase))
+            {
+                sbr.AppendFormat("\tpublic struct {0}\r\n\t{{\r\n", customTypeGroup.Key);
+                foreach (ProtoField child in customTypeGroup)
+                {
+                    sbr.AppendFormat("\t\tpublic {0} {1}; //{2}\r\n", child.Type, child.Name, child.Description);
+                }
+                sbr.AppendLine("\t}");
+                sbr.AppendLine();
             }
             
             sbr.Append("\r\n");
@@ -456,7 +606,10 @@ namespace ProtoGenerator
             sbr.Append("\r\n");
             sbr.Append("\t\tusing (MMOMemoryStream ms = new MMOMemoryStream(buffer))\r\n");
             sbr.Append("\t\t{\r\n");
-
+            foreach (ProtoField loopField in m_CurrentProto.Fields.Where(field => !string.IsNullOrWhiteSpace(field.LoopCount)))
+            {
+                sbr.AppendFormat("\t\t\tproto.{0}List = new List<{1}>();\r\n", loopField.Name, loopField.Type);
+            }
             AppendSerializationCode(sbr, true);
 
             sbr.Append("\t\t\treturn proto;\r\n");
@@ -490,6 +643,14 @@ namespace ProtoGenerator
                          && field.Type == "bool");
         }
 
+        private IEnumerable<ProtoField> GetCustomParentFields()
+        {
+            return m_CurrentProto.Fields
+                .Where(parent => string.IsNullOrWhiteSpace(parent.Parent)
+                    && m_CurrentProto.Fields.Any(child => string.Equals(
+                        child.Parent, parent.Type, StringComparison.OrdinalIgnoreCase)));
+        }
+
         private void AppendSerializationCode(StringBuilder builder, bool reading)
         {
             var handledLoopFields = new HashSet<ProtoField>();
@@ -503,6 +664,33 @@ namespace ProtoGenerator
 
                 if (!string.IsNullOrWhiteSpace(field.Condition))
                 {
+                    continue;
+                }
+
+                if (!string.IsNullOrWhiteSpace(field.Parent))
+                {
+                    continue;
+                }
+
+                List<ProtoField> customChildren = m_CurrentProto.Fields
+                    .Where(candidate => string.Equals(candidate.Parent, field.Name, StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(candidate.Parent, field.Type, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+                if (customChildren.Count > 0)
+                {
+                    foreach (ProtoField child in customChildren)
+                    {
+                        if (reading)
+                        {
+                            builder.AppendFormat("\t\t\tproto.{0}.{1} = ms.Read{2}();\r\n",
+                                field.Name, child.Name, GetTypeName(child.Type));
+                        }
+                        else
+                        {
+                            builder.AppendFormat("\t\t\tms.Write{0}({1}.{2});\r\n",
+                                GetTypeName(child.Type), field.Name, child.Name);
+                        }
+                    }
                     continue;
                 }
 
@@ -544,7 +732,7 @@ namespace ProtoGenerator
                         builder.AppendLine("\t\t\t{");
                         foreach (ProtoField loopField in loopFields)
                         {
-                            AppendSingleFieldSerialization(builder, loopField, reading, 4);
+                            AppendSingleFieldSerialization(builder, loopField, reading, 4, "i");
                         }
                         builder.AppendLine("\t\t\t}");
                     }
@@ -567,16 +755,20 @@ namespace ProtoGenerator
             builder.AppendLine("\t\t\t}");
         }
 
-        private void AppendSingleFieldSerialization(StringBuilder builder, ProtoField field, bool reading, int indent = 3)
+        private void AppendSingleFieldSerialization(StringBuilder builder, ProtoField field, bool reading, int indent = 3, string loopIndex = null)
         {
             string tabs = new string('\t', indent);
             if (reading)
             {
-                builder.AppendFormat("{0}proto.{1} = ms.Read{2}();\r\n", tabs, field.Name, GetTypeName(field.Type));
+                if (loopIndex != null)
+                    builder.AppendFormat("{0}proto.{1}List.Add(ms.Read{2}());\r\n", tabs, field.Name, GetTypeName(field.Type));
+                else
+                    builder.AppendFormat("{0}proto.{1} = ms.Read{2}();\r\n", tabs, field.Name, GetTypeName(field.Type));
             }
             else
             {
-                builder.AppendFormat("{0}ms.Write{1}({2});\r\n", tabs, GetTypeName(field.Type), field.Name);
+                string value = loopIndex == null ? field.Name : field.Name + "List[" + loopIndex + "]";
+                builder.AppendFormat("{0}ms.Write{1}({2});\r\n", tabs, GetTypeName(field.Type), value);
             }
         }
 

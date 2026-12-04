@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 
 /// <summary>
 /// 循环添加协议
@@ -10,8 +12,7 @@ public struct LoopProto : IProto
 	public ushort ProtoCode { get { return 2003; } }
 
 	public int ItemCount; //物品数量
-	public int ItemId; //物品Id
-	public string ItemName; //物品名称
+	public List<int> ItemIdList; //物品Id
 	public float TestFloat; //测试Float
 	public double TestDouble; //测试Double
 	public long TestLong; //测试Long
@@ -23,8 +24,7 @@ public struct LoopProto : IProto
 			ms.WriteInt(ItemCount);
 			for (int i = 0; i < ItemCount; i++)
 			{
-				ms.WriteInt(ItemId);
-				ms.WriteUTF8String(ItemName);
+				ms.WriteInt(ItemIdList[i]);
 			}
 			ms.WriteFloat(TestFloat);
 			ms.WriteDouble(TestDouble);
@@ -39,11 +39,11 @@ public struct LoopProto : IProto
 
 		using (MMOMemoryStream ms = new MMOMemoryStream(buffer))
 		{
+			proto.ItemIdList = new List<int>();
 			proto.ItemCount = ms.ReadInt();
 			for (int i = 0; i < proto.ItemCount; i++)
 			{
-				proto.ItemId = ms.ReadInt();
-				proto.ItemName = ms.ReadUTF8String();
+				proto.ItemIdList.Add(ms.ReadInt());
 			}
 			proto.TestFloat = ms.ReadFloat();
 			proto.TestDouble = ms.ReadDouble();
