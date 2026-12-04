@@ -138,6 +138,16 @@
             "Condition": "",
             "IsResult": false,
             "Parent": ""
+          },
+          {
+            "Type": "string",
+            "Name": "Name",
+            "Description": "物品名称",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
           }
         ]
       },
@@ -337,11 +347,50 @@
       },
       {
         "Id": 2005,
-        "EnName": "NewProto",
-        "CnName": "新协议",
+        "EnName": "Test",
+        "CnName": "测试协议",
         "Description": "",
         "Fields": [
-          
+          {
+            "Type": "int",
+            "Name": "Id",
+            "Description": "物品id",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "string",
+            "Name": "Name",
+            "Description": "物品名称",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "Type",
+            "Description": "物品类型",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "double",
+            "Name": "Price",
+            "Description": "物品价格",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          }
         ]
       }
     ]

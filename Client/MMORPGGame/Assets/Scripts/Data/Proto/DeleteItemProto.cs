@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 
 /// <summary>
 /// 删除物品协议

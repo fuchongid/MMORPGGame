@@ -14,6 +14,8 @@ namespace ProtoGenerator
         private List<ProtoModule> m_Modules;
         private Proto m_CurrentProto;
         bool loading;
+        private bool batchGenerating;
+        private bool batchValidationFailed;
         public Form1()
         {
             InitializeComponent();
@@ -238,7 +240,7 @@ namespace ProtoGenerator
             RefreshTree();
             SelectNode(tree.Nodes.Cast<TreeNode>().SelectMany(x => x.Nodes.Cast<TreeNode>()).First(x => x.Tag == p));
         }
-        void SaveProto()
+        void SaveProto(bool showMessage = true)
         {
             if (m_CurrentProto == null) return;
             int n;
@@ -254,7 +256,7 @@ namespace ProtoGenerator
             m_CurrentProto.Fields = grid.Rows.Cast<DataGridViewRow>().Where(r => !r.IsNewRow && r.Cells[1].Value != null).Select(r => new ProtoField { Type = Convert.ToString(r.Cells[0].Value), Name = Convert.ToString(r.Cells[1].Value), Description = Convert.ToString(r.Cells[2].Value), Repeated = Convert.ToBoolean(r.Cells[3].Value ?? false), LoopCount = Convert.ToString(r.Cells[4].Value), Condition = Convert.ToString(r.Cells[5].Value), IsResult = Convert.ToBoolean(r.Cells[6].Value ?? false), Parent = Convert.ToString(r.Cells[7].Value) }).ToList();
             Persist();
             RefreshTree();
-            MessageBox.Show("协议已保存");
+            if (showMessage) MessageBox.Show("协议已保存");
         }
         void DeleteProto()
         {
@@ -517,11 +519,12 @@ namespace ProtoGenerator
                 string details = string.Join(Environment.NewLine, duplicateLoopFields.Select(group =>
                     string.Format("循环字段“{0}”关联了多个字段：{1}", group.Key, string.Join("、", group.Select(field => field.Name)))));
                 MessageBox.Show(this, details, "循环字段配置错误", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (batchGenerating) batchValidationFailed = true;
                 return;
             }
             
             //生成协议代码前先保存协议
-            SaveProto();
+            if (!batchGenerating) SaveProto(false);
 
             //test
             var path = string.Format("{0}CreateProto", Application.StartupPath);
@@ -626,7 +629,8 @@ namespace ProtoGenerator
                     sw.Close();
                 }
                 fs.Close();
-                MessageBox.Show(this, string.Format("协议代码 {0}Proto.cs  生成成功。", m_CurrentProto.EnName), "生成完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                if (!batchGenerating)
+                    MessageBox.Show(this, string.Format("协议代码 {0}Proto.cs  生成成功。", m_CurrentProto.EnName), "生成完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
 
         }
@@ -832,6 +836,123 @@ namespace ProtoGenerator
                     break;
             }
             return showTypeStr;
+        }
+
+        /// <summary>
+        /// 一键生成所有协议代码
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void btnCreateAllCode_Click(object sender, EventArgs e)
+        {
+            List<Proto> allProtocols = m_Modules
+                .Where(module => module.Protos != null)
+                .SelectMany(module => module.Protos)
+                .ToList();
+
+            if (allProtocols.Count == 0)
+            {
+                MessageBox.Show(this, "当前没有可生成的协议。", "批量生成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            // Persist edits currently shown in the editor before generating every protocol.
+            SaveProto(false);
+            Proto selectedProto = m_CurrentProto;
+            int generatedCount = 0;
+            batchGenerating = true;
+            batchValidationFailed = false;
+
+            try
+            {
+                foreach (Proto proto in allProtocols)
+                {
+                    m_CurrentProto = proto;
+                    btnCreateCode_Click(this, EventArgs.Empty);
+                    if (batchValidationFailed) break;
+                    generatedCount++;
+                }
+            }
+            finally
+            {
+                batchGenerating = false;
+                m_CurrentProto = selectedProto;
+                if (selectedProto != null)
+                {
+                    TreeNode node = tree.Nodes.Cast<TreeNode>()
+                        .SelectMany(moduleNode => moduleNode.Nodes.Cast<TreeNode>())
+                        .FirstOrDefault(protoNode => protoNode.Tag == selectedProto);
+                    if (node != null) SelectNode(node);
+                }
+            }
+
+            if (batchValidationFailed)
+            {
+                MessageBox.Show(this, string.Format("已生成 {0} 个协议后停止，请修复配置错误再重试。", generatedCount),
+                    "批量生成未完成", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            else
+            {
+                MessageBox.Show(this, string.Format("全部协议代码生成完成，共生成 {0} 个协议。", generatedCount),
+                    "批量生成完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                CreateProtoDef();
+            }
+        }
+
+        /// <summary>
+        /// 生成协议定义类
+        /// </summary>
+        private void CreateProtoDef()
+        {
+            List<Proto> allProtocols = m_Modules
+               .Where(module => module.Protos != null)
+               .SelectMany(module => module.Protos)
+               .ToList();
+
+            if (allProtocols.Count == 0)
+            {
+                MessageBox.Show(this, "当前没有可生成的协议。", "协议定义类生成失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            SaveProto(false);
+            var path = string.Format("{0}CreateProto", Application.StartupPath);
+            //判断Create文件夹是否存在,不存在则创建
+            if (!Directory.Exists(path))
+            {
+                Directory.CreateDirectory(path);
+            }
+
+
+            StringBuilder sbr = new StringBuilder();
+
+            //文件模版写入
+            sbr.Append("/// <summary>\r\n");
+            sbr.Append("/// 协议编号定义\r\n");
+            sbr.Append("/// </summary>\r\n");
+
+            sbr.Append("public class ProtoCodeDef\r\n");
+            sbr.Append("{\r\n");
+
+            foreach (Proto proto in allProtocols)
+            {
+                sbr.Append("\t/// <summary>\r\n");
+                sbr.Append(string.Format("\t/// {0}\r\n", proto.CnName));
+                sbr.Append("\t/// <summary>\r\n");
+                sbr.Append(string.Format("\tpublic const ushort {0} = {1};\r\n", proto.EnName, proto.Id));
+            }
+            sbr.Append("}\r\n");
+
+            //创建文件
+            using (FileStream fs = new FileStream(string.Format("{0}/ProtoCodeDef.cs", path), FileMode.Create))
+            {
+                using (StreamWriter sw = new StreamWriter(fs))
+                {
+                    sw.Write(sbr);
+                    sw.Close();
+                }
+                fs.Close();
+            }
         }
 
     }

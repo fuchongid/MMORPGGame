@@ -45,9 +45,10 @@ namespace ProtoGenerator
             this.addModuleButton = new System.Windows.Forms.Button();
             this.deleteModuleButton = new System.Windows.Forms.Button();
             this.protoButtons = new System.Windows.Forms.FlowLayoutPanel();
-            this.addProtoButton = new System.Windows.Forms.Button();
             this.moveModuleUpButton = new System.Windows.Forms.Button();
             this.moveModuleDownButton = new System.Windows.Forms.Button();
+            this.addProtoButton = new System.Windows.Forms.Button();
+            this.btnCreateAllCode = new System.Windows.Forms.Button();
             this.rightLayout = new System.Windows.Forms.TableLayoutPanel();
             this.structTitle = new System.Windows.Forms.Label();
             this.infoLayout = new System.Windows.Forms.TableLayoutPanel();
@@ -131,7 +132,7 @@ namespace ProtoGenerator
             this.tree.LabelEdit = true;
             this.tree.Location = new System.Drawing.Point(8, 36);
             this.tree.Name = "tree";
-            this.tree.Size = new System.Drawing.Size(265, 672);
+            this.tree.Size = new System.Drawing.Size(265, 659);
             this.tree.TabIndex = 1;
             this.tree.AfterLabelEdit += new System.Windows.Forms.NodeLabelEditEventHandler(this.tree_AfterLabelEdit);
             this.tree.AfterSelect += new System.Windows.Forms.TreeViewEventHandler(this.tree_AfterSelect);
@@ -150,9 +151,9 @@ namespace ProtoGenerator
             this.moduleButtons.Controls.Add(this.addModuleButton);
             this.moduleButtons.Controls.Add(this.deleteModuleButton);
             this.moduleButtons.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.moduleButtons.Location = new System.Drawing.Point(8, 708);
+            this.moduleButtons.Location = new System.Drawing.Point(8, 695);
             this.moduleButtons.Name = "moduleButtons";
-            this.moduleButtons.Size = new System.Drawing.Size(265, 42);
+            this.moduleButtons.Size = new System.Drawing.Size(265, 36);
             this.moduleButtons.TabIndex = 2;
             // 
             // addModuleButton
@@ -177,31 +178,22 @@ namespace ProtoGenerator
             // 
             // protoButtons
             // 
-            this.protoButtons.Controls.Add(this.addProtoButton);
             this.protoButtons.Controls.Add(this.moveModuleUpButton);
             this.protoButtons.Controls.Add(this.moveModuleDownButton);
+            this.protoButtons.Controls.Add(this.addProtoButton);
+            this.protoButtons.Controls.Add(this.btnCreateAllCode);
             this.protoButtons.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.protoButtons.Location = new System.Drawing.Point(8, 750);
+            this.protoButtons.Location = new System.Drawing.Point(8, 731);
             this.protoButtons.Name = "protoButtons";
-            this.protoButtons.Size = new System.Drawing.Size(265, 42);
+            this.protoButtons.Size = new System.Drawing.Size(265, 61);
             this.protoButtons.TabIndex = 3;
-            // 
-            // addProtoButton
-            // 
-            this.addProtoButton.AutoSize = true;
-            this.addProtoButton.Location = new System.Drawing.Point(3, 3);
-            this.addProtoButton.Name = "addProtoButton";
-            this.addProtoButton.Size = new System.Drawing.Size(75, 23);
-            this.addProtoButton.TabIndex = 0;
-            this.addProtoButton.Text = "添加协议";
-            this.addProtoButton.Click += new System.EventHandler(this.addProtoButton_Click);
             // 
             // moveModuleUpButton
             // 
             this.moveModuleUpButton.AutoSize = true;
-            this.moveModuleUpButton.Location = new System.Drawing.Point(84, 3);
+            this.moveModuleUpButton.Location = new System.Drawing.Point(3, 3);
             this.moveModuleUpButton.Name = "moveModuleUpButton";
-            this.moveModuleUpButton.Size = new System.Drawing.Size(75, 23);
+            this.moveModuleUpButton.Size = new System.Drawing.Size(80, 23);
             this.moveModuleUpButton.TabIndex = 1;
             this.moveModuleUpButton.Text = "上移模块";
             this.moveModuleUpButton.Click += new System.EventHandler(this.moveModuleUpButton_Click);
@@ -209,12 +201,32 @@ namespace ProtoGenerator
             // moveModuleDownButton
             // 
             this.moveModuleDownButton.AutoSize = true;
-            this.moveModuleDownButton.Location = new System.Drawing.Point(165, 3);
+            this.moveModuleDownButton.Location = new System.Drawing.Point(89, 3);
             this.moveModuleDownButton.Name = "moveModuleDownButton";
-            this.moveModuleDownButton.Size = new System.Drawing.Size(75, 23);
+            this.moveModuleDownButton.Size = new System.Drawing.Size(80, 23);
             this.moveModuleDownButton.TabIndex = 2;
             this.moveModuleDownButton.Text = "下移模块";
             this.moveModuleDownButton.Click += new System.EventHandler(this.moveModuleDownButton_Click);
+            // 
+            // addProtoButton
+            // 
+            this.addProtoButton.AutoSize = true;
+            this.addProtoButton.Location = new System.Drawing.Point(175, 3);
+            this.addProtoButton.Name = "addProtoButton";
+            this.addProtoButton.Size = new System.Drawing.Size(80, 23);
+            this.addProtoButton.TabIndex = 0;
+            this.addProtoButton.Text = "添加协议";
+            this.addProtoButton.Click += new System.EventHandler(this.addProtoButton_Click);
+            // 
+            // btnCreateAllCode
+            // 
+            this.btnCreateAllCode.AutoSize = true;
+            this.btnCreateAllCode.Location = new System.Drawing.Point(3, 32);
+            this.btnCreateAllCode.Name = "btnCreateAllCode";
+            this.btnCreateAllCode.Size = new System.Drawing.Size(200, 23);
+            this.btnCreateAllCode.TabIndex = 3;
+            this.btnCreateAllCode.Text = "一键生成全部协议代码";
+            this.btnCreateAllCode.Click += new System.EventHandler(this.btnCreateAllCode_Click);
             // 
             // rightLayout
             // 
@@ -385,9 +397,9 @@ namespace ProtoGenerator
             this.grid.Name = "grid";
             this.grid.Size = new System.Drawing.Size(893, 317);
             this.grid.TabIndex = 1;
-            this.grid.DataError += new System.Windows.Forms.DataGridViewDataErrorEventHandler(this.grid_DataError);
-            this.grid.CurrentCellDirtyStateChanged += new System.EventHandler(this.grid_CurrentCellDirtyStateChanged);
             this.grid.CellValueChanged += new System.Windows.Forms.DataGridViewCellEventHandler(this.grid_CellValueChanged);
+            this.grid.CurrentCellDirtyStateChanged += new System.EventHandler(this.grid_CurrentCellDirtyStateChanged);
+            this.grid.DataError += new System.Windows.Forms.DataGridViewDataErrorEventHandler(this.grid_DataError);
             // 
             // Type
             // 
@@ -576,5 +588,6 @@ namespace ProtoGenerator
         private FlowLayoutPanel fieldActions;
         private TreeView tree;
         private Button btnCreateCode;
+        private Button btnCreateAllCode;
     }
 }

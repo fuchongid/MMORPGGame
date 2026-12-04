@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 
 /// <summary>
 /// 获取邮件详情协议
