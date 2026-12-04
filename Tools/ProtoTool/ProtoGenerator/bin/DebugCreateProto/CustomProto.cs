@@ -11,7 +11,8 @@ public struct CustomProto : IProto
 	/// </summary>
 	public ushort ProtoCode { get { return 2004; } }
 
-	public ItemData Item; //自定义类型
+	public int ItemCount; //物品数量
+	public List<ItemData> ItemList; //自定义类型
 	public string Desc; //描述
 	public struct ItemData
 	{
@@ -24,8 +25,12 @@ public struct CustomProto : IProto
 	{
 		using (MMOMemoryStream ms = new MMOMemoryStream())
 		{
-			ms.WriteInt(Item.Id);
-			ms.WriteUTF8String(Item.Name);
+			ms.WriteInt(ItemCount);
+			for (int i = 0; i < ItemCount; i++)
+			{
+				ms.WriteInt(ItemList[i].Id);
+				ms.WriteUTF8String(ItemList[i].Name);
+			}
 			ms.WriteUTF8String(Desc);
 
 			return ms.ToArray();
@@ -37,8 +42,15 @@ public struct CustomProto : IProto
 
 		using (MMOMemoryStream ms = new MMOMemoryStream(buffer))
 		{
-			proto.Item.Id = ms.ReadInt();
-			proto.Item.Name = ms.ReadUTF8String();
+			proto.ItemList = new List<ItemData>();
+			proto.ItemCount = ms.ReadInt();
+			for (int i = 0; i < proto.ItemCount; i++)
+			{
+				ItemData item0 = new ItemData();
+				item0.Id = ms.ReadInt();
+				item0.Name = ms.ReadUTF8String();
+				proto.ItemList.Add(item0);
+			}
 			proto.Desc = ms.ReadUTF8String();
 			return proto;
 		}

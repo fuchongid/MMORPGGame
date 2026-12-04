@@ -284,11 +284,21 @@
         "Description": "",
         "Fields": [
           {
+            "Type": "int",
+            "Name": "ItemCount",
+            "Description": "物品数量",
+            "Repeated": true,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
             "Type": "ItemData",
             "Name": "Item",
             "Description": "自定义类型",
             "Repeated": false,
-            "LoopCount": "",
+            "LoopCount": "ItemCount",
             "Condition": "",
             "IsResult": false,
             "Parent": ""
@@ -323,6 +333,15 @@
             "IsResult": false,
             "Parent": ""
           }
+        ]
+      },
+      {
+        "Id": 2005,
+        "EnName": "NewProto",
+        "CnName": "新协议",
+        "Description": "",
+        "Fields": [
+          
         ]
       }
     ]

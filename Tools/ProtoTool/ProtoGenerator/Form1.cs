@@ -732,7 +732,36 @@ namespace ProtoGenerator
                         builder.AppendLine("\t\t\t{");
                         foreach (ProtoField loopField in loopFields)
                         {
-                            AppendSingleFieldSerialization(builder, loopField, reading, 4, "i");
+                            List<ProtoField> loopItemFields = m_CurrentProto.Fields
+                                .Where(candidate => string.Equals(candidate.Parent, loopField.Type, StringComparison.OrdinalIgnoreCase)
+                                    || string.Equals(candidate.Parent, loopField.Name, StringComparison.OrdinalIgnoreCase))
+                                .ToList();
+
+                            if (loopItemFields.Count == 0)
+                            {
+                                AppendSingleFieldSerialization(builder, loopField, reading, 4, "i");
+                                continue;
+                            }
+
+                            string itemVariable = "item" + loopFields.IndexOf(loopField);
+                            if (reading)
+                            {
+                                builder.AppendFormat("\t\t\t\t{0} {1} = new {0}();\r\n", loopField.Type, itemVariable);
+                                foreach (ProtoField itemField in loopItemFields)
+                                {
+                                    builder.AppendFormat("\t\t\t\t{0}.{1} = ms.Read{2}();\r\n",
+                                        itemVariable, itemField.Name, GetTypeName(itemField.Type));
+                                }
+                                builder.AppendFormat("\t\t\t\tproto.{0}List.Add({1});\r\n", loopField.Name, itemVariable);
+                            }
+                            else
+                            {
+                                foreach (ProtoField itemField in loopItemFields)
+                                {
+                                    builder.AppendFormat("\t\t\t\tms.Write{0}({1}List[i].{2});\r\n",
+                                        GetTypeName(itemField.Type), loopField.Name, itemField.Name);
+                                }
+                            }
                         }
                         builder.AppendLine("\t\t\t}");
                     }
