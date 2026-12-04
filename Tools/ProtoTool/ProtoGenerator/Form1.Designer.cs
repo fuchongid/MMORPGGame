@@ -77,8 +77,8 @@ namespace ProtoGenerator
             this.moveFieldDownButton = new System.Windows.Forms.Button();
             this.deleteFieldButton = new System.Windows.Forms.Button();
             this.previewButton = new System.Windows.Forms.Button();
-            this.preview = new System.Windows.Forms.TextBox();
             this.btnCreateCode = new System.Windows.Forms.Button();
+            this.preview = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.mainSplit)).BeginInit();
             this.mainSplit.Panel1.SuspendLayout();
             this.mainSplit.Panel2.SuspendLayout();
@@ -128,13 +128,13 @@ namespace ProtoGenerator
             // tree
             // 
             this.tree.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tree.LabelEdit = true;
             this.tree.Location = new System.Drawing.Point(8, 36);
             this.tree.Name = "tree";
             this.tree.Size = new System.Drawing.Size(265, 672);
             this.tree.TabIndex = 1;
-            this.tree.AfterSelect += new System.Windows.Forms.TreeViewEventHandler(this.tree_AfterSelect);
-            this.tree.LabelEdit = true;
             this.tree.AfterLabelEdit += new System.Windows.Forms.NodeLabelEditEventHandler(this.tree_AfterLabelEdit);
+            this.tree.AfterSelect += new System.Windows.Forms.TreeViewEventHandler(this.tree_AfterSelect);
             // 
             // treeTitle
             // 
@@ -371,7 +371,6 @@ namespace ProtoGenerator
             // grid
             // 
             this.grid.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.grid.DataError += new System.Windows.Forms.DataGridViewDataErrorEventHandler(this.grid_DataError);
             this.grid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.Type,
             this.dataGridViewTextBoxColumn1,
@@ -386,19 +385,19 @@ namespace ProtoGenerator
             this.grid.Name = "grid";
             this.grid.Size = new System.Drawing.Size(893, 317);
             this.grid.TabIndex = 1;
+            this.grid.DataError += new System.Windows.Forms.DataGridViewDataErrorEventHandler(this.grid_DataError);
             // 
             // Type
             // 
             this.Type.HeaderText = "字段类型";
             this.Type.Items.AddRange(new object[] {
-                "bool",
-                "ushort",
-                "int",
-                "float",
-                "double",
-                "long",
-                "string"
-            });
+            "bool",
+            "ushort",
+            "int",
+            "float",
+            "double",
+            "long",
+            "string"});
             this.Type.Name = "Type";
             // 
             // dataGridViewTextBoxColumn1
@@ -503,16 +502,6 @@ namespace ProtoGenerator
             this.previewButton.Text = "预览";
             this.previewButton.Click += new System.EventHandler(this.previewButton_Click);
             // 
-            // preview
-            // 
-            this.preview.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.preview.Location = new System.Drawing.Point(311, 3);
-            this.preview.Multiline = true;
-            this.preview.Name = "preview";
-            this.preview.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.preview.Size = new System.Drawing.Size(579, 209);
-            this.preview.TabIndex = 1;
-            // 
             // btnCreateCode
             // 
             this.btnCreateCode.AutoSize = true;
@@ -522,6 +511,16 @@ namespace ProtoGenerator
             this.btnCreateCode.TabIndex = 4;
             this.btnCreateCode.Text = "生成协议代码";
             this.btnCreateCode.Click += new System.EventHandler(this.btnCreateCode_Click);
+            // 
+            // preview
+            // 
+            this.preview.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.preview.Location = new System.Drawing.Point(311, 3);
+            this.preview.Multiline = true;
+            this.preview.Name = "preview";
+            this.preview.ScrollBars = System.Windows.Forms.ScrollBars.Both;
+            this.preview.Size = new System.Drawing.Size(579, 209);
+            this.preview.TabIndex = 1;
             // 
             // Form1
             // 

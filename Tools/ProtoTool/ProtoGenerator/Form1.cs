@@ -253,10 +253,27 @@ namespace ProtoGenerator
                 string name = Convert.ToString(row.Cells[1].Value);
                 string description = Convert.ToString(row.Cells[2].Value);
                 string parentBool = Convert.ToString(row.Cells[5].Value);
+                string loopParent = Convert.ToString(row.Cells[4].Value);
 
-                if (string.IsNullOrWhiteSpace(parentBool))
+                if (string.IsNullOrWhiteSpace(parentBool) && string.IsNullOrWhiteSpace(loopParent))
                 {
                     AppendField(sb, type, name, description, 1);
+
+                    if (Convert.ToBoolean(row.Cells[3].Value ?? false))
+                    {
+                        var loopChildren = rows.Where(child => string.Equals(
+                            Convert.ToString(child.Cells[4].Value), name, StringComparison.OrdinalIgnoreCase));
+                        if (loopChildren.Any())
+                        {
+                            sb.AppendFormat("\tfor (int i = 0; i < {0}; i++)\r\n", name);
+                            sb.AppendLine("\t{");
+                            foreach (var child in loopChildren)
+                            {
+                                AppendField(sb, Convert.ToString(child.Cells[0].Value), Convert.ToString(child.Cells[1].Value), Convert.ToString(child.Cells[2].Value), 2);
+                            }
+                            sb.AppendLine("\t}");
+                        }
+                    }
                 }
             }
 
@@ -387,8 +404,8 @@ namespace ProtoGenerator
             if (m_CurrentProto == null) 
                 return;
             
-            //生成协议代码
-            //SaveProto();
+            //生成协议代码前先保存协议
+            SaveProto();
 
             //test
             var path = string.Format("{0}CreateProto", Application.StartupPath);
@@ -475,45 +492,62 @@ namespace ProtoGenerator
 
         private void AppendSerializationCode(StringBuilder builder, bool reading)
         {
-            var handledConditionalFields = new HashSet<ProtoField>();
+            var handledLoopFields = new HashSet<ProtoField>();
 
             foreach (ProtoField field in m_CurrentProto.Fields)
             {
-                if (!string.IsNullOrWhiteSpace(field.Condition))
+                if (handledLoopFields.Contains(field))
                 {
-                    // Conditional fields are emitted together when their bool field is reached.
                     continue;
                 }
 
-                if (field.Type != "bool")
+                if (!string.IsNullOrWhiteSpace(field.Condition))
+                {
+                    continue;
+                }
+
+                if (field.Type == "bool")
                 {
                     AppendSingleFieldSerialization(builder, field, reading);
+                    List<ProtoField> conditionalFields = m_CurrentProto.Fields
+                        .Where(candidate => string.Equals(candidate.Condition, field.Name, StringComparison.OrdinalIgnoreCase))
+                        .ToList();
+                    if (conditionalFields.Count > 0)
+                    {
+                        AppendConditionalBranch(builder, field, conditionalFields, true, reading);
+                        var falseFields = conditionalFields.Where(candidate => !candidate.IsResult).ToList();
+                        if (falseFields.Count > 0)
+                        {
+                            builder.AppendLine("\t\t\telse");
+                            builder.AppendLine("\t\t\t{");
+                            foreach (ProtoField conditionalField in falseFields)
+                            {
+                                AppendSingleFieldSerialization(builder, conditionalField, reading, 4);
+                            }
+                            builder.AppendLine("\t\t\t}");
+                        }
+                    }
                     continue;
                 }
 
                 AppendSingleFieldSerialization(builder, field, reading);
 
-                List<ProtoField> conditionalFields = m_CurrentProto.Fields
-                    .Where(candidate => string.Equals(candidate.Condition, field.Name, StringComparison.OrdinalIgnoreCase))
-                    .ToList();
-
-                if (conditionalFields.Count == 0)
+                if (field.Repeated)
                 {
-                    continue;
-                }
-
-                handledConditionalFields.UnionWith(conditionalFields);
-                AppendConditionalBranch(builder, field, conditionalFields, true, reading);
-                var falseFields = conditionalFields.Where(candidate => !candidate.IsResult).ToList();
-                if (falseFields.Count > 0)
-                {
-                    builder.AppendLine("\t\t\telse");
-                    builder.AppendLine("\t\t\t{");
-                    foreach (ProtoField conditionalField in falseFields)
+                    List<ProtoField> loopFields = m_CurrentProto.Fields
+                        .Where(candidate => string.Equals(candidate.LoopCount, field.Name, StringComparison.OrdinalIgnoreCase))
+                        .ToList();
+                    if (loopFields.Count > 0)
                     {
-                        AppendSingleFieldSerialization(builder, conditionalField, reading, 4);
+                        handledLoopFields.UnionWith(loopFields);
+                        builder.AppendFormat("\t\t\tfor (int i = 0; i < {0}; i++)\r\n", reading ? "proto." + field.Name : field.Name);
+                        builder.AppendLine("\t\t\t{");
+                        foreach (ProtoField loopField in loopFields)
+                        {
+                            AppendSingleFieldSerialization(builder, loopField, reading, 4);
+                        }
+                        builder.AppendLine("\t\t\t}");
                     }
-                    builder.AppendLine("\t\t\t}");
                 }
             }
         }

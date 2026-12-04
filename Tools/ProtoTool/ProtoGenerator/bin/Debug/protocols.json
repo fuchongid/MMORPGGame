@@ -221,11 +221,70 @@
       },
       {
         "Id": 2003,
-        "EnName": "NewProto",
-        "CnName": "新协议",
+        "EnName": "Loop",
+        "CnName": "循环添加",
         "Description": "",
         "Fields": [
-          
+          {
+            "Type": "int",
+            "Name": "ItemCount",
+            "Description": "物品数量",
+            "Repeated": true,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "ItemId",
+            "Description": "物品Id",
+            "Repeated": false,
+            "LoopCount": "ItemCount",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "string",
+            "Name": "ItemName",
+            "Description": "物品名称",
+            "Repeated": false,
+            "LoopCount": "ItemCount",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "float",
+            "Name": "TestFloat",
+            "Description": "测试Float",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "double",
+            "Name": "TestDouble",
+            "Description": "测试Double",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "long",
+            "Name": "TestLong",
+            "Description": "测试Long",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          }
         ]
       },
       {

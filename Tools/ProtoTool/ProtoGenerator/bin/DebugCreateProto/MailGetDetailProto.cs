@@ -16,6 +16,7 @@ public struct MailGetDetailProto : IProto
 	public float TestFloat; //测试Float
 	public double TestDouble; //测试Double
 	public long TestLong; //测试Long
+	public string TestString; //测试String
 
 	public byte[] ToArray()
 	{
@@ -40,6 +41,7 @@ public struct MailGetDetailProto : IProto
 			{
 				ms.WriteLong(TestLong);
 			}
+			ms.WriteUTF8String(TestString);
 
 			return ms.ToArray();
 		}
@@ -69,6 +71,7 @@ public struct MailGetDetailProto : IProto
 			{
 				proto.TestLong = ms.ReadLong();
 			}
+			proto.TestString = ms.ReadUTF8String();
 			return proto;
 		}
 	}
