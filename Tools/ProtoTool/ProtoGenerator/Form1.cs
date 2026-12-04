@@ -11,8 +11,8 @@ namespace ProtoGenerator
 {
     public partial class Form1 : Form
     {
-        readonly List<ProtoModule> m_Modules = new List<ProtoModule>();
-        Proto m_CurrentProto;
+        private List<ProtoModule> m_Modules;
+        private Proto m_CurrentProto;
         bool loading;
         public Form1()
         {
@@ -84,92 +84,22 @@ namespace ProtoGenerator
             b.Click += (s, e) => a();
             p.Controls.Add(b);
         }
+
         void LoadData()
         {
-            try
-            {
-                var path = Path.Combine(Application.StartupPath, "protocols.json");
-                if (File.Exists(path))
-                {
-                    var loadedModules = new JavaScriptSerializer().Deserialize<List<ProtoModule>>(File.ReadAllText(path));
-                    if (loadedModules != null)
-                        m_Modules.AddRange(loadedModules);
-                }
-            }
-            catch
-            {
-                MessageBox.Show("协议文件读取失败，将使用空项目。");
-            }
+            DataMgr.Instance.LoadData();
+            m_Modules = DataMgr.Instance.Modules;
             if (!m_Modules.Any())
             {
-                m_Modules.Add(new ProtoModule { Name = "测试", Protos = new List<Proto> { new Proto { Id = 999999, EnglishName = "Test", ChineseName = "测试协议" } } });
+                m_Modules.Add(new ProtoModule { Name = "测试", Protos = new List<Proto> { new Proto { Id = 999999, EnName = "Test", CnName = "测试协议" } } });
                 Persist();
             }
         }
         void Persist()
         {
-            var serializer = new JavaScriptSerializer();
-            var json = FormatJson(serializer.Serialize(m_Modules));
-
-            File.WriteAllText(
-                Path.Combine(Application.StartupPath, "protocols.json"),
-                json,
-                new UTF8Encoding(false));
+            DataMgr.Instance.Persist();
         }
-
-        #region 格式化json文件
-        string FormatJson(string json)
-        {
-            var result = new StringBuilder();
-            int indent = 0;
-            bool inString = false;
-            bool escaped = false;
-
-            foreach (char c in json)
-            {
-                if (inString)
-                {
-                    result.Append(c);
-                    if (escaped) escaped = false;
-                    else if (c == '\\') escaped = true;
-                    else if (c == '"') inString = false;
-                    continue;
-                }
-
-                if (c == '"')
-                {
-                    inString = true;
-                    result.Append(c);
-                }
-                else if (c == '{' || c == '[')
-                {
-                    result.Append(c).AppendLine();
-                    indent++;
-                    result.Append(' ', indent * 2);
-                }
-                else if (c == '}' || c == ']')
-                {
-                    result.AppendLine();
-                    indent--;
-                    result.Append(' ', Math.Max(0, indent * 2)).Append(c);
-                }
-                else if (c == ',')
-                {
-                    result.Append(c).AppendLine().Append(' ', indent * 2);
-                }
-                else if (c == ':')
-                {
-                    result.Append(": ");
-                }
-                else if (!char.IsWhiteSpace(c))
-                {
-                    result.Append(c);
-                }
-            }
-
-            return result.ToString();
-        }
-        #endregion
+        
         void RefreshTree()
         {
             tree.Nodes.Clear();
@@ -179,7 +109,7 @@ namespace ProtoGenerator
                 n.Tag = m;
                 foreach (var p in m.Protos)
                 {
-                    var c = n.Nodes.Add("(" + p.Id + ") " + p.ChineseName);
+                    var c = n.Nodes.Add("(" + p.Id + ") " + p.CnName);
                     c.Tag = p;
                 }
                 n.Expand();
@@ -191,8 +121,8 @@ namespace ProtoGenerator
             if (m_CurrentProto == null) return;
             loading = true;
             id.Text = m_CurrentProto.Id.ToString();
-            en.Text = m_CurrentProto.EnglishName;
-            zh.Text = m_CurrentProto.ChineseName;
+            en.Text = m_CurrentProto.EnName;
+            zh.Text = m_CurrentProto.CnName;
             desc.Text = m_CurrentProto.Description;
             grid.Rows.Clear();
             var typeColumn = (DataGridViewComboBoxColumn)grid.Columns[0];
@@ -233,7 +163,7 @@ namespace ProtoGenerator
                 MessageBox.Show("请先选择模块");
                 return;
             }
-            var p = new Proto { Id = m.Protos.Count == 0 ? 1001 : m.Protos.Max(x => x.Id) + 1, EnglishName = "NewProto", ChineseName = "新协议" };
+            var p = new Proto { Id = m.Protos.Count == 0 ? 1001 : m.Protos.Max(x => x.Id) + 1, EnName = "NewProto", CnName = "新协议" };
             m.Protos.Add(p);
             Persist();
             RefreshTree();
@@ -249,8 +179,8 @@ namespace ProtoGenerator
                 return;
             }
             m_CurrentProto.Id = n;
-            m_CurrentProto.EnglishName = en.Text;
-            m_CurrentProto.ChineseName = zh.Text;
+            m_CurrentProto.EnName = en.Text;
+            m_CurrentProto.CnName = zh.Text;
             m_CurrentProto.Description = desc.Text;
             m_CurrentProto.Fields = grid.Rows.Cast<DataGridViewRow>().Where(r => !r.IsNewRow && r.Cells[1].Value != null).Select(r => new ProtoField { Type = Convert.ToString(r.Cells[0].Value), Name = Convert.ToString(r.Cells[1].Value), Description = Convert.ToString(r.Cells[2].Value), Repeated = Convert.ToBoolean(r.Cells[3].Value ?? false), LoopCount = Convert.ToString(r.Cells[4].Value), Condition = Convert.ToString(r.Cells[5].Value), IsResult = Convert.ToBoolean(r.Cells[6].Value ?? false), Parent = Convert.ToString(r.Cells[7].Value) }).ToList();
             Persist();
@@ -309,38 +239,146 @@ namespace ProtoGenerator
             var sb = new StringBuilder();
             sb.AppendLine("{");
 
-            foreach (DataGridViewRow row in grid.Rows)
-            {
-                if (row.IsNewRow)
-                {
-                    continue;
-                }
+            var rows = grid.Rows
+                .Cast<DataGridViewRow>()
+                .Where(row => !row.IsNewRow)
+                .Where(row => !string.IsNullOrWhiteSpace(Convert.ToString(row.Cells[0].Value)))
+                .Where(row => !string.IsNullOrWhiteSpace(Convert.ToString(row.Cells[1].Value)))
+                .ToList();
 
+            // 先输出普通字段和作为判断条件的 bool 字段
+            foreach (var row in rows)
+            {
                 string type = Convert.ToString(row.Cells[0].Value);
                 string name = Convert.ToString(row.Cells[1].Value);
                 string description = Convert.ToString(row.Cells[2].Value);
+                string parentBool = Convert.ToString(row.Cells[5].Value);
 
-                if (string.IsNullOrWhiteSpace(type) || string.IsNullOrWhiteSpace(name))
+                if (string.IsNullOrWhiteSpace(parentBool))
+                {
+                    AppendField(sb, type, name, description, 1);
+                }
+            }
+
+            // 按“隶属于布尔”分组，生成 if / else 分支
+            var boolGroups = rows
+                .Where(row => !string.IsNullOrWhiteSpace(Convert.ToString(row.Cells[5].Value)))
+                .GroupBy(row => Convert.ToString(row.Cells[5].Value));
+
+            foreach (var group in boolGroups)
+            {
+                string boolName = group.Key;
+
+                var boolRow = rows.FirstOrDefault(row =>
+                    string.Equals(
+                        Convert.ToString(row.Cells[1].Value),
+                        boolName,
+                        StringComparison.OrdinalIgnoreCase));
+
+                if (boolRow == null)
                 {
                     continue;
                 }
 
-                sb.Append("\t")
-                    .Append(type)
-                    .Append(' ')
-                    .Append(name);
+                string trueName = null;
+                string falseName = null;
 
-                if (!string.IsNullOrWhiteSpace(description))
+                foreach (var row in group)
                 {
-                    sb.Append(" //").Append(description);
+                    bool isResult = Convert.ToBoolean(row.Cells[6].Value ?? false);
+                    string fieldName = Convert.ToString(row.Cells[1].Value);
+
+                    if (isResult)
+                    {
+                        trueName = fieldName;
+                    }
+                    else
+                    {
+                        falseName = fieldName;
+                    }
                 }
 
                 sb.AppendLine();
+                sb.Append("\tif (").Append(boolName).AppendLine(")");
+                sb.AppendLine("\t{");
+
+                foreach (var row in group)
+                {
+                    bool isResult = Convert.ToBoolean(row.Cells[6].Value ?? false);
+                    if (isResult)
+                    {
+                        AppendField(
+                            sb,
+                            Convert.ToString(row.Cells[0].Value),
+                            Convert.ToString(row.Cells[1].Value),
+                            Convert.ToString(row.Cells[2].Value),
+                            2);
+                    }
+                }
+
+                sb.AppendLine("\t}");
+                sb.AppendLine("\telse");
+                sb.AppendLine("\t{");
+
+                foreach (var row in group)
+                {
+                    bool isResult = Convert.ToBoolean(row.Cells[6].Value ?? false);
+                    if (!isResult)
+                    {
+                        AppendField(
+                            sb,
+                            Convert.ToString(row.Cells[0].Value),
+                            Convert.ToString(row.Cells[1].Value),
+                            Convert.ToString(row.Cells[2].Value),
+                            2);
+                    }
+                }
+
+                sb.AppendLine("\t}");
             }
 
             sb.AppendLine("}");
             preview.Text = sb.ToString();
-            
+        }
+
+        //单个属性行添加
+        void AppendField(StringBuilder sb, string type, string name, string description, int indentLevel)
+        {
+            sb.Append('\t', indentLevel)
+                .Append(type)
+                .Append(' ')
+                .Append(name)
+                .Append(';');
+
+            if (!string.IsNullOrWhiteSpace(description))
+            {
+                sb.Append("  //").Append(description);
+            }
+
+            sb.AppendLine();
+        }
+
+        /// <summary>
+        /// 获取属于这个bool项的所有属性
+        /// </summary>
+        /// <param name="gridViewRowList"></param>
+        /// <param name="attEnBoolName"></param>
+        /// <param name="boolResult"></param>
+        /// <returns></returns>
+        private List<DataGridViewRow> GetListGridByBoolName(DataGridViewRowCollection gridViewRowList, string attEnBoolName, bool boolResult)
+        {
+            List<DataGridViewRow> resultList = new List<DataGridViewRow>();
+            foreach (DataGridViewRow row in grid.Rows)
+            {
+                //当前参数隶属于哪个bool类型(当这个bool类型为 boolResult 这个值的时候就会使用这个参数，否则不使用)
+                string name = Convert.ToString(row.Cells[5].Value);
+                bool result = Convert.ToBoolean(row.Cells[6].Value);
+                if (attEnBoolName == name && result == boolResult)
+                {
+                    resultList.Add(row);
+                }
+            }
+            return resultList;
         }
 
         private void btnCreateCode_Click(object sender, EventArgs e)
@@ -366,9 +404,9 @@ namespace ProtoGenerator
             //文件模版写入
             sbr.Append("\r\n");
             sbr.Append("/// <summary>\r\n");
-            sbr.Append(string.Format("/// {0}协议\r\n", m_CurrentProto.ChineseName));
+            sbr.Append(string.Format("/// {0}协议\r\n", m_CurrentProto.CnName));
             sbr.Append("/// <summary>\r\n");
-            sbr.Append(string.Format("public struct {0}Proto : IProto\r\n", m_CurrentProto.EnglishName));
+            sbr.Append(string.Format("public struct {0}Proto : IProto\r\n", m_CurrentProto.EnName));
             sbr.Append("{\r\n");
             sbr.Append("\t/// <summary>\r\n");
             sbr.Append("\t/// 协议ID\r\n");
@@ -388,28 +426,21 @@ namespace ProtoGenerator
             sbr.Append("\t\tusing (MMOMemoryStream ms = new MMOMemoryStream())\r\n");
             sbr.Append("\t\t{\r\n");
 
-            foreach (ProtoField field in m_CurrentProto.Fields)
-            {
-                //ms.WriteUShort({ 0});
-                sbr.Append(string.Format("\t\t\tms.Write{0}({1});\r\n", GetTypeName(field.Type), field.Name));
-            }
+            AppendSerializationCode(sbr, false);
 
             sbr.Append("\r\n");
             sbr.Append("\t\t\treturn ms.ToArray();\r\n");
             sbr.Append("\t\t}\r\n");
             sbr.Append("\t}\r\n");
 
-            sbr.Append(string.Format("\tpublic static {0}Proto GetProto(byte[] buffer)\r\n", m_CurrentProto.EnglishName));
+            sbr.Append(string.Format("\tpublic static {0}Proto GetProto(byte[] buffer)\r\n", m_CurrentProto.EnName));
             sbr.Append("\t{\r\n");
-            sbr.Append(string.Format("\t\t{0}Proto proto = new {0}Proto();\r\n", m_CurrentProto.EnglishName));
+            sbr.Append(string.Format("\t\t{0}Proto proto = new {0}Proto();\r\n", m_CurrentProto.EnName));
             sbr.Append("\r\n");
             sbr.Append("\t\tusing (MMOMemoryStream ms = new MMOMemoryStream(buffer))\r\n");
             sbr.Append("\t\t{\r\n");
 
-            foreach (ProtoField field in m_CurrentProto.Fields)
-            {
-                sbr.Append(string.Format("\t\t\tproto.{0} = ms.Read{1}();\r\n", field.Name, GetTypeName(field.Type)));
-            }
+            AppendSerializationCode(sbr, true);
 
             sbr.Append("\t\t\treturn proto;\r\n");
             sbr.Append("\t\t}\r\n");
@@ -417,7 +448,7 @@ namespace ProtoGenerator
             sbr.Append("}\r\n");
 
             //创建文件
-            using (FileStream fs = new FileStream(string.Format("{0}/{1}Proto.cs", path, m_CurrentProto.EnglishName), FileMode.Create))
+            using (FileStream fs = new FileStream(string.Format("{0}/{1}Proto.cs", path, m_CurrentProto.EnName), FileMode.Create))
             {
                 using (StreamWriter sw = new StreamWriter(fs))
                 {
@@ -425,9 +456,94 @@ namespace ProtoGenerator
                     sw.Close();
                 }
                 fs.Close();
-                MessageBox.Show(this, string.Format("协议代码 {0}Proto.cs  生成成功。", m_CurrentProto.EnglishName), "生成完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, string.Format("协议代码 {0}Proto.cs  生成成功。", m_CurrentProto.EnName), "生成完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
 
+        }
+
+        /// <summary>
+        /// 用字段名查找对应的布尔字段
+        /// </summary>
+        /// <param name="name"></param>
+        /// <returns></returns>
+        private ProtoField FindBoolField(string name)
+        {
+            return m_CurrentProto.Fields.FirstOrDefault(
+                field => field.Name.Equals(name, StringComparison.OrdinalIgnoreCase)
+                         && field.Type == "bool");
+        }
+
+        private void AppendSerializationCode(StringBuilder builder, bool reading)
+        {
+            var handledConditionalFields = new HashSet<ProtoField>();
+
+            foreach (ProtoField field in m_CurrentProto.Fields)
+            {
+                if (!string.IsNullOrWhiteSpace(field.Condition))
+                {
+                    // Conditional fields are emitted together when their bool field is reached.
+                    continue;
+                }
+
+                if (field.Type != "bool")
+                {
+                    AppendSingleFieldSerialization(builder, field, reading);
+                    continue;
+                }
+
+                AppendSingleFieldSerialization(builder, field, reading);
+
+                List<ProtoField> conditionalFields = m_CurrentProto.Fields
+                    .Where(candidate => string.Equals(candidate.Condition, field.Name, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                if (conditionalFields.Count == 0)
+                {
+                    continue;
+                }
+
+                handledConditionalFields.UnionWith(conditionalFields);
+                AppendConditionalBranch(builder, field, conditionalFields, true, reading);
+                var falseFields = conditionalFields.Where(candidate => !candidate.IsResult).ToList();
+                if (falseFields.Count > 0)
+                {
+                    builder.AppendLine("\t\t\telse");
+                    builder.AppendLine("\t\t\t{");
+                    foreach (ProtoField conditionalField in falseFields)
+                    {
+                        AppendSingleFieldSerialization(builder, conditionalField, reading, 4);
+                    }
+                    builder.AppendLine("\t\t\t}");
+                }
+            }
+        }
+
+        private void AppendConditionalBranch(StringBuilder builder, ProtoField boolField, List<ProtoField> fields, bool result, bool reading)
+        {
+            var branchFields = fields.Where(field => field.IsResult == result).ToList();
+            if (branchFields.Count == 0) return;
+
+            string boolExpression = reading ? "proto." + boolField.Name : boolField.Name;
+            builder.AppendFormat("\t\t\tif ({0} == {1})\r\n", boolExpression, result.ToString().ToLowerInvariant());
+            builder.AppendLine("\t\t\t{");
+            foreach (ProtoField field in branchFields)
+            {
+                AppendSingleFieldSerialization(builder, field, reading, 4);
+            }
+            builder.AppendLine("\t\t\t}");
+        }
+
+        private void AppendSingleFieldSerialization(StringBuilder builder, ProtoField field, bool reading, int indent = 3)
+        {
+            string tabs = new string('\t', indent);
+            if (reading)
+            {
+                builder.AppendFormat("{0}proto.{1} = ms.Read{2}();\r\n", tabs, field.Name, GetTypeName(field.Type));
+            }
+            else
+            {
+                builder.AppendFormat("{0}ms.Write{1}({2});\r\n", tabs, GetTypeName(field.Type), field.Name);
+            }
         }
 
         private string GetTypeName(string typeStr)
@@ -435,11 +551,14 @@ namespace ProtoGenerator
             string showTypeStr;
             switch (typeStr)
             {
+                case "bool":
+                    showTypeStr = "Bool";
+                    break;
+                case "ushort":
+                    showTypeStr = "UShort";
+                    break;
                 case "int":
                     showTypeStr = "Int";
-                    break;
-                case "long":
-                    showTypeStr = "Long";
                     break;
                 case "float":
                     showTypeStr = "Float";
@@ -447,8 +566,8 @@ namespace ProtoGenerator
                 case "double":
                     showTypeStr = "Double";
                     break;
-                case "bool":
-                    showTypeStr = "Bool";
+                case "long":
+                    showTypeStr = "Long";
                     break;
                 case "string":
                     showTypeStr = "UTF8String";

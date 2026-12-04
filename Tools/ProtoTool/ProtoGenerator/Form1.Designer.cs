@@ -391,12 +391,14 @@ namespace ProtoGenerator
             // 
             this.Type.HeaderText = "字段类型";
             this.Type.Items.AddRange(new object[] {
-            "int",
-            "long",
-            "float",
-            "double",
-            "bool",
-            "string"});
+                "bool",
+                "ushort",
+                "int",
+                "float",
+                "double",
+                "long",
+                "string"
+            });
             this.Type.Name = "Type";
             // 
             // dataGridViewTextBoxColumn1

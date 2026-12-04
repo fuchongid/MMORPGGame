@@ -4,8 +4,8 @@
     "Protos": [
       {
         "Id": 1001,
-        "EnglishName": "Mail",
-        "ChineseName": "发送邮件",
+        "EnName": "Mail",
+        "CnName": "发送邮件",
         "Description": "",
         "Fields": [
           {
@@ -29,6 +29,94 @@
             "Parent": ""
           }
         ]
+      },
+      {
+        "Id": 1002,
+        "EnName": "MailGetDetail",
+        "CnName": "获取邮件详情",
+        "Description": "",
+        "Fields": [
+          {
+            "Type": "bool",
+            "Name": "IsSuccess",
+            "Description": "是否成功",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "string",
+            "Name": "Name",
+            "Description": "邮件名称",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": true,
+            "Parent": ""
+          },
+          {
+            "Type": "ushort",
+            "Name": "ErrorCode",
+            "Description": "错误编码",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "bool",
+            "Name": "IsTest",
+            "Description": "测试Bool",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "float",
+            "Name": "TestFloat",
+            "Description": "测试Float",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsTest",
+            "IsResult": true,
+            "Parent": ""
+          },
+          {
+            "Type": "double",
+            "Name": "TestDouble",
+            "Description": "测试Double",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsTest",
+            "IsResult": true,
+            "Parent": ""
+          },
+          {
+            "Type": "long",
+            "Name": "TestLong",
+            "Description": "测试Long",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsTest",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "string",
+            "Name": "TestString",
+            "Description": "测试String",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          }
+        ]
       }
     ]
   },
@@ -37,8 +125,8 @@
     "Protos": [
       {
         "Id": 2001,
-        "EnglishName": "Bag",
-        "ChineseName": "增加物品",
+        "EnName": "Bag",
+        "CnName": "增加物品",
         "Description": "",
         "Fields": [
           {
@@ -55,8 +143,8 @@
       },
       {
         "Id": 2002,
-        "EnglishName": "DeleteItem",
-        "ChineseName": "删除物品",
+        "EnName": "DeleteItem",
+        "CnName": "删除物品",
         "Description": "",
         "Fields": [
           {
@@ -129,6 +217,24 @@
             "IsResult": false,
             "Parent": ""
           }
+        ]
+      },
+      {
+        "Id": 2003,
+        "EnName": "NewProto",
+        "CnName": "新协议",
+        "Description": "",
+        "Fields": [
+          
+        ]
+      },
+      {
+        "Id": 2004,
+        "EnName": "NewProto",
+        "CnName": "新协议",
+        "Description": "",
+        "Fields": [
+          
         ]
       }
     ]
