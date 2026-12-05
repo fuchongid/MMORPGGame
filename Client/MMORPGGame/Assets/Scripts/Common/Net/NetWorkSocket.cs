@@ -64,11 +64,16 @@ public class NetWorkSocket : MonoBehaviour
                 {
                     if (mReceiveQueue.Count > 0)
                     {
-                        byte[] receiveBuffer = mReceiveQueue.Dequeue();
-                        using (MMOMemoryStream ms = new MMOMemoryStream(receiveBuffer))
+                        byte[] buffer = mReceiveQueue.Dequeue();
+                        //内容buffer
+                        byte[] protoContent = new byte[buffer.Length - 2];
+                        using (MMOMemoryStream ms = new MMOMemoryStream(buffer))
                         {
-                            string msg = ms.ReadUTF8String();
-                            Debug.Log(msg);
+                            ushort protoCode = ms.ReadUShort();
+                            //将ms里面0 ~ protoContent.Length长度的数据，读取后存到protoContent中
+                            ms.Read(protoContent, 0, protoContent.Length);
+                            ParseProto(protoCode, protoContent);
+
                         }
                     }
                     else
@@ -83,6 +88,25 @@ public class NetWorkSocket : MonoBehaviour
                 break;
             }
         }
+    }
+
+    private void ParseProto(ushort protoCode, byte[] protoContent)
+    {
+        Debug.Log("收到服务器消息");
+        switch (protoCode)
+        {
+            case ProtoCodeDef.Test:
+                TestProto testProto = TestProto.GetProto(protoContent);
+                Debug.Log("protoCode = " + testProto.ProtoCode);
+                Debug.Log("proto.Name = " + testProto.Name);
+                break;
+            case ProtoCodeDef.ConnectSuccess:
+                ConnectSuccessProto connectProto = ConnectSuccessProto.GetProto(protoContent);
+                Debug.Log("protoCode = " + connectProto.ProtoCode);
+                Debug.Log("登录时间 = " + connectProto.TimeStr);
+                break;
+        }
+
     }
 
     private void OnDestroy()

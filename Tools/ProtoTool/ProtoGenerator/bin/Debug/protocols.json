@@ -394,5 +394,48 @@
         ]
       }
     ]
+  },
+  {
+    "Name": "Socket连接",
+    "Protos": [
+      {
+        "Id": 3001,
+        "EnName": "ConnectSuccess",
+        "CnName": "连接成功",
+        "Description": "",
+        "Fields": [
+          {
+            "Type": "bool",
+            "Name": "IsSuccess",
+            "Description": "是否连接成功",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "ErrorCode",
+            "Description": "错误码",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "string",
+            "Name": "TimeStr",
+            "Description": "连接时间",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          }
+        ]
+      }
+    ]
   }
 ]

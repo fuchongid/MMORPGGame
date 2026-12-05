@@ -86,34 +86,18 @@ public class TestMMOMemory : MonoBehaviour
     #endregion
 
     #region Socket 发送消息测试
-    //发消息
-    private void SendMsg(string msg)
-    {
-        using (MMOMemoryStream ms = new MMOMemoryStream())
-        {
-            ms.WriteUTF8String(msg);
-            NetWorkSocket.Instance.SendMsg(ms.ToArray());
-        }
-    }
-
     private void SendMsgKeyDown()
     {
         if (Input.GetKeyDown(KeyCode.A))
+        {
+            TestProto proto = new TestProto();
+            proto.Id = 1;
+            proto.Name = "测试协议";
+            proto.Type = 5;
+            proto.Price = 11111;
+            NetWorkSocket.Instance.SendMsg(proto.ToArray());
+        }
 
-        {
-            SendMsg("你好啊A!");
-        }
-        else if (Input.GetKeyDown(KeyCode.B))
-        {
-            SendMsg("你好啊B!");
-        }
-        else if (Input.GetKeyDown(KeyCode.C))
-        {
-            for (int i = 0; i < 10; i++)
-            {
-                SendMsg("你好循环" + i);
-            }
-        }
     }
     #endregion
 
@@ -155,7 +139,7 @@ public class TestMMOMemory : MonoBehaviour
 
     private void Update()
     {
-        //SendMsgKeyDown();
+        SendMsgKeyDown();
 
 
     }

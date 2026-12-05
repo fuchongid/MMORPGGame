@@ -23,6 +23,7 @@ public struct DeleteItemProto : IProto
 	{
 		using (MMOMemoryStream ms = new MMOMemoryStream())
 		{
+			ms.WriteUShort(ProtoCode);
 			ms.WriteInt(Id);
 			ms.WriteLong(Count);
 			ms.WriteFloat(FFloat);

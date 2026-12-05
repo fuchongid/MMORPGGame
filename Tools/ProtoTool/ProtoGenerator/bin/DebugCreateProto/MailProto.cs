@@ -18,6 +18,7 @@ public struct MailProto : IProto
 	{
 		using (MMOMemoryStream ms = new MMOMemoryStream())
 		{
+			ms.WriteUShort(ProtoCode);
 			ms.WriteInt(Id);
 			ms.WriteUTF8String(Name);
 

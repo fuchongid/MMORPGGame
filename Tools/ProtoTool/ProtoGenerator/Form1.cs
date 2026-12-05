@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
@@ -595,6 +596,9 @@ namespace ProtoGenerator
             sbr.Append("\t{\r\n");
             sbr.Append("\t\tusing (MMOMemoryStream ms = new MMOMemoryStream())\r\n");
             sbr.Append("\t\t{\r\n");
+
+            //将ProtoCode写入
+            sbr.AppendFormat("\t\t\tms.WriteUShort(ProtoCode);\r\n");
 
             AppendSerializationCode(sbr, false);
 

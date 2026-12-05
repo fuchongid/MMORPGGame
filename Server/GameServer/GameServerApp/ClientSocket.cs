@@ -1,7 +1,7 @@
-﻿using GameServerApp.Common;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Diagnostics;
 using System.Net.Sockets;
 using System.Threading;
 
@@ -59,8 +59,15 @@ namespace GameServerApp
             //临时处理 给客户端发一个消息
             using (MMOMemoryStream ms = new MMOMemoryStream())
             {
-                ms.WriteUTF8String(string.Format("登录成功，服务器时间{0}", DateTime.Now.ToString()));
-                this.SendMsg(ms.ToArray());
+                //ms.WriteUTF8String(string.Format("登录成功，服务器时间{0}", DateTime.Now.ToString()));
+                //this.SendMsg(ms.ToArray());
+
+                //登录成功
+                ConnectSuccessProto proto = new ConnectSuccessProto();
+                proto.IsSuccess = true;
+                proto.ErrorCode = 0;
+                proto.TimeStr = DateTime.Now.ToString();
+                this.SendMsg(proto.ToArray());
             }
         }
 
@@ -130,13 +137,14 @@ namespace GameServerApp
                                 //                      写入之后buffer中就是当前包体的所有数据)
                                 m_ReceiveMS.Read(buffer, 0, currMsgLen);
 
-                                //临时处理==========
                                 //buffer这个byte[]数组就是包体   也就是我们要的数据
-                                using (MMOMemoryStream ms2 = new MMOMemoryStream(buffer))
+                                byte[] protoContent = new byte[buffer.Length - 2];
+                                using (MMOMemoryStream ms = new MMOMemoryStream(buffer))
                                 {
-                                    //读取当前完整的包体数据
-                                    string msg = ms2.ReadUTF8String();
-                                    Console.WriteLine(msg);
+                                    ushort protoCode = ms.ReadUShort();
+                                    //将ms里面0 ~ protoContent.Length长度的数据，读取后存到protoContent中
+                                    ms.Read(protoContent, 0, protoContent.Length);
+                                    ParseProto(protoCode, protoContent);
                                 }
 
 
@@ -185,7 +193,7 @@ namespace GameServerApp
                     }
                     //进行下一次接收数据包(再次接收到数据包，才会再次进入CallBack)
                     ReceiveMsg();
-                    Console.WriteLine("进行下一次接收数据包");
+                    //Console.WriteLine("进行下一次接收数据包");
                 }
                 else
                 {
@@ -216,6 +224,20 @@ namespace GameServerApp
         }
         #endregion
 
+        #region 消息解析
+        private void ParseProto(ushort protoCode, byte[] protoContent)
+        {
+            switch (protoCode)
+            {
+                case ProtoCodeDef.Test:
+                    TestProto proto = TestProto.GetProto(protoContent);
+                    Console.WriteLine("收到客户端消息");
+                    Console.WriteLine(proto.Name);
+                    break;
+            }
+
+        }
+        #endregion
 
         //==========================  发送消息 ==========================
 

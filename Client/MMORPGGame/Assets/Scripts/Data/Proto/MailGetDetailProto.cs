@@ -24,6 +24,7 @@ public struct MailGetDetailProto : IProto
 	{
 		using (MMOMemoryStream ms = new MMOMemoryStream())
 		{
+			ms.WriteUShort(ProtoCode);
 			ms.WriteBool(IsSuccess);
 			if (IsSuccess == true)
 			{

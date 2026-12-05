@@ -31,4 +31,8 @@ public class ProtoCodeDef
 	/// 测试协议
 	/// <summary>
 	public const ushort Test = 2005;
+	/// <summary>
+	/// 连接成功
+	/// <summary>
+	public const ushort ConnectSuccess = 3001;
 }

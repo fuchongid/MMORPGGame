@@ -21,6 +21,7 @@ public struct LoopProto : IProto
 	{
 		using (MMOMemoryStream ms = new MMOMemoryStream())
 		{
+			ms.WriteUShort(ProtoCode);
 			ms.WriteInt(ItemCount);
 			for (int i = 0; i < ItemCount; i++)
 			{
