@@ -1,5 +1,6 @@
 using LitJson;
 using System;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
 
@@ -9,9 +10,9 @@ public class TestMMOMemory : MonoBehaviour
     {
         //TestWebServerConnect();
         TestSocketServerConnect();
-        RunTestProto();
-
-
+        //RunTestProto();
+        //TestDelegateInit();
+        ProtoEventInit();
     }
 
     #region Http WebServer 链接测试
@@ -90,17 +91,29 @@ public class TestMMOMemory : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.A))
         {
-            TestProto proto = new TestProto();
-            proto.Id = 1;
-            proto.Name = "测试协议";
-            proto.Type = 5;
-            proto.Price = 11111;
+            //TestProto proto = new TestProto();
+            //proto.Id = 1;
+            //proto.Name = "测试协议";
+            //proto.Type = 5;
+            //proto.Price = 11111;
+            //NetWorkSocket.Instance.SendMsg(proto.ToArray());
+
+            //public string Name; //邮件名称
+            //public ushort ErrorCode; //错误编码
+            //public bool IsTest; //测试Bool
+            //public float TestFloat; //测试Float
+            //public double TestDouble; //测试Double
+            //public long TestLong; //测试Long
+            //public string TestString; //测试String
+
+            RequestMailListProto proto = new RequestMailListProto();
             NetWorkSocket.Instance.SendMsg(proto.ToArray());
         }
 
     }
     #endregion
 
+    #region 协议测试
     private void RunTestProto()
     {
         TestProto proto = new TestProto();
@@ -135,12 +148,129 @@ public class TestMMOMemory : MonoBehaviour
         Debug.Log(changeProto.Name);
     }
 
+    private void ProtoEventInit()
+    {
+        EventDispatcher.Instance.AddEventListener(ProtoCodeDef.GetMailList, OnGetMailList);
+    }
+    private void OnGetMailList(byte[] buffer)
+    {
+        GetMailListProto proto = GetMailListProto.GetProto(buffer);
 
+        Debug.Log($"邮件数量:{proto.Count}");
+    }
+
+    #endregion
+
+    #region 委托  观察者模式
+    //委托原型(参数不固定)
+    public delegate void OnActionHandler(params object[] param);
+
+    //public event OnActionHandler e;
+
+    //委托字典，将一类Action存放大一个List里面
+    private Dictionary<ushort, List<OnActionHandler>> dic = new Dictionary<ushort, List<OnActionHandler>>();
+
+    /// <summary>
+    /// 添加监听
+    /// </summary>
+    /// <param name="actionID"></param>
+    /// <param name="handler"></param>
+    public void AddEventListener(ushort actionID, OnActionHandler handler)
+    {
+        if (dic.ContainsKey(actionID))
+        {
+            dic[actionID].Add(handler);
+        }
+        else
+        {
+            List<OnActionHandler> lst = new List<OnActionHandler>();
+            lst.Add(handler);
+            dic.Add(actionID, lst);
+        }
+    }
+
+    /// <summary>
+    /// 移除监听
+    /// </summary>
+    /// <param name="actionID"></param>
+    /// <param name="handler"></param>
+    public void RemoveEventListener(ushort actionID, OnActionHandler handler)
+    {
+        if (dic.ContainsKey(actionID))
+        {
+            dic[actionID].Remove(handler);
+            if (dic[actionID].Count == 0)
+            {
+                dic.Remove(actionID);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 派发
+    /// 派发的时候遍历所有添加了监听此actionID的Handler,然后执行
+    /// 这些Handler在监听的时候存放到了list里面 dic[actionID].Add(handler)
+    /// </summary>
+    /// <param name="actionID"></param>
+    /// <param name="param"></param>
+    public void Dispatch(ushort actionID, params object[] param)
+    {
+        if (dic.ContainsKey(actionID))
+        {
+            List<OnActionHandler> lstHandler = dic[actionID];
+            if (lstHandler != null && lstHandler.Count > 0)
+            {
+                for (int i = 0; i < lstHandler.Count; i++)
+                {
+                    if (lstHandler[i] != null)
+                    {
+                        lstHandler[i].Invoke(param);
+                    }
+                }
+            }
+        }
+
+
+    }
+
+    private void TestDelegateInit()
+    {
+        //添加监听
+        AddEventListener(1, TestAction);
+    }
+
+    
+
+    private void TestDelegateDestroy()
+    {
+        RemoveEventListener(1, TestAction);
+    }
+
+    private void TestAction(params object[] param)
+    {
+        Debug.Log($"{param.Length}");
+        foreach (var obj in param)
+        {
+            Debug.Log(obj.ToString());
+        }
+    }
+
+    private void TestDispatchKeyDown()
+    {
+        if (Input.GetKeyDown(KeyCode.B))
+        {
+            //派发消息
+            Dispatch(1, "boy", "gril");
+        }
+    }
+
+
+    #endregion
 
     private void Update()
     {
         SendMsgKeyDown();
-
+        TestDispatchKeyDown();
 
     }
 }

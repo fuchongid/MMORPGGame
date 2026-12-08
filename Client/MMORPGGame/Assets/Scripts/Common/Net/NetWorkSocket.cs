@@ -72,7 +72,9 @@ public class NetWorkSocket : MonoBehaviour
                             ushort protoCode = ms.ReadUShort();
                             //将ms里面0 ~ protoContent.Length长度的数据，读取后存到protoContent中
                             ms.Read(protoContent, 0, protoContent.Length);
-                            ParseProto(protoCode, protoContent);
+                            //ParseProto(protoCode, protoContent);
+                            //协议派发
+                            EventDispatcher.Instance.Dispatch(protoCode, protoContent);
 
                         }
                     }
@@ -90,24 +92,24 @@ public class NetWorkSocket : MonoBehaviour
         }
     }
 
-    private void ParseProto(ushort protoCode, byte[] protoContent)
-    {
-        Debug.Log("收到服务器消息");
-        switch (protoCode)
-        {
-            case ProtoCodeDef.Test:
-                TestProto testProto = TestProto.GetProto(protoContent);
-                Debug.Log("protoCode = " + testProto.ProtoCode);
-                Debug.Log("proto.Name = " + testProto.Name);
-                break;
-            case ProtoCodeDef.ConnectSuccess:
-                ConnectSuccessProto connectProto = ConnectSuccessProto.GetProto(protoContent);
-                Debug.Log("protoCode = " + connectProto.ProtoCode);
-                Debug.Log("登录时间 = " + connectProto.TimeStr);
-                break;
-        }
+    //private void ParseProto(ushort protoCode, byte[] protoContent)
+    //{
+    //    Debug.Log("收到服务器消息");
+    //    switch (protoCode)
+    //    {
+    //        case ProtoCodeDef.Test:
+    //            TestProto testProto = TestProto.GetProto(protoContent);
+    //            Debug.Log("protoCode = " + testProto.ProtoCode);
+    //            Debug.Log("proto.Name = " + testProto.Name);
+    //            break;
+    //        case ProtoCodeDef.ConnectSuccess:
+    //            ConnectSuccessProto connectProto = ConnectSuccessProto.GetProto(protoContent);
+    //            Debug.Log("protoCode = " + connectProto.ProtoCode);
+    //            Debug.Log("登录时间 = " + connectProto.TimeStr);
+    //            break;
+    //    }
 
-    }
+    //}
 
     private void OnDestroy()
     {

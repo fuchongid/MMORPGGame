@@ -12,6 +12,14 @@ public class ProtoCodeDef
 	/// <summary>
 	public const ushort MailGetDetail = 1002;
 	/// <summary>
+	/// 客户端请求邮件列表
+	/// <summary>
+	public const ushort RequestMailList = 1003;
+	/// <summary>
+	/// 服务器返回邮件列表
+	/// <summary>
+	public const ushort GetMailList = 1004;
+	/// <summary>
 	/// 增加物品
 	/// <summary>
 	public const ushort Bag = 2001;

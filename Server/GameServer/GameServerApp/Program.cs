@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GameServerApp.DBModel;
+using System;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
@@ -29,7 +30,14 @@ namespace GameServerApp
             Thread mThread = new Thread(ListenClientCallBack);
             mThread.Start();
 
+            DBModelInit();
             Console.ReadLine();
+        }
+
+        private static void DBModelInit()
+        {
+            MailDBModel.Instance.Init();
+
         }
 
         /// <summary>

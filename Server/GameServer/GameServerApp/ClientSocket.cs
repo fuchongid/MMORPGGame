@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GameServerApp.Common;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Diagnostics;
@@ -144,7 +145,9 @@ namespace GameServerApp
                                     ushort protoCode = ms.ReadUShort();
                                     //将ms里面0 ~ protoContent.Length长度的数据，读取后存到protoContent中
                                     ms.Read(protoContent, 0, protoContent.Length);
-                                    ParseProto(protoCode, protoContent);
+                                    //协议派发
+                                    EventDispatcher.Instance.Dispatch(protoCode, m_Role, protoContent);
+                                    //ParseProto(protoCode, protoContent);
                                 }
 
 
@@ -224,20 +227,20 @@ namespace GameServerApp
         }
         #endregion
 
-        #region 消息解析
-        private void ParseProto(ushort protoCode, byte[] protoContent)
-        {
-            switch (protoCode)
-            {
-                case ProtoCodeDef.Test:
-                    TestProto proto = TestProto.GetProto(protoContent);
-                    Console.WriteLine("收到客户端消息");
-                    Console.WriteLine(proto.Name);
-                    break;
-            }
+        //#region 消息解析
+        //private void ParseProto(ushort protoCode, byte[] protoContent)
+        //{
+        //    switch (protoCode)
+        //    {
+        //        case ProtoCodeDef.Test:
+        //            TestProto proto = TestProto.GetProto(protoContent);
+        //            Console.WriteLine("收到客户端消息");
+        //            Console.WriteLine(proto.Name);
+        //            break;
+        //    }
 
-        }
-        #endregion
+        //}
+        //#endregion
 
         //==========================  发送消息 ==========================
 
