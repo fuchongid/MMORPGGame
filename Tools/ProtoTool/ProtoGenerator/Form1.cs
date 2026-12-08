@@ -294,12 +294,26 @@ namespace ProtoGenerator
         }
         void MoveField(int d)
         {
-            int i = grid.CurrentCell?.RowIndex ?? -1, j = i + d;
-            if (i < 0 || j < 0 || j >= grid.Rows.Count - 1) return;
-            var a = grid.Rows[i].DataGridView;
-            var vals = a.Rows[i].Cells.Cast<DataGridViewCell>().Select(c => c.Value).ToArray();
-            a.Rows.RemoveAt(i);
-            a.Rows.Insert(j, vals);
+            int sourceIndex = grid.CurrentCell?.RowIndex ?? -1;
+            int targetIndex = sourceIndex + d;
+            if (sourceIndex < 0 || targetIndex < 0 || targetIndex >= grid.Rows.Count - 1)
+            {
+                return;
+            }
+
+            int columnIndex = grid.CurrentCell.ColumnIndex;
+            object[] values = grid.Rows[sourceIndex].Cells
+                .Cast<DataGridViewCell>()
+                .Select(cell => cell.Value)
+                .ToArray();
+
+            grid.Rows.RemoveAt(sourceIndex);
+            grid.Rows.Insert(targetIndex, values);
+
+            // Keep focus on the row that moved, at its new position.
+            grid.ClearSelection();
+            grid.Rows[targetIndex].Selected = true;
+            grid.CurrentCell = grid.Rows[targetIndex].Cells[columnIndex];
         }
         void DeleteField()
         {
@@ -871,6 +885,7 @@ namespace ProtoGenerator
             {
                 foreach (Proto proto in allProtocols)
                 {
+                    //每次将当前协议改成需要生成的协议，这样就可以不用修改，直接使用btnCreateCode_Click方法了
                     m_CurrentProto = proto;
                     btnCreateCode_Click(this, EventArgs.Empty);
                     if (batchValidationFailed) break;

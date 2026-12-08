@@ -117,6 +117,83 @@
             "Parent": ""
           }
         ]
+      },
+      {
+        "Id": 1003,
+        "EnName": "RequestMailList",
+        "CnName": "客户端请求邮件列表",
+        "Description": "",
+        "Fields": [
+          
+        ]
+      },
+      {
+        "Id": 1004,
+        "EnName": "GetMailList",
+        "CnName": "服务器返回邮件列表",
+        "Description": "",
+        "Fields": [
+          {
+            "Type": "int",
+            "Name": "Code",
+            "Description": "错误码",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "Count",
+            "Description": "邮件数量",
+            "Repeated": true,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "Mail",
+            "Name": "Mail",
+            "Description": "邮件列表",
+            "Repeated": false,
+            "LoopCount": "Count",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "Id",
+            "Description": "邮件ID",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": "Mail"
+          },
+          {
+            "Type": "int",
+            "Name": "Type",
+            "Description": "邮件类型",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": "Mail"
+          },
+          {
+            "Type": "string",
+            "Name": "Detail",
+            "Description": "邮件详情",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": "Mail"
+          }
+        ]
       }
     ]
   },
