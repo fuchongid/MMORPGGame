@@ -5,6 +5,9 @@ using System.Net.Sockets;
 using System.Text;
 using UnityEngine;
 
+/// <summary>
+/// 网络传输Socket
+/// </summary>
 public class NetWorkSocket : MonoBehaviour
 {
     #region 继承MonoBehaviour的单例
@@ -24,13 +27,15 @@ public class NetWorkSocket : MonoBehaviour
     }
     #endregion
 
-    //private byte[] buffer = new byte[1024];
-
     #region 发送消息所需变量
     //发送消息队列
     private Queue<byte[]> m_SendQueue = new Queue<byte[]>();
+
     //消息队列检测委托
     private Action m_CheckSendQueue;
+
+    //压缩数组的长度界限(>200就开始压缩)
+    private const int m_CompressLen = 200;
     #endregion
 
     #region 接收消息所需变量
@@ -64,19 +69,54 @@ public class NetWorkSocket : MonoBehaviour
                 {
                     if (mReceiveQueue.Count > 0)
                     {
+                        //得到队列中的数据包
                         byte[] buffer = mReceiveQueue.Dequeue();
-                        //内容buffer
-                        byte[] protoContent = new byte[buffer.Length - 2];
+
+                        //长度去除压缩和crc验证码的字节
+                        byte[] bufferNew = new byte[buffer.Length - 3];
+
+                        bool isCompress = false;
+                        ushort crc = 0;
+                        
                         using (MMOMemoryStream ms = new MMOMemoryStream(buffer))
                         {
-                            ushort protoCode = ms.ReadUShort();
-                            //将ms里面0 ~ protoContent.Length长度的数据，读取后存到protoContent中
-                            ms.Read(protoContent, 0, protoContent.Length);
-                            //ParseProto(protoCode, protoContent);
-                            //协议派发
-                            EventDispatcher.Instance.Dispatch(protoCode, protoContent);
-
+                            //原始压缩标识
+                            isCompress = ms.ReadBool();
+                            //原始crc校验码
+                            crc = ms.ReadUShort();
+                            //bufferNew：压缩异或之后的数据
+                            ms.Read(bufferNew, 0, bufferNew.Length);
                         }
+                        //构建顺序: 压缩 - 异或加密 - crc校验
+                        //解析顺序就是：crc校验 -异或解密 - 解压缩
+                        
+                        //1.获取异或数据的校验码
+                        ushort newCrc = Crc16.Calculate(bufferNew);
+                        if(newCrc == crc)
+                        {   
+                            //校验成功
+                            //2.先异或(任然是压缩后的数据)
+                            bufferNew = SecurityUtil.Xor(bufferNew);
+                            //3.再解压缩(异或解压的顺序正好跟构建数据包相反)
+                            if (isCompress)
+                            {
+                                bufferNew = ZlibHelper.MicrosoftDecompress(bufferNew);
+                            }
+                            ushort protoCode;
+                            byte[] protoContent = new byte[bufferNew.Length - 2];
+                            using (MMOMemoryStream ms = new MMOMemoryStream(bufferNew))
+                            {
+                                protoCode = ms.ReadUShort();
+                                ms.Read(protoContent, 0, protoContent.Length);
+                            }
+                            EventDispatcher.Instance.Dispatch(protoCode, protoContent);
+                        }
+                        else
+                        {
+                            //校验失败
+                            break;
+                        }
+
                     }
                     else
                     {
@@ -92,24 +132,6 @@ public class NetWorkSocket : MonoBehaviour
         }
     }
 
-    //private void ParseProto(ushort protoCode, byte[] protoContent)
-    //{
-    //    Debug.Log("收到服务器消息");
-    //    switch (protoCode)
-    //    {
-    //        case ProtoCodeDef.Test:
-    //            TestProto testProto = TestProto.GetProto(protoContent);
-    //            Debug.Log("protoCode = " + testProto.ProtoCode);
-    //            Debug.Log("proto.Name = " + testProto.Name);
-    //            break;
-    //        case ProtoCodeDef.ConnectSuccess:
-    //            ConnectSuccessProto connectProto = ConnectSuccessProto.GetProto(protoContent);
-    //            Debug.Log("protoCode = " + connectProto.ProtoCode);
-    //            Debug.Log("登录时间 = " + connectProto.TimeStr);
-    //            break;
-    //    }
-
-    //}
 
     private void OnDestroy()
     {
@@ -172,22 +194,41 @@ public class NetWorkSocket : MonoBehaviour
     #region 封装数据包
     /// <summary>
     /// 构建数据包
+    /// 构建顺序:压缩-异或加密-crc校验
     /// </summary>
     /// <param name="data"></param>
     /// <returns></returns>
     private byte[] MakeData(byte[] data)
     {
         byte[] retBuffer = null;
+        //获取压缩标识（数据内容长度 > 压缩限制就开始压缩数据）
+        bool isCompress = data.Length > m_CompressLen ? true : false;
+        //1.压缩
+        if (isCompress)
+        {
+            data = ZlibHelper.MicrosoftCompress(data);
+        }
+        //2.异或(用压缩后的数据异或，[解析的时候就需要先异或来得到压缩数据，然后解压])
+        data = SecurityUtil.Xor(data);
+        //3.生成crc校验码(压缩后，异或后的数据生成crc校验码)
+        ushort crc = Crc16.Calculate(data);
+        
         using (MMOMemoryStream ms = new MMOMemoryStream())
         {
-            //先将数据包的长度写入数据流
-            ms.WriteUShort((ushort)data.Length);
+            //数据长度写入(本来的长度+ushort校验码2个字节+压缩标识1个字节)
+            ms.WriteUShort((ushort)(data.Length + 3));
+            //压缩标志写入
+            ms.WriteBool(isCompress);
+            //crc校验码写入
+            ms.WriteUShort(crc);
             ms.Write(data, 0, data.Length);
             retBuffer = ms.ToArray();
         }
 
         return retBuffer;
     }
+
+   
     #endregion
 
     #region 将消息加入队列,等待发送

@@ -29,6 +29,8 @@ namespace GameServerApp
         private Queue<byte[]> m_SendQueue = new Queue<byte[]>();
         //消息队列检测委托
         private Action m_CheckSendQueue;
+        //压缩数组的长度界限(>200就开始压缩)
+        private const int m_CompressLen = 200;
         #endregion
 
         #region 接收消息所需变量
@@ -111,10 +113,10 @@ namespace GameServerApp
 
                     //如果缓存数据流的长度>2，说明至少有1个不完整的包传过来了
                     //2是包头的固定长度，>2就可以读出包头的数据，就能从包头数据里面获取此包的数据长度
-                    if(m_ReceiveMS.Length > 2)
+                    if (m_ReceiveMS.Length > 2)
                     {
                         //进行循环  拆分数据包
-                        while(true)
+                        while (true)
                         {
                             //把数据流指针位置放在0处
                             m_ReceiveMS.Position = 0;
@@ -124,7 +126,7 @@ namespace GameServerApp
                             //总包长度 = 包头长度+包体长度
                             int currFullMsgLen = 2 + currMsgLen;
                             //如果数据流的长度>=整包的长度  说明至少收到了一个完整包
-                            if(m_ReceiveMS.Length >= currFullMsgLen)
+                            if (m_ReceiveMS.Length >= currFullMsgLen)
                             {
                                 //至少收到一个完整包
 
@@ -138,18 +140,65 @@ namespace GameServerApp
                                 //                      写入之后buffer中就是当前包体的所有数据)
                                 m_ReceiveMS.Read(buffer, 0, currMsgLen);
 
-                                //buffer这个byte[]数组就是包体   也就是我们要的数据
-                                byte[] protoContent = new byte[buffer.Length - 2];
+                                //============== 得到数据包后续处理
+
+                                ////buffer这个byte[]数组就是包体   也就是我们要的数据
+                                //byte[] protoContent = new byte[buffer.Length - 2];
+                                //using (MMOMemoryStream ms = new MMOMemoryStream(buffer))
+                                //{
+                                //    ushort protoCode = ms.ReadUShort();
+                                //    //将ms里面0 ~ protoContent.Length长度的数据，读取后存到protoContent中
+                                //    ms.Read(protoContent, 0, protoContent.Length);
+                                //    //协议派发
+                                //    EventDispatcher.Instance.Dispatch(protoCode, m_Role, protoContent);
+                                //    //ParseProto(protoCode, protoContent);
+                                //}
+
+                                //长度去除压缩和crc验证码的字节
+                                byte[] bufferNew = new byte[buffer.Length - 3];
+
+                                bool isCompress = false;
+                                ushort crc = 0;
+
                                 using (MMOMemoryStream ms = new MMOMemoryStream(buffer))
                                 {
-                                    ushort protoCode = ms.ReadUShort();
-                                    //将ms里面0 ~ protoContent.Length长度的数据，读取后存到protoContent中
-                                    ms.Read(protoContent, 0, protoContent.Length);
-                                    //协议派发
-                                    EventDispatcher.Instance.Dispatch(protoCode, m_Role, protoContent);
-                                    //ParseProto(protoCode, protoContent);
+                                    //原始压缩标识
+                                    isCompress = ms.ReadBool();
+                                    //原始crc校验码
+                                    crc = ms.ReadUShort();
+                                    //bufferNew：压缩异或之后的数据
+                                    ms.Read(bufferNew, 0, bufferNew.Length);
                                 }
+                                //构建顺序: 压缩 - 异或加密 - crc校验
+                                //解析顺序就是：crc校验 -异或解密 - 解压缩
 
+                                //1.获取异或数据的校验码
+                                ushort newCrc = Crc16.Calculate(bufferNew);
+                                if (newCrc == crc)
+                                {
+                                    //校验成功
+                                    //2.先异或(任然是压缩后的数据)
+                                    bufferNew = SecurityUtil.Xor(bufferNew);
+                                    //3.再解压缩(异或解压的顺序正好跟构建数据包相反)
+                                    if (isCompress)
+                                    {
+                                        bufferNew = ZlibHelper.MicrosoftDecompress(bufferNew);
+                                    }
+                                    //协议编号
+                                    ushort protoCode;
+                                    byte[] protoContent = new byte[bufferNew.Length - 2];
+                                    using (MMOMemoryStream ms = new MMOMemoryStream(bufferNew))
+                                    {
+                                        protoCode = ms.ReadUShort();
+                                        ms.Read(protoContent, 0, protoContent.Length);
+                                    }
+                                    EventDispatcher.Instance.Dispatch(protoCode, m_Role, protoContent);
+                                }
+                                else
+                                {
+                                    //校验失败
+                                    break;
+                                }
 
                                 //====  处理剩余字节数组    ====
                                 //剩余字节长度
@@ -213,7 +262,7 @@ namespace GameServerApp
 
                 }
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 //如果客户端异常断开连接，比如客户端崩溃
                 //这里就会爆异常，所以需要处理
@@ -223,24 +272,9 @@ namespace GameServerApp
 
             }
 
-           
+
         }
         #endregion
-
-        //#region 消息解析
-        //private void ParseProto(ushort protoCode, byte[] protoContent)
-        //{
-        //    switch (protoCode)
-        //    {
-        //        case ProtoCodeDef.Test:
-        //            TestProto proto = TestProto.GetProto(protoContent);
-        //            Console.WriteLine("收到客户端消息");
-        //            Console.WriteLine(proto.Name);
-        //            break;
-        //    }
-
-        //}
-        //#endregion
 
         //==========================  发送消息 ==========================
 
@@ -265,22 +299,41 @@ namespace GameServerApp
         #region 封装数据包
         /// <summary>
         /// 构建数据包
+        /// 构建顺序:压缩-异或加密-crc校验
         /// </summary>
         /// <param name="data"></param>
         /// <returns></returns>
         private byte[] MakeData(byte[] data)
         {
             byte[] retBuffer = null;
+            //获取压缩标识（数据内容长度 > 压缩限制就开始压缩数据）
+            bool isCompress = data.Length > m_CompressLen ? true : false;
+            //1.压缩
+            if (isCompress)
+            {
+                data = ZlibHelper.MicrosoftCompress(data);
+            }
+            //2.异或(用压缩后的数据异或，[解析的时候就需要先异或来得到压缩数据，然后解压])
+            data = SecurityUtil.Xor(data);
+            //3.生成crc校验码(压缩后，异或后的数据生成crc校验码)
+            ushort crc = Crc16.Calculate(data);
+
             using (MMOMemoryStream ms = new MMOMemoryStream())
             {
-                //先将数据包的长度写入数据流
-                ms.WriteUShort((ushort)data.Length);
+                //数据长度写入(本来的长度+ushort校验码2个字节+压缩标识1个字节)
+                ms.WriteUShort((ushort)(data.Length + 3));
+                //压缩标志写入
+                ms.WriteBool(isCompress);
+                //crc校验码写入
+                ms.WriteUShort(crc);
                 ms.Write(data, 0, data.Length);
                 retBuffer = ms.ToArray();
             }
 
             return retBuffer;
         }
+
+
         #endregion
 
         #region 将消息加入队列,等待发送

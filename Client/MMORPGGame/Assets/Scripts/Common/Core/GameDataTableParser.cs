@@ -10,13 +10,7 @@ using System.Threading.Tasks;
 /// </summary>
 public class GameDataTableParser : IDisposable
 {
-    #region xorScale异或因子
-    /// <summary>
-    /// xorScale异或因子
-    /// </summary>
-    private byte[] xorScale = new byte[] { 45, 66, 38, 55, 23, 254, 9, 165, 90, 19, 41, 45, 201, 58, 55, 37, 254, 185, 165, 169, 19, 171 };
-    #endregion
-
+   
     #region 字段属性
     /// <summary>
     /// 行数
@@ -135,11 +129,7 @@ public class GameDataTableParser : IDisposable
         //-------------
         //第3步：xor解密
         //-------------
-        int iScaleLen = xorScale.Length;
-        for (int i = 0; i < buffer.Length; i++)
-        {
-            buffer[i] = (byte)(buffer[i] ^ xorScale[i % iScaleLen]);
-        }
+        buffer = SecurityUtil.Xor(buffer);
 
         //----------------
         //第4步：解析数据到数组
