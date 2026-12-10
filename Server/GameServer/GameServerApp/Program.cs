@@ -29,13 +29,14 @@ namespace GameServerApp
             //定义一个线程并开启(这个线程启动是为了监听客户端连接)
             Thread mThread = new Thread(ListenClientCallBack);
             mThread.Start();
-
+            //Console.WriteLine(DBConn.DBGameServer);
             DBModelInit();
             Console.ReadLine();
         }
 
         private static void DBModelInit()
         {
+            
             MailDBModel.Instance.Init();
 
         }
