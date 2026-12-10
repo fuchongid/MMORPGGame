@@ -1,0 +1,1 @@
+SELECT * FROM mmo_db_gameserver.role;

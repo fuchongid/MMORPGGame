@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "g4Sx+kHhdY0=",
+  "success": true,
+  "projectFilePath": "D:\\Projects\\UnityProjects\\StudyCode\\MMORPG_Study_Demo\\Server\\ServerTools\\DatabaseCodeGenerator\\DatabaseCodeGenerator.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\fucho\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\10.0.15\\microsoft.extensions.dependencyinjection.abstractions.10.0.15.nupkg.sha512",
+    "C:\\Users\\fucho\\.nuget\\packages\\microsoft.extensions.logging.abstractions\\10.0.15\\microsoft.extensions.logging.abstractions.10.0.15.nupkg.sha512",
+    "C:\\Users\\fucho\\.nuget\\packages\\mysqlconnector\\3.0.0\\mysqlconnector.3.0.0.nupkg.sha512",
+    "C:\\Users\\fucho\\.nuget\\packages\\system.diagnostics.diagnosticsource\\10.0.15\\system.diagnostics.diagnosticsource.10.0.15.nupkg.sha512"
+  ],
+  "logs": []
+}
