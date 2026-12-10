@@ -17,5 +17,5 @@ delete from account where Id > 5;
 DELETE FROM account WHERE Id = (
     SELECT MAX(Id) FROM (
         SELECT Id FROM account
-    ) AS temp
+    ) AS temprole
 );

@@ -78,11 +78,38 @@ public sealed class RoleDBModel
 
     private static RoleEntity Map(MySqlDataReader reader)
     {
-        return new RoleEntity { Id = reader.IsDBNull(reader.GetOrdinal("Id")) ? default(int) : (int)reader["Id"],
-            Status = reader.IsDBNull(reader.GetOrdinal("Status")) ? default(bool?) : (bool?)reader["Status"],
-            NickName = reader.IsDBNull(reader.GetOrdinal("NickName")) ? default(string) : (string)reader["NickName"],
-            JobId = reader.IsDBNull(reader.GetOrdinal("JobId")) ? default(int?) : (int?)reader["JobId"],
-            CreateTime = reader.IsDBNull(reader.GetOrdinal("CreateTime")) ? default(DateTime?) : (DateTime?)reader["CreateTime"],
-            UpdateTime = reader.IsDBNull(reader.GetOrdinal("UpdateTime")) ? default(DateTime?) : (DateTime?)reader["UpdateTime"] };
+        int IdOrdinal = reader.GetOrdinal("Id");
+        int StatusOrdinal = reader.GetOrdinal("Status");
+        int NickNameOrdinal = reader.GetOrdinal("NickName");
+        int JobIdOrdinal = reader.GetOrdinal("JobId");
+        int CreateTimeOrdinal = reader.GetOrdinal("CreateTime");
+        int UpdateTimeOrdinal = reader.GetOrdinal("UpdateTime");
+
+        return new RoleEntity
+        {
+            Id = reader.IsDBNull(IdOrdinal)
+                ? default(int)
+                : Convert.ToInt32(reader.GetValue(IdOrdinal)),
+
+            Status = reader.IsDBNull(StatusOrdinal)
+                ? (bool?)null
+                : Convert.ToInt32(reader.GetValue(StatusOrdinal)) != 0,
+
+            NickName = reader.IsDBNull(NickNameOrdinal)
+                ? default(string)
+                : Convert.ToString(reader.GetValue(NickNameOrdinal)),
+
+            JobId = reader.IsDBNull(JobIdOrdinal)
+                ? (int?)null
+                : Convert.ToInt32(reader.GetValue(JobIdOrdinal)),
+
+            CreateTime = reader.IsDBNull(CreateTimeOrdinal)
+                ? (DateTime?)null
+                : Convert.ToDateTime(reader.GetValue(CreateTimeOrdinal)),
+
+            UpdateTime = reader.IsDBNull(UpdateTimeOrdinal)
+                ? (DateTime?)null
+                : Convert.ToDateTime(reader.GetValue(UpdateTimeOrdinal))
+        };
     }
 }

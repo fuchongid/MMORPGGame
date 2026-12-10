@@ -1,5 +1,7 @@
 ﻿using GameServerApp.DBModel;
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
@@ -37,15 +39,19 @@ namespace GameServerApp
 
         private async static void TestDB()
         {
-            //RoleEntity roleEntity = new RoleEntity();
-            //roleEntity.JobId = 1;
-            //roleEntity.NickName = "Jacky";
-            //roleEntity.Status = true;
-            //roleEntity.UpdateTime = DateTime.Now;
-            //int Id = await RoleDBModel.Instance.InsertAsync(roleEntity);
-            //Console.WriteLine("Id = ", Id);
+            RoleEntity roleEntity = new RoleEntity();
+            roleEntity.JobId = 1;
+            roleEntity.NickName = "Jacky111";
+            roleEntity.Status = true;
+            roleEntity.UpdateTime = DateTime.Now;
+            await RoleDBModel.Instance.InsertAsync(roleEntity);
+            //await RoleDBModel.Instance.UpdateAsync(roleEntity);
+            //await RoleDBModel.Instance.DeleteAsync(3);
 
-            await RoleDBModel.Instance.DeleteAsync(3);
+            //List<RoleEntity> roleList = await RoleDBModel.Instance.GetAllAsync();
+            //RoleEntity role = await RoleDBModel.Instance.GetByIdAsync(1);
+
+            //Console.WriteLine(roleList.Count);
         }
 
         private static void DBModelInit()
