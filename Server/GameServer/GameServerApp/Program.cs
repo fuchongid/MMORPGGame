@@ -40,13 +40,15 @@ namespace GameServerApp
         private async static void TestDB()
         {
             RoleEntity roleEntity = new RoleEntity();
+            roleEntity.Id = 5;
             roleEntity.JobId = 1;
-            roleEntity.NickName = "Jacky111";
-            roleEntity.Status = true;
+            roleEntity.NickName = "Lucy555";
+            roleEntity.Status = false;
             roleEntity.UpdateTime = DateTime.Now;
-            await RoleDBModel.Instance.InsertAsync(roleEntity);
+            //await RoleDBModel.Instance.InsertAsync(roleEntity);
             //await RoleDBModel.Instance.UpdateAsync(roleEntity);
             //await RoleDBModel.Instance.DeleteAsync(3);
+            //await RoleDBModel.Instance.UpdateFieldsAsync(roleEntity, nameof(RoleEntity.NickName), nameof(RoleEntity.Status),nameof(RoleEntity.UpdateTime));
 
             //List<RoleEntity> roleList = await RoleDBModel.Instance.GetAllAsync();
             //RoleEntity role = await RoleDBModel.Instance.GetByIdAsync(1);
