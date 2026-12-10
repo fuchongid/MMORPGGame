@@ -31,14 +31,26 @@ namespace GameServerApp
             mThread.Start();
             //Console.WriteLine(DBConn.DBGameServer);
             DBModelInit();
+            TestDB();
             Console.ReadLine();
+        }
+
+        private async static void TestDB()
+        {
+            //RoleEntity roleEntity = new RoleEntity();
+            //roleEntity.JobId = 1;
+            //roleEntity.NickName = "Jacky";
+            //roleEntity.Status = true;
+            //roleEntity.UpdateTime = DateTime.Now;
+            //int Id = await RoleDBModel.Instance.InsertAsync(roleEntity);
+            //Console.WriteLine("Id = ", Id);
+
+            await RoleDBModel.Instance.DeleteAsync(3);
         }
 
         private static void DBModelInit()
         {
-            
             MailDBModel.Instance.Init();
-
         }
 
         /// <summary>

@@ -1,6 +1,7 @@
 using System.Text;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Diagnostics;
 using MySqlConnector;
 
 namespace DatabaseCodeGenerator;
@@ -20,6 +21,7 @@ public partial class Form1 : Form
     private readonly CheckBox deleteCheck = new() { Text = "Delete", Checked = true, AutoSize = true };
     private readonly CheckBox getCheck = new() { Text = "GetEntity", Checked = true, AutoSize = true };
     private readonly Label status = new() { AutoSize = true, Text = "请先测试数据库连接" };
+    private string? lastExportDirectory;
 
     public Form1()
     {
@@ -85,8 +87,11 @@ public partial class Form1 : Form
         generate.Click += (_, _) => GeneratePreview();
         var export = new Button { Text = "导出文件…", AutoSize = true };
         export.Click += (_, _) => ExportFiles();
+        var openExportFolder = new Button { Text = "打开导出文件夹", AutoSize = true };
+        openExportFolder.Click += (_, _) => OpenExportFolder();
         bar.Controls.Add(generate);
         bar.Controls.Add(export);
+        bar.Controls.Add(openExportFolder);
         right.Controls.Add(bar, 0, 0);
 
         foreach (var name in new[] { "存储过程", "Entity", "DBModel", "Cache" })
@@ -344,13 +349,26 @@ public partial class Form1 : Form
     }
 
     private string EntityCode(TableInfo table) =>
-        $"public class {ClassName(table)}\r\n{{\r\n{string.Join("\r\n", table.Columns.Select(column => $"    public {CsType(column)} {SafeName(column.Name)} {{ get; set; }}"))}\r\n}}";
+        $"using System;\r\n\r\npublic class {ClassName(table)}Entity\r\n{{\r\n{string.Join("\r\n", table.Columns.Select(column => $"    public {CsType(column)} {SafeName(column.Name)} {{ get; set; }}"))}\r\n}}";
 
-    private string DbModelCode(TableInfo table) =>
-        $"public static class {ClassName(table)}DbModel\r\n{{\r\n    public const string TableName = \"{table.Name.Split('.').Last()}\";\r\n\r\n    public const string SelectAll =\r\n        \"SELECT * FROM `{table.Name.Split('.').Last()}`\";\r\n}}";
+    private string DbModelCode(TableInfo table)
+    {
+        var tableName = table.Name.Split('.').Last();
+        var key = table.Columns.FirstOrDefault(column => column.PrimaryKey) ?? table.Columns[0];
+        var entity = ClassName(table) + "Entity";
+        var addBindings = string.Join("\r\n            ", table.Columns.Select(column => $"command.Parameters.AddWithValue(\"p_{column.Name}\", (object)entity.{SafeName(column.Name)} ?? DBNull.Value);"));
+        var updateBindings = string.Join("\r\n            ", table.Columns.Select(column => $"command.Parameters.AddWithValue(\"p_{column.Name}\", (object)entity.{SafeName(column.Name)} ?? DBNull.Value);"));
+        var mapping = string.Join(",\r\n            ", table.Columns.Select(column => $"{SafeName(column.Name)} = reader.IsDBNull(reader.GetOrdinal(\"{column.Name}\")) ? default({CsType(column)}) : ({CsType(column)})reader[\"{column.Name}\"]"));
 
-    private string CacheCode(TableInfo table) =>
-        $"public sealed class {ClassName(table)}Cache\r\n{{\r\n    private readonly Dictionary<string, {ClassName(table)}> _items = new();\r\n\r\n    public {ClassName(table)}? Get(string key)\r\n    {{\r\n        return _items.TryGetValue(key, out var value) ? value : null;\r\n    }}\r\n\r\n    public void Set(string key, {ClassName(table)} value)\r\n    {{\r\n        _items[key] = value;\r\n    }}\r\n\r\n    public bool Remove(string key)\r\n    {{\r\n        return _items.Remove(key);\r\n    }}\r\n}}";
+        return $"using System;\r\nusing System.Collections.Generic;\r\nusing System.Threading.Tasks;\r\nusing MySqlConnector;\r\n\r\npublic sealed class {ClassName(table)}DBModel\r\n{{\r\n    private static readonly Lazy<{ClassName(table)}DBModel> _instance = new Lazy<{ClassName(table)}DBModel>(() => new {ClassName(table)}DBModel());\r\n    public static {ClassName(table)}DBModel Instance {{ get {{ return _instance.Value; }} }}\r\n    private readonly string _connectionString;\r\n    private {ClassName(table)}DBModel() {{ _connectionString = DBConn.DBGameServer; }}\r\n\r\n    public async Task<List<{entity}>> GetAllAsync()\r\n    {{\r\n        var items = new List<{entity}>();\r\n        using (var connection = new MySqlConnection(_connectionString))\r\n        using (var command = new MySqlCommand(\"SELECT * FROM `{tableName}`\", connection))\r\n        {{\r\n            await connection.OpenAsync();\r\n            using (var reader = await command.ExecuteReaderAsync()) while (await reader.ReadAsync()) items.Add(Map(reader));\r\n        }}\r\n        return items;\r\n    }}\r\n\r\n    public async Task<{entity}> GetByIdAsync({CsType(key)} id)\r\n    {{\r\n        using (var connection = new MySqlConnection(_connectionString))\r\n        using (var command = new MySqlCommand(\"CALL `{tableName}_GetEntity`(@p_{key.Name})\", connection))\r\n        {{\r\n            command.Parameters.AddWithValue(\"@p_{key.Name}\", id);\r\n            await connection.OpenAsync();\r\n            using (var reader = await command.ExecuteReaderAsync()) return await reader.ReadAsync() ? Map(reader) : null;\r\n        }}\r\n    }}\r\n\r\n    public async Task<int> InsertAsync({entity} entity)\r\n    {{\r\n        using (var connection = new MySqlConnection(_connectionString))\r\n        using (var command = new MySqlCommand(\"CALL `{tableName}_Add`({string.Join(", ", table.Columns.Select(column => "@p_" + column.Name))})\", connection))\r\n        {{\r\n            {addBindings}\r\n            await connection.OpenAsync();\r\n            return await command.ExecuteNonQueryAsync();\r\n        }}\r\n    }}\r\n\r\n    public async Task<int> UpdateAsync({entity} entity)\r\n    {{\r\n        using (var connection = new MySqlConnection(_connectionString))\r\n        using (var command = new MySqlCommand(\"CALL `{tableName}_Update`({string.Join(", ", table.Columns.Select(column => "@p_" + column.Name))})\", connection))\r\n        {{\r\n            {updateBindings}\r\n            await connection.OpenAsync();\r\n            return await command.ExecuteNonQueryAsync();\r\n        }}\r\n    }}\r\n\r\n    public async Task<int> DeleteAsync({CsType(key)} id)\r\n    {{\r\n        using (var connection = new MySqlConnection(_connectionString))\r\n        using (var command = new MySqlCommand(\"CALL `{tableName}_Delete`(@p_{key.Name})\", connection))\r\n        {{\r\n            command.Parameters.AddWithValue(\"@p_{key.Name}\", id);\r\n            await connection.OpenAsync();\r\n            return await command.ExecuteNonQueryAsync();\r\n        }}\r\n    }}\r\n\r\n    private static {entity} Map(MySqlDataReader reader)\r\n    {{\r\n        return new {entity} {{ {mapping} }};\r\n    }}\r\n}}";
+    }
+
+    private string CacheCode(TableInfo table)
+    {
+        var entity = ClassName(table) + "Entity";
+        var key = table.Columns.FirstOrDefault(column => column.PrimaryKey) ?? table.Columns[0];
+        return $"using System;\r\nusing System.Threading.Tasks;\r\nusing Newtonsoft.Json;\r\nusing StackExchange.Redis;\r\n\r\npublic class {ClassName(table)}CacheModel\r\n{{\r\n    private readonly IDatabase _redis;\r\n    private const string KeyPrefix = \"{table.Name.Split('.').Last()}:\";\r\n\r\n    public {ClassName(table)}CacheModel(IDatabase redis)\r\n    {{\r\n        _redis = redis;\r\n    }}\r\n\r\n    public async Task<{entity}> GetAsync({CsType(key)} id)\r\n    {{\r\n        var json = await _redis.StringGetAsync(KeyPrefix + id);\r\n        return json.IsNullOrEmpty ? null : JsonConvert.DeserializeObject<{entity}>(json);\r\n    }}\r\n\r\n    public Task<bool> SetAsync({CsType(key)} id, {entity} value, TimeSpan? expiry = null)\r\n    {{\r\n        var redisExpiry = expiry.HasValue ? new Expiration(expiry.Value) : default(Expiration);\r\n        return _redis.StringSetAsync(KeyPrefix + id, JsonConvert.SerializeObject(value), redisExpiry);\r\n    }}\r\n\r\n    public Task<bool> DeleteAsync({CsType(key)} id)\r\n    {{\r\n        return _redis.KeyDeleteAsync(KeyPrefix + id);\r\n    }}\r\n}}";
+    }
 
     private string ClassName(TableInfo table) => string.Concat(table.Name.Split('.').Last()
         .Split('_', '-').Select(part => part.Length == 0 ? "" : char.ToUpperInvariant(part[0]) + part[1..]));
@@ -367,8 +385,8 @@ public partial class Form1 : Form
         "float" => column.Nullable ? "float?" : "float",
         "double" => column.Nullable ? "double?" : "double",
         "date" or "datetime" or "timestamp" or "time" or "year" => column.Nullable ? "DateTime?" : "DateTime",
-        "binary" or "varbinary" or "blob" or "tinyblob" or "mediumblob" or "longblob" => "byte[]?",
-        _ => "string?"
+        "binary" or "varbinary" or "blob" or "tinyblob" or "mediumblob" or "longblob" => "byte[]",
+        _ => "string"
     };
 
     private string SqlType(ColumnInfo column)
@@ -379,6 +397,7 @@ public partial class Form1 : Form
 
     private void ExportFiles()
     {
+        var utf8WithoutBom = new UTF8Encoding(false);
         using var dialog = new FolderBrowserDialog { Description = "选择代码导出目录" };
         if (dialog.ShowDialog(this) != DialogResult.OK)
         {
@@ -394,13 +413,29 @@ public partial class Form1 : Form
         foreach (var table in selected)
         {
             var name = ClassName(table);
-            File.WriteAllText(Path.Combine(dialog.SelectedPath, name + ".Entity.cs"), EntityCode(table), Encoding.UTF8);
-            File.WriteAllText(Path.Combine(dialog.SelectedPath, name + ".DBModel.cs"), DbModelCode(table), Encoding.UTF8);
-            File.WriteAllText(Path.Combine(dialog.SelectedPath, name + ".Cache.cs"), CacheCode(table), Encoding.UTF8);
-            File.WriteAllText(Path.Combine(dialog.SelectedPath, name + ".Procedures.sql"), StoredProcedures(table), Encoding.UTF8);
+            File.WriteAllText(Path.Combine(dialog.SelectedPath, name + "Entity.cs"), EntityCode(table), utf8WithoutBom);
+            File.WriteAllText(Path.Combine(dialog.SelectedPath, name + "DBModel.cs"), DbModelCode(table), utf8WithoutBom);
+            File.WriteAllText(Path.Combine(dialog.SelectedPath, name + "CacheModel.cs"), CacheCode(table), utf8WithoutBom);
+            File.WriteAllText(Path.Combine(dialog.SelectedPath, name + "Procedures.sql"), StoredProcedures(table), utf8WithoutBom);
         }
 
+        lastExportDirectory = dialog.SelectedPath;
         status.Text = $"已导出 {selected.Count} 张表的代码";
+    }
+
+    private void OpenExportFolder()
+    {
+        if (string.IsNullOrWhiteSpace(lastExportDirectory) || !Directory.Exists(lastExportDirectory))
+        {
+            MessageBox.Show(this, "还没有导出目录，请先导出文件。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = lastExportDirectory,
+            UseShellExecute = true
+        });
     }
 
     private sealed class TableInfo(string name)

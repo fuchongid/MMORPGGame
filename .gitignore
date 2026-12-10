@@ -73,3 +73,5 @@ crashlytics-build.properties
 /ConfigTable/Create
 /Server/Web/WebAccount/wwwroot
 /Server/Web/WebAccount/bin
+/Server/ServerTools/DatabaseCodeGenerator/bin/DebugGenerate
+/Tools/ProtoTool/ProtoGenerator/bin/DebugCreateProto

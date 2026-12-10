@@ -5,7 +5,6 @@ D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\Databas
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\Debug\net9.0-windows\DatabaseCodeGenerator.AssemblyInfo.cs
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\Debug\net9.0-windows\DatabaseCodeGenerator.csproj.CoreCompileInputs.cache
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\Debug\net9.0-windows\DatabaseCodeGenerator.sourcelink.json
-D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\bin\Debug\net9.0-windows\DatabaseCodeGenerator.exe
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\bin\Debug\net9.0-windows\DatabaseCodeGenerator.deps.json
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\bin\Debug\net9.0-windows\DatabaseCodeGenerator.runtimeconfig.json
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\bin\Debug\net9.0-windows\DatabaseCodeGenerator.dll
@@ -21,3 +20,4 @@ D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\Databas
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\Debug\net9.0-windows\DatabaseCodeGenerator.pdb
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\Debug\net9.0-windows\DatabaseCodeGenerator.genruntimeconfig.cache
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\Debug\net9.0-windows\ref\DatabaseCodeGenerator.dll
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\bin\Debug\net9.0-windows\DatabaseCodeGenerator.exe
