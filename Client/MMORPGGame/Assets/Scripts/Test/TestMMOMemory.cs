@@ -53,7 +53,7 @@ public class TestMMOMemory : MonoBehaviour
         else
         {
             //使用LitJson库，解析json
-            AccountEntity entity = JsonMapper.ToObject<AccountEntity>(obj.Json);
+            AccountEntity entity = JsonMapper.ToObject<AccountEntity>(obj.RetData.ToString());
             Debug.Log(entity.UserName);
         }
     }
@@ -67,7 +67,7 @@ public class TestMMOMemory : MonoBehaviour
         else
         {
             //使用LitJson库，解析json
-            ReturnValue ret = JsonMapper.ToObject<ReturnValue>(obj.Json);
+            ReturnValue ret = JsonMapper.ToObject<ReturnValue>(obj.RetData.ToString());
             if (!ret.HasError)
             {
                 Debug.Log("用户编号 = " + ret.RetData);
@@ -150,7 +150,7 @@ public class TestMMOMemory : MonoBehaviour
 
     private void ProtoEventInit()
     {
-        EventDispatcher.Instance.AddEventListener(ProtoCodeDef.GetMailList, OnGetMailList);
+        SocketDispatcher.Instance.AddEventListener(ProtoCodeDef.GetMailList, OnGetMailList);
     }
     private void OnGetMailList(byte[] buffer)
     {
@@ -277,12 +277,4 @@ public class TestMMOMemory : MonoBehaviour
 
 
 
-public class RequestAccountEntity
-{
-    /// <summary>
-    /// 类型
-    /// </summary>
-    public int Type { get; set; }
-    public string? UserName { get; set; }
-    public string? Pwd { get; set; }
-}
+

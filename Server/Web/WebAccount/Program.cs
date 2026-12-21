@@ -1,5 +1,7 @@
 var builder = WebApplication.CreateBuilder(args);
 
+DBConn.DBGameServer = builder.Configuration.GetConnectionString("DBGameServer");
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 

@@ -4,7 +4,7 @@ using UnityEngine;
 using System;
 
 /// <summary>
-/// 单例基类
+/// 普通类型 单例基类
 /// </summary>
 /// <typeparam name="T">单例类型</typeparam>
 public class Singleton<T> : IDisposable where T:new()

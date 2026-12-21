@@ -42,4 +42,16 @@ public static class StringUtil
         double.TryParse(str, out temp);
         return temp;
     }
+
+    /// <summary>
+    /// 把string类型转换成long
+    /// </summary>
+    /// <param name="str"></param>
+    /// <returns></returns>
+    public static long ToLong(this string str)
+    {
+        long temp = 0;
+        long.TryParse(str, out temp);
+        return temp;
+    }
 }

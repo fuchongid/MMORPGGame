@@ -19,7 +19,7 @@ public class UISceneLoginCtrl : UISceneBase
         //协程
         yield return new WaitForSeconds(0.2f);
         //默认打开登录窗口
-        GameObject obj = WindowUIMgr.Instance.OpenWindow(WindowUIType.Login);
+        GameObject obj = UIViewUtil.Instance.OpenWindow(WindowUIType.Login);
     }
 
     void Update() 

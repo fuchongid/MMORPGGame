@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Root>
+  <AssetBundle>
+    <!-- 角色模型 -->
+    <Item Name="Role_MainPlayer" Tag="Role" Version="1" Size="0" ToPath="/Role/">
+      <Path Value="Resources\RolePrefab\Player\Role_MainPlayer.prefab" />
+    </Item>
+    <Item Name="Role_Monster" Tag="Role" Version="1" Size="0" ToPath="/Role/">
+      <Path Value="Resources\RolePrefab\Monster\Role_Monster_2.prefab" />
+    </Item>
+    <Item Name="Role_Boss" Tag="Role" Version="1" Size="0" ToPath="/Role/">
+      <Path Value="Resources\RolePrefab\Boss\Role_Boss_1.prefab" />
+    </Item>
+    <!-- 场景 -->
+    <Item Name="Scene_Main_City" Tag="Scene" Version="1" Size="0" ToPath="/Scene/">
+      <Path Value="Scene\SceneMap\Scene_Main_City.unity" />
+    </Item>
+  </AssetBundle>
+</Root>

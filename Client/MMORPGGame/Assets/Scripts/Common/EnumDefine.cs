@@ -10,6 +10,8 @@ public enum SceneType
     Login,
     //主城场景
     City,
+    //山谷场景
+    ShanGu,
 }
 #endregion
 

@@ -238,7 +238,7 @@ public partial class Form1 : Form
         {
             await using var connection = new MySqlConnection(ConnectionString(database));
             await connection.OpenAsync();
-            const string sql = "SELECT TABLE_NAME,COLUMN_NAME,COLUMN_TYPE,IS_NULLABLE,CHARACTER_MAXIMUM_LENGTH,COLUMN_KEY FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() ORDER BY TABLE_NAME,ORDINAL_POSITION";
+            const string sql = "SELECT c.TABLE_NAME,c.COLUMN_NAME,c.COLUMN_TYPE,c.IS_NULLABLE,c.CHARACTER_MAXIMUM_LENGTH,c.COLUMN_KEY,c.COLUMN_COMMENT,t.TABLE_COMMENT,c.EXTRA FROM INFORMATION_SCHEMA.COLUMNS c INNER JOIN INFORMATION_SCHEMA.TABLES t ON t.TABLE_SCHEMA=c.TABLE_SCHEMA AND t.TABLE_NAME=c.TABLE_NAME WHERE c.TABLE_SCHEMA=DATABASE() ORDER BY c.TABLE_NAME,c.ORDINAL_POSITION";
             await using var command = new MySqlCommand(sql, connection);
             await using var reader = await command.ExecuteReaderAsync();
             tables.Clear();
@@ -249,7 +249,7 @@ public partial class Form1 : Form
                 var table = tables.FirstOrDefault(item => item.Name == tableName);
                 if (table is null)
                 {
-                    table = new TableInfo(tableName);
+                    table = new TableInfo(tableName, reader.IsDBNull(7) ? string.Empty : reader.GetString(7));
                     tables.Add(table);
                 }
 
@@ -258,7 +258,9 @@ public partial class Form1 : Form
                     reader.GetString(2),
                     reader.GetString(3) == "YES",
                     reader.IsDBNull(4) ? null : Convert.ToInt32(reader.GetValue(4)),
-                    reader.GetString(5) == "PRI"));
+                    reader.GetString(5) == "PRI",
+                    reader.IsDBNull(6) ? string.Empty : reader.GetString(6),
+                    !reader.IsDBNull(8) && reader.GetString(8).IndexOf("auto_increment", StringComparison.OrdinalIgnoreCase) >= 0));
             }
 
             tableList.Items.Clear();
@@ -318,10 +320,15 @@ public partial class Form1 : Form
         var parameters = tableInfo.Columns.Select(column => $"IN p_{column.Name} {SqlType(column)}");
         if (addCheck.Checked)
         {
-            var columns = string.Join(",\r\n        ", tableInfo.Columns.Select(column => $"`{column.Name}`"));
-            var values = string.Join(",\r\n        ", tableInfo.Columns.Select(column => $"p_{column.Name}"));
-            AddProcedure("Add", parameters,
-                $"    INSERT INTO {quotedTable} (\r\n        {columns}\r\n    )\r\n    VALUES (\r\n        {values}\r\n    );");
+            var autoKey = tableInfo.Columns.FirstOrDefault(column => column.PrimaryKey && column.AutoIncrement);
+            var insertColumns = tableInfo.Columns.Where(column => column != autoKey).ToList();
+            var addParameters = insertColumns.Select(column => $"IN p_{column.Name} {SqlType(column)}").ToList();
+            if (autoKey != null) addParameters.Add($"OUT p_{autoKey.Name} {SqlType(autoKey)}");
+            var columns = string.Join(",\r\n        ", insertColumns.Select(column => $"`{column.Name}`"));
+            var values = string.Join(",\r\n        ", insertColumns.Select(column => $"p_{column.Name}"));
+            var insertBody = $"    INSERT INTO {quotedTable} (\r\n        {columns}\r\n    )\r\n    VALUES (\r\n        {values}\r\n    );" + (autoKey == null ? "" : $"\r\n    SET p_{autoKey.Name} = LAST_INSERT_ID();");
+            AddProcedure("Add", addParameters,
+                insertBody);
         }
 
         if (updateCheck.Checked)
@@ -362,14 +369,22 @@ public partial class Form1 : Form
     }
 
     private string EntityCode(TableInfo table) =>
-        $"using System;\r\n\r\npublic class {ClassName(table)}Entity\r\n{{\r\n{string.Join("\r\n", table.Columns.Select(column => $"    public {CsType(column)} {SafeName(column.Name)} {{ get; set; }}"))}\r\n}}";
+        $"using System;\r\n\r\n/// <summary>\r\n/// {EscapeXmlComment(string.IsNullOrWhiteSpace(table.Comment) ? table.Name.Split('.').Last() : table.Comment)}\r\n/// </summary>\r\npublic class {ClassName(table)}Entity\r\n{{\r\n{string.Join("\r\n", table.Columns.Select(column => $"    /// <summary>\r\n    /// {EscapeXmlComment(string.IsNullOrWhiteSpace(column.Comment) ? column.Name : column.Comment)}\r\n    /// </summary>\r\n    public {CsType(column)} {SafeName(column.Name)} {{ get; set; }}"))}\r\n}}";
+
+    private static string EscapeXmlComment(string value) => value.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
 
     private string DbModelCode(TableInfo table)
     {
         var tableName = table.Name.Split('.').Last();
         var key = table.Columns.FirstOrDefault(column => column.PrimaryKey) ?? table.Columns[0];
         var entity = ClassName(table) + "Entity";
-        var addBindings = string.Join("\r\n            ", table.Columns.Select(column => $"command.Parameters.AddWithValue(\"p_{column.Name}\", (object)entity.{SafeName(column.Name)} ?? DBNull.Value);"));
+        var autoKey = table.Columns.FirstOrDefault(column => column.PrimaryKey && column.AutoIncrement);
+        var addColumns = table.Columns.Where(column => column != autoKey).ToList();
+        var addBindings = string.Join("\r\n            ", addColumns.Select(column => $"command.Parameters.AddWithValue(\"@p_{column.Name}\", (object)entity.{SafeName(column.Name)} ?? DBNull.Value);"));
+        var addCallArgs = string.Join(", ", addColumns.Select(column => "@p_" + column.Name).Concat(autoKey == null ? Array.Empty<string>() : new[] { "@p_" + autoKey.Name }));
+        var insertReturnType = autoKey == null ? "int" : CsType(autoKey).TrimEnd('?');
+        var addOutput = autoKey == null ? "" : $"command.Parameters.Add(\"@p_{autoKey.Name}\", MySqlDbType.Int32).Direction = System.Data.ParameterDirection.Output;";
+        var addResult = autoKey == null ? "return await command.ExecuteNonQueryAsync();" : $"await command.ExecuteNonQueryAsync(); return Convert.To{(CsType(autoKey).Contains("long") ? "Int64" : "Int32")}(command.Parameters[\"@p_{autoKey.Name}\"].Value);";
         var updateBindings = string.Join("\r\n            ", table.Columns.Select(column => $"command.Parameters.AddWithValue(\"p_{column.Name}\", (object)entity.{SafeName(column.Name)} ?? DBNull.Value);"));
         var allowedFields = string.Join(", ", table.Columns.Where(column => column != key).Select(column => $"\"{column.Name}\""));
         var partialProcedureArgs = string.Join(", ", new[] { $"@p_{key.Name}" }.Concat(table.Columns.Where(column => column != key).SelectMany(column => new[] { $"@p_Update{column.Name}", $"@p_{column.Name}" })));
@@ -377,7 +392,7 @@ public partial class Form1 : Form
         var ordinals = string.Join("\r\n        ", table.Columns.Select(column => $"int {SafeName(column.Name)}Ordinal = reader.GetOrdinal(\"{column.Name}\");"));
         var mapping = string.Join(",\r\n\r\n            ", table.Columns.Select(MapAssignment));
 
-        return $"using System;\r\nusing System.Collections.Generic;\r\nusing System.Threading.Tasks;\r\nusing MySqlConnector;\r\n\r\npublic sealed class {ClassName(table)}DBModel\r\n{{\r\n    private static readonly Lazy<{ClassName(table)}DBModel> _instance = new Lazy<{ClassName(table)}DBModel>(() => new {ClassName(table)}DBModel());\r\n    public static {ClassName(table)}DBModel Instance {{ get {{ return _instance.Value; }} }}\r\n    private readonly string _connectionString;\r\n    private {ClassName(table)}DBModel() {{ _connectionString = DBConn.DBGameServer; }}\r\n\r\n    public async Task<List<{entity}>> GetAllAsync()\r\n    {{\r\n        var items = new List<{entity}>();\r\n        using (var connection = new MySqlConnection(_connectionString))\r\n        using (var command = new MySqlCommand(\"SELECT * FROM `{tableName}`\", connection))\r\n        {{\r\n            await connection.OpenAsync();\r\n            using (var reader = await command.ExecuteReaderAsync()) while (await reader.ReadAsync()) items.Add(Map(reader));\r\n        }}\r\n        return items;\r\n    }}\r\n\r\n    public async Task<{entity}> GetByIdAsync({CsType(key)} id)\r\n    {{\r\n        using (var connection = new MySqlConnection(_connectionString))\r\n        using (var command = new MySqlCommand(\"CALL `{tableName}_GetEntity`(@p_{key.Name})\", connection))\r\n        {{\r\n            command.Parameters.AddWithValue(\"@p_{key.Name}\", id);\r\n            await connection.OpenAsync();\r\n            using (var reader = await command.ExecuteReaderAsync()) return await reader.ReadAsync() ? Map(reader) : null;\r\n        }}\r\n    }}\r\n\r\n    public async Task<int> InsertAsync({entity} entity)\r\n    {{\r\n        using (var connection = new MySqlConnection(_connectionString))\r\n        using (var command = new MySqlCommand(\"CALL `{tableName}_Add`({string.Join(", ", table.Columns.Select(column => "@p_" + column.Name))})\", connection))\r\n        {{\r\n            {addBindings}\r\n            await connection.OpenAsync();\r\n            return await command.ExecuteNonQueryAsync();\r\n        }}\r\n    }}\r\n\r\n    public async Task<int> UpdateAsync({entity} entity)\r\n    {{\r\n        using (var connection = new MySqlConnection(_connectionString))\r\n        using (var command = new MySqlCommand(\"CALL `{tableName}_Update`({string.Join(", ", table.Columns.Select(column => "@p_" + column.Name))})\", connection))\r\n        {{\r\n            {updateBindings}\r\n            await connection.OpenAsync();\r\n            return await command.ExecuteNonQueryAsync();\r\n        }}\r\n    }}\r\n\r\n    public async Task<int> UpdateFieldsAsync({entity} entity, params string[] fields)\r\n    {{\r\n        var allowedFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {{ {allowedFields} }};\r\n        foreach (var field in fields)\r\n        {{\r\n            if (!allowedFields.Contains(field)) throw new ArgumentException(\"Unknown or non-updatable field: \" + field, nameof(fields));\r\n        }}\r\n        if (fields.Length == 0) return 0;\r\n\r\n        using (var connection = new MySqlConnection(_connectionString))\r\n        using (var command = new MySqlCommand(\"CALL `{tableName}_UpdateFields`({partialProcedureArgs})\", connection))\r\n        {{\r\n            command.Parameters.AddWithValue(\"@p_{key.Name}\", entity.{SafeName(key.Name)});\r\n            {partialProcedureBindings}\r\n            await connection.OpenAsync();\r\n            return await command.ExecuteNonQueryAsync();\r\n        }}\r\n    }}\r\n\r\n    public async Task<int> DeleteAsync({CsType(key)} id)\r\n    {{\r\n        using (var connection = new MySqlConnection(_connectionString))\r\n        using (var command = new MySqlCommand(\"CALL `{tableName}_Delete`(@p_{key.Name})\", connection))\r\n        {{\r\n            command.Parameters.AddWithValue(\"@p_{key.Name}\", id);\r\n            await connection.OpenAsync();\r\n            return await command.ExecuteNonQueryAsync();\r\n        }}\r\n    }}\r\n\r\n    private static {entity} Map(MySqlDataReader reader)\r\n    {{\r\n        {ordinals}\r\n\r\n        return new {entity}\r\n        {{\r\n            {mapping}\r\n        }};\r\n    }}\r\n}}";
+        return $"using System;\r\nusing System.Collections.Generic;\r\nusing System.Threading.Tasks;\r\nusing MySqlConnector;\r\n\r\npublic partial class {ClassName(table)}DBModel : BaseDBModel<{entity}>\r\n{{\r\n    private static readonly Lazy<{ClassName(table)}DBModel> _instance = new Lazy<{ClassName(table)}DBModel>(() => new {ClassName(table)}DBModel());\r\n    public static {ClassName(table)}DBModel Instance {{ get {{ return _instance.Value; }} }}\r\n    public string TableName {{ get {{ return \"{tableName}\"; }} }}\r\n    private {ClassName(table)}DBModel() : base(DBConn.DBGameServer) {{ }}\r\n\r\n    public async Task<List<{entity}>> GetAllAsync()\r\n    {{\r\n        var items = new List<{entity}>();\r\n        using (var connection = new MySqlConnection(ConnectionString))\r\n        using (var command = new MySqlCommand(\"SELECT * FROM `{tableName}`\", connection))\r\n        {{\r\n            await connection.OpenAsync();\r\n            using (var reader = await command.ExecuteReaderAsync()) while (await reader.ReadAsync()) items.Add(Map(reader));\r\n        }}\r\n        return items;\r\n    }}\r\n\r\n    public async Task<{entity}> GetByIdAsync({CsType(key)} id)\r\n    {{\r\n        using (var connection = new MySqlConnection(ConnectionString))\r\n        using (var command = new MySqlCommand(\"CALL `{tableName}_GetEntity`(@p_{key.Name})\", connection))\r\n        {{\r\n            command.Parameters.AddWithValue(\"@p_{key.Name}\", id);\r\n            await connection.OpenAsync();\r\n            using (var reader = await command.ExecuteReaderAsync()) return await reader.ReadAsync() ? Map(reader) : null;\r\n        }}\r\n    }}\r\n\r\n    public async Task<{insertReturnType}> InsertAsync({entity} entity)\r\n    {{\r\n        using (var connection = new MySqlConnection(ConnectionString))\r\n        using (var command = new MySqlCommand(\"{tableName}_Add\", connection) {{ CommandType = System.Data.CommandType.StoredProcedure }})\r\n        {{\r\n            {addBindings}\r\n            {addOutput}\r\n            await connection.OpenAsync();\r\n            {addResult}\r\n        }}\r\n    }}\r\n\r\n    public async Task<int> UpdateAsync({entity} entity)\r\n    {{\r\n        using (var connection = new MySqlConnection(ConnectionString))\r\n        using (var command = new MySqlCommand(\"{tableName}_Update\", connection) {{ CommandType = System.Data.CommandType.StoredProcedure }})\r\n        {{\r\n            {updateBindings}\r\n            await connection.OpenAsync();\r\n            return await command.ExecuteNonQueryAsync();\r\n        }}\r\n    }}\r\n\r\n    public async Task<int> UpdateFieldsAsync({entity} entity, params string[] fields)\r\n    {{\r\n        var allowedFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {{ {allowedFields} }};\r\n        foreach (var field in fields)\r\n        {{\r\n            if (!allowedFields.Contains(field)) throw new ArgumentException(\"Unknown or non-updatable field: \" + field, nameof(fields));\r\n        }}\r\n        if (fields.Length == 0) return 0;\r\n\r\n        using (var connection = new MySqlConnection(ConnectionString))\r\n        using (var command = new MySqlCommand(\"{tableName}_UpdateFields\", connection) {{ CommandType = System.Data.CommandType.StoredProcedure }})\r\n        {{\r\n            command.Parameters.AddWithValue(\"@p_{key.Name}\", entity.{SafeName(key.Name)});\r\n            {partialProcedureBindings}\r\n            await connection.OpenAsync();\r\n            return await command.ExecuteNonQueryAsync();\r\n        }}\r\n    }}\r\n\r\n    public async Task<int> DeleteAsync({CsType(key)} id)\r\n    {{\r\n        using (var connection = new MySqlConnection(ConnectionString))\r\n        using (var command = new MySqlCommand(\"CALL `{tableName}_Delete`(@p_{key.Name})\", connection))\r\n        {{\r\n            command.Parameters.AddWithValue(\"@p_{key.Name}\", id);\r\n            await connection.OpenAsync();\r\n            return await command.ExecuteNonQueryAsync();\r\n        }}\r\n    }}\r\n\r\n    private static {entity} Map(MySqlDataReader reader)\r\n    {{\r\n        {ordinals}\r\n\r\n        return new {entity}\r\n        {{\r\n            {mapping}\r\n        }};\r\n    }}\r\n}}";
     }
 
     private string MapAssignment(ColumnInfo column)
@@ -412,6 +427,9 @@ public partial class Form1 : Form
         var key = table.Columns.FirstOrDefault(column => column.PrimaryKey) ?? table.Columns[0];
         return $"using System;\r\nusing System.Threading.Tasks;\r\nusing Newtonsoft.Json;\r\nusing StackExchange.Redis;\r\n\r\npublic class {ClassName(table)}CacheModel\r\n{{\r\n    private readonly IDatabase _redis;\r\n    private const string KeyPrefix = \"{table.Name.Split('.').Last()}:\";\r\n\r\n    public {ClassName(table)}CacheModel(IDatabase redis)\r\n    {{\r\n        _redis = redis;\r\n    }}\r\n\r\n    public async Task<{entity}> GetAsync({CsType(key)} id)\r\n    {{\r\n        var json = await _redis.StringGetAsync(KeyPrefix + id);\r\n        return json.IsNullOrEmpty ? null : JsonConvert.DeserializeObject<{entity}>(json);\r\n    }}\r\n\r\n    public Task<bool> SetAsync({CsType(key)} id, {entity} value, TimeSpan? expiry = null)\r\n    {{\r\n        var redisExpiry = expiry.HasValue ? new Expiration(expiry.Value) : default(Expiration);\r\n        return _redis.StringSetAsync(KeyPrefix + id, JsonConvert.SerializeObject(value), redisExpiry);\r\n    }}\r\n\r\n    public Task<bool> DeleteAsync({CsType(key)} id)\r\n    {{\r\n        return _redis.KeyDeleteAsync(KeyPrefix + id);\r\n    }}\r\n}}";
     }
+
+    private string BaseDbModelCode() =>
+        "using System;\r\nusing System.Collections.Generic;\r\nusing System.Threading.Tasks;\r\nusing MySqlConnector;\r\n\r\npublic abstract class BaseDBModel<TEntity>\r\n{\r\n    protected string ConnectionString { get; private set; }\r\n\r\n    protected BaseDBModel(string connectionString)\r\n    {\r\n        ConnectionString = connectionString;\r\n    }\r\n\r\n    /// <summary>\r\n    /// 查询多条数据（支持在事务中查询）\r\n    /// </summary>\r\n    protected async Task<List<TEntity>> GetListWithTran(string tableName, string columns = \"*\", string condition = \"\", string orderby = \"Id\", bool isDesc = true, bool isAutoStatus = true, bool isEfficient = false, MySqlTransaction trans = null, Func<MySqlDataReader, TEntity> map = null)\r\n    {\r\n        if (map == null) throw new ArgumentNullException(nameof(map));\r\n        var sql = \"SELECT \" + columns + \" FROM `\" + tableName + \"`\";\r\n        if (!string.IsNullOrWhiteSpace(condition)) sql += \" WHERE \" + condition;\r\n        if (!string.IsNullOrWhiteSpace(orderby)) sql += \" ORDER BY `\" + orderby + \"` \" + (isDesc ? \"DESC\" : \"ASC\");\r\n        var result = new List<TEntity>();\r\n        if (trans != null)\r\n        {\r\n            using (var command = new MySqlCommand(sql, trans.Connection, trans))\r\n            using (var reader = await command.ExecuteReaderAsync()) while (await reader.ReadAsync()) result.Add(map(reader));\r\n        }\r\n        else\r\n        {\r\n            using (var connection = new MySqlConnection(ConnectionString))\r\n            using (var command = new MySqlCommand(sql, connection))\r\n            {\r\n                await connection.OpenAsync();\r\n                using (var reader = await command.ExecuteReaderAsync()) while (await reader.ReadAsync()) result.Add(map(reader));\r\n            }\r\n        }\r\n        return result;\r\n    }\r\n}";
 
     private string ClassName(TableInfo table) => string.Concat(table.Name.Split('.').Last()
         .Split('_', '-').Select(part => part.Length == 0 ? "" : char.ToUpperInvariant(part[0]) + part[1..]));
@@ -453,6 +471,7 @@ public partial class Form1 : Form
             return;
         }
 
+        File.WriteAllText(Path.Combine(dialog.SelectedPath, "BaseDBModel.cs"), BaseDbModelCode(), utf8WithoutBom);
         foreach (var table in selected)
         {
             var name = ClassName(table);
@@ -481,12 +500,13 @@ public partial class Form1 : Form
         });
     }
 
-    private sealed class TableInfo(string name)
+    private sealed class TableInfo(string name, string comment)
     {
         public string Name { get; } = name;
+        public string Comment { get; } = comment;
         public List<ColumnInfo> Columns { get; } = [];
     }
 
-    private sealed record ColumnInfo(string Name, string Type, bool Nullable, int? Length, bool PrimaryKey);
+    private sealed record ColumnInfo(string Name, string Type, bool Nullable, int? Length, bool PrimaryKey, string Comment, bool AutoIncrement);
     private sealed record SavedCredentials(string Username, string Password);
 }

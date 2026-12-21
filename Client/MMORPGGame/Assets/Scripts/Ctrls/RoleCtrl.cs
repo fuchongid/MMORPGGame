@@ -451,7 +451,7 @@ public class RoleCtrl : MonoBehaviour
             //向右转
             CameraCtrl.Instance.SetCameraRotate(1);
             //角色旋转
-            SetRoleRotationByCamera();
+            //SetRoleRotationByCamera();
         }
 
 

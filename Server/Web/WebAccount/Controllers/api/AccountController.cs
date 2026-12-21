@@ -1,9 +1,6 @@
 ﻿using LitJson;
 using Microsoft.AspNetCore.Mvc;
 using System.Text;
-using WebAccount.DBModel;
-using WebAccount.Entity;
-using WebAccount.ServerData;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -24,7 +21,9 @@ namespace WebAccount.Controllers.api
         [HttpGet("{id}")]
         public AccountEntity Get(int id)
         {
-            return AccountDBModel.Instance.Get(id);
+            //TODO:
+            //return AccountDBModel.Instance.GetByIdAsync(id);
+            return null;
         }
 
         //POST api/<AccountController>
@@ -34,20 +33,22 @@ namespace WebAccount.Controllers.api
         //    Console.WriteLine(postData);
         //}
 
+        //[FromBody] 就是“从请求体读 JSON，反序列化成这个实体”
         [HttpPost]
         public IActionResult Post([FromBody] RequestAccountEntity entity)
         {
             if (entity == null)
                 return BadRequest();
 
-            ReturnValue ret = new ReturnValue();
+            ReturnValue<int> ret = new ReturnValue<int>();
 
             try
             {
                 if(entity.Type == 0)
                 {
                     //注册
-                    ret.RetData = AccountDBModel.Instance.Rigister(entity.UserName, entity.Pwd);
+                    //TODO:
+                    ret = AccountDBModel.Instance.Register(entity.UserName, entity.Pwd, entity.ChannelId).GetAwaiter().GetResult();
                 }
                 else
                 {
@@ -88,6 +89,7 @@ namespace WebAccount.Controllers.api
         /// </summary>
         public int Id { get; set; }
         public int Type { get; set; }
+        public int ChannelId { get; set; }
         public string? UserName { get; set; }
         public string? Pwd { get; set; }
     }

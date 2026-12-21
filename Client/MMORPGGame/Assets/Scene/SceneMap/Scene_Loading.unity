@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.37311926, g: 0.38074008, b: 0.35872707, a: 1}
+  m_IndirectSpecularColor: {r: 0.37311953, g: 0.38074014, b: 0.3587274, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -134,7 +134,7 @@ GameObject:
   - component: {fileID: 639824461}
   - component: {fileID: 639824462}
   m_Layer: 0
-  m_Name: LoadingSceneCtrl
+  m_Name: SceneLoadingCtrl
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -166,7 +166,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88f38c90858f54d479d7266b58e4a09a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_UILoadingCtrl: {fileID: 4664442858677843014}
+  m_UILoadingCtrl: {fileID: 4664442858677843013}
 --- !u!1 &770038817
 GameObject:
   m_ObjectHideFlags: 0
@@ -178,8 +178,8 @@ GameObject:
   - component: {fileID: 770038820}
   - component: {fileID: 770038819}
   - component: {fileID: 770038818}
-  m_Layer: 0
-  m_Name: Main Camera
+  m_Layer: 5
+  m_Name: UICamera
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -260,6 +260,14 @@ PrefabInstance:
     - target: {fileID: 3733649084080899036, guid: f9de67387c5e8f54cbe7cf801c98bafe, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4664442859205685977, guid: f9de67387c5e8f54cbe7cf801c98bafe, type: 3}
+      propertyPath: m_Camera
+      value: 
+      objectReference: {fileID: 770038819}
+    - target: {fileID: 4664442859205685977, guid: f9de67387c5e8f54cbe7cf801c98bafe, type: 3}
+      propertyPath: m_RenderMode
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4664442859205685978, guid: f9de67387c5e8f54cbe7cf801c98bafe, type: 3}
       propertyPath: m_Pivot.x
@@ -351,7 +359,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f9de67387c5e8f54cbe7cf801c98bafe, type: 3}
---- !u!114 &4664442858677843014 stripped
+--- !u!114 &4664442858677843013 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4664442859205685979, guid: f9de67387c5e8f54cbe7cf801c98bafe, type: 3}
   m_PrefabInstance: {fileID: 4664442858677843012}

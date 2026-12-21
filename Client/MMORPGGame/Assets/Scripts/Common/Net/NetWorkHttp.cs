@@ -1,32 +1,16 @@
 
+using LitJson;
 using System;
 using System.Collections;
-using UnityEditor.PackageManager.Requests;
 using UnityEngine;
 using UnityEngine.Networking;
 
 /// <summary>
 /// Http通讯管理
 /// </summary>
-public class NetWorkHttp : MonoBehaviour
+public class NetWorkHttp : SingletonMono<NetWorkHttp>
 {
-    #region 继承MonoBehaviour的单例
-    private static NetWorkHttp instance;
-    public static NetWorkHttp Instance
-    {
-        get
-        {
-            if (instance == null)
-            {
-                GameObject go = new GameObject("NetWorkHttp");
-                DontDestroyOnLoad(go);
-                instance = go.GetOrCreatComponent<NetWorkHttp>();
-            }
-            return instance;
-        }
-    }
-    #endregion
-
+    
     #region 属性
     /// <summary>
     /// Web请求回调
@@ -56,8 +40,9 @@ public class NetWorkHttp : MonoBehaviour
     /// <summary>
     /// 在Start中初始化数据
     /// </summary>
-    void Start()
+    protected override void OnStart()
     {
+        base.OnStart();
         cbArgs = new CallBackArgs();
     }
 
@@ -160,6 +145,7 @@ public class NetWorkHttp : MonoBehaviour
             //获取文本数据
             if (m_CallBack != null)
             {
+                
                 string txtContent = request.downloadHandler.text;
                 if (string.IsNullOrEmpty(txtContent))
                 {
@@ -168,8 +154,7 @@ public class NetWorkHttp : MonoBehaviour
                 }
                 else
                 {
-                    cbArgs.HasError = false;
-                    cbArgs.Json = txtContent;
+                    cbArgs = JsonMapper.ToObject<CallBackArgs>(txtContent);
                 }
                 m_CallBack.Invoke(cbArgs);
             }
@@ -198,6 +183,6 @@ public class CallBackArgs : EventArgs
     /// <summary>
     /// Json数据
     /// </summary>
-    public string Json;
+    public object RetData;
 
 }

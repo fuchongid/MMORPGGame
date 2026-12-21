@@ -21,3 +21,11 @@ D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\Databas
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\Debug\net9.0-windows\DatabaseCodeGenerator.genruntimeconfig.cache
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\Debug\net9.0-windows\ref\DatabaseCodeGenerator.dll
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\bin\Debug\net9.0-windows\DatabaseCodeGenerator.exe
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\verify\DatabaseCodeGenerator.deps.json
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\verify\DatabaseCodeGenerator.runtimeconfig.json
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\verify\DatabaseCodeGenerator.dll
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\verify\DatabaseCodeGenerator.pdb
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\verify\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\verify\Microsoft.Extensions.Logging.Abstractions.dll
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\verify\MySqlConnector.dll
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\verify\System.Diagnostics.DiagnosticSource.dll

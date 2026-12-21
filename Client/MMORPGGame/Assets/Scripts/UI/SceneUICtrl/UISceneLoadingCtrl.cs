@@ -52,10 +52,8 @@ public class UISceneLoadingCtrl : UISceneBase
     {
         m_ProgressBar.value = value;
 
-        if(!txtProgress && !m_EffProgress)
-        {
+        if(txtProgress == null || m_EffProgress == null || m_ProgressBar == null)
             return;
-        }
 
 
         float percentValue = 0f;
@@ -80,16 +78,19 @@ public class UISceneLoadingCtrl : UISceneBase
         if(m_EffProgress != null)
         {
             float px = effMoveDis * percentValue / 100;
-            // Debug.Log("m_EffStartPos = " + m_EffStartPos);
-            // Debug.Log("value = " + percentValue);
-            // Debug.Log("value * effMoveDis = " + percentValue * effMoveDis / 100);
-            Debug.Log("effect pos = " + px);
-            // m_EffProgress.transform.localPosition.Set(px, m_EffProgress.transform.localPosition.y, m_EffProgress.transform.localPosition.z);
-            // m_EffProgress.transform.position.Set(100, 1000, 1000);
 
             m_EffProgress.transform.localPosition = new Vector3(px, m_EffProgress.transform.localPosition.y, m_EffProgress.transform.localPosition.z);
         }
     }
-    
-    
+
+    /// <summary>
+    /// 场景销毁之前将不用的对象引用删除
+    /// </summary>
+    protected override void BeforeOnDestroy()
+    {
+        base.BeforeOnDestroy();
+        m_EffProgress = null;
+        txtProgress = null;
+        m_ProgressBar = null;
+    }
 }

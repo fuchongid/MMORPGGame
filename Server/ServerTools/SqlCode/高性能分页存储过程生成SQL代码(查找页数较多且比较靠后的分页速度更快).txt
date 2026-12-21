@@ -1,0 +1,56 @@
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS GetPageList $$
+
+CREATE PROCEDURE GetPageList(
+    IN p_TableName VARCHAR(128),
+    IN p_PageIndex INT,
+    IN p_PageSize INT,
+    IN p_OrderField VARCHAR(128),
+    IN p_OrderType VARCHAR(4)
+)
+BEGIN
+    DECLARE v_Offset INT;
+    DECLARE v_OrderType VARCHAR(4);
+
+    -- 参数检查
+    IF p_PageIndex < 1 THEN
+        SET p_PageIndex = 1;
+    END IF;
+
+    IF p_PageSize < 1 THEN
+        SET p_PageSize = 20;
+    END IF;
+
+    SET v_Offset = (p_PageIndex - 1) * p_PageSize;
+
+    -- 排序方向限制
+    SET v_OrderType = UPPER(p_OrderType);
+
+    IF v_OrderType NOT IN ('ASC', 'DESC') THEN
+        SET v_OrderType = 'ASC';
+    END IF;
+
+    -- 拼接SQL
+    SET @sql = CONCAT(
+        'SELECT * FROM `',
+        REPLACE(p_TableName, '`', ''),
+        '` ORDER BY `',
+        REPLACE(p_OrderField, '`', ''),
+        '` ',
+        v_OrderType,
+        ' LIMIT ?, ?'
+    );
+
+    PREPARE stmt FROM @sql;
+
+    SET @offset = v_Offset;
+    SET @pageSize = p_PageSize;
+
+    EXECUTE stmt USING @offset, @pageSize;
+
+    DEALLOCATE PREPARE stmt;
+
+END $$
+
+DELIMITER ;

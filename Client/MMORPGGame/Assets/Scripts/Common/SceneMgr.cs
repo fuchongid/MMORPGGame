@@ -40,4 +40,13 @@ public class SceneMgr : Singleton<SceneMgr>
         
     }
 
+    /// <summary>
+    /// 去山谷地图
+    /// </summary>
+    public void LoadToShanGu()
+    {
+        CurrentSceneType = SceneType.ShanGu;
+        SceneManager.LoadScene("Scene_Loading");
+    }
+
 }

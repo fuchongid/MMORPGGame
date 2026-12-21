@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -5,7 +6,7 @@ public class UISceneCityCtrl : UISceneBase
 {
     protected override void OnBtnClick(Button btn)
     {
-        //Debug.Log("∞¥≈•√˚≥∆ : " + btn.gameObject.name);
+        //Debug.Log("ÊåâÈíÆÂêçÁß∞ : " + btn.gameObject.name);
         switch(btn.gameObject.name)
         {
             case "btnHead":
@@ -17,6 +18,6 @@ public class UISceneCityCtrl : UISceneBase
 
     private void OpenRoleInfo()
     {
-        WindowUIMgr.Instance.OpenWindow(WindowUIType.RoleInfo);
+        UIViewUtil.Instance.OpenWindow(WindowUIType.RoleInfo);
     }
 }

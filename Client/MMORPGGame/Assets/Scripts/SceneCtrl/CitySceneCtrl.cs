@@ -11,7 +11,7 @@ public class CitySceneCtrl : MonoBehaviour
 
     void Awake()
     {
-        SceneUIMgr.Instance.LoadSceneUI(SceneUIMgr.SceneUIType.MainCity);
+        //SceneUIMgr.Instance.LoadSceneUI(SceneUIMgr.SceneUIType.MainCity);
     }
 
     void Start()
@@ -28,6 +28,7 @@ public class CitySceneCtrl : MonoBehaviour
         }
         obj.transform.SetParent(GameObject.Find("SceneCtrl/PlayerBornPos").transform);
 
+        #region 测试时，如果不是从登录界面进来的会缺少一些场景对象，在这里添加一下
         //给当前玩家赋值
         //Debug.Log("GameObject.name = " + obj.name);
 
@@ -42,6 +43,7 @@ public class CitySceneCtrl : MonoBehaviour
             globalObj.AddComponent<GlobalInit>();
             GlobalInit.Instance.CurRoleNickName = "小花";
         }
+        #endregion
 
         GlobalInit.Instance.CurPlayer = obj.GetComponent<RoleCtrl>();
         GlobalInit.Instance.CurPlayer.Init(RoleType.MainPlayer,
@@ -50,12 +52,24 @@ public class CitySceneCtrl : MonoBehaviour
         //初始化ui玩家信息
         UIPlayerInfo.Instance.SetPlayerInfo();
 
-        //StartCoroutine(AddParent(obj));
+        //加载完毕
+        if(DelegateDefine.Instance.OnSceneLoadCompleted != null)
+        {
+            DelegateDefine.Instance.OnSceneLoadCompleted.Invoke();
+        }
+
+
     }
 
     void Update()
     {
         OnPlayerClick();
+
+        if (Input.GetKeyUp(KeyCode.B))
+        {
+            SceneMgr.Instance.LoadToShanGu();
+        }
+
     }
 
     /// <summary>

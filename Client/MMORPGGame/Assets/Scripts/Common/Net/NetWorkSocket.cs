@@ -8,25 +8,9 @@ using UnityEngine;
 /// <summary>
 /// 网络传输Socket
 /// </summary>
-public class NetWorkSocket : MonoBehaviour
+public class NetWorkSocket : SingletonMono<NetWorkSocket>
 {
-    #region 继承MonoBehaviour的单例
-    private static NetWorkSocket instance;
-    public static NetWorkSocket Instance
-    {
-        get
-        {
-            if (instance == null)
-            {
-                GameObject go = new GameObject("NetWorkSocket");
-                DontDestroyOnLoad(go);
-                instance = go.GetOrCreatComponent<NetWorkSocket>();
-            }
-            return instance;
-        }
-    }
-    #endregion
-
+    
     #region 发送消息所需变量
     //发送消息队列
     private Queue<byte[]> m_SendQueue = new Queue<byte[]>();
@@ -56,9 +40,9 @@ public class NetWorkSocket : MonoBehaviour
     /// </summary>
     private Socket m_Client;
 
-
-    private void Update()
+    protected override void OnUpdate() 
     {
+        base.OnUpdate();
         while (true)
         {
             //每帧最多取5个数据
@@ -77,7 +61,7 @@ public class NetWorkSocket : MonoBehaviour
 
                         bool isCompress = false;
                         ushort crc = 0;
-                        
+
                         using (MMOMemoryStream ms = new MMOMemoryStream(buffer))
                         {
                             //原始压缩标识
@@ -89,11 +73,11 @@ public class NetWorkSocket : MonoBehaviour
                         }
                         //构建顺序: 压缩 - 异或加密 - crc校验
                         //解析顺序就是：crc校验 -异或解密 - 解压缩
-                        
+
                         //1.获取异或数据的校验码
                         ushort newCrc = Crc16.Calculate(bufferNew);
-                        if(newCrc == crc)
-                        {   
+                        if (newCrc == crc)
+                        {
                             //校验成功
                             //2.先异或(任然是压缩后的数据)
                             bufferNew = SecurityUtil.Xor(bufferNew);
@@ -109,7 +93,7 @@ public class NetWorkSocket : MonoBehaviour
                                 protoCode = ms.ReadUShort();
                                 ms.Read(protoContent, 0, protoContent.Length);
                             }
-                            EventDispatcher.Instance.Dispatch(protoCode, protoContent);
+                            SocketDispatcher.Instance.Dispatch(protoCode, protoContent);
                         }
                         else
                         {
@@ -133,8 +117,9 @@ public class NetWorkSocket : MonoBehaviour
     }
 
 
-    private void OnDestroy()
+    protected override void BeforeOnDestroy()
     {
+        base.BeforeOnDestroy();
         if (m_Client != null && m_Client.Connected)
         {
             //在彻底关闭 Socket 之前，先禁用其发送和/或接收功能，确保数据能被优雅地处理完毕。

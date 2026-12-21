@@ -14,33 +14,16 @@ public class LayerUIMgr : Singleton<LayerUIMgr>
     /// <summary>
     /// 层级深度
     /// </summary>
-    // private int  m_UIPanelDepth = 200;
+     private int  m_UIViewLayer = 200;
 
     /// <summary>
     /// 设置层级
     /// </summary>
     public void SetLayer(GameObject obj)
     {
-        //直接放到最上面
-        obj.transform.SetAsLastSibling();
-
-        // m_UIPanelDepth += 1;
-        // Transform parentTrans = obj.transform.parent;
-        // UIWindowBase[] panels = parentTrans.GetComponentsInChildren<UIWindowBase>();
-        // foreach(UIWindowBase panel in panels)
-        // {
-        //     Debug.Log("panel name:" + panel.name);
-        // }
-
-        // for(int i = 0; i < panels.Length; i++)
-        // {
-        //     UIWindowBase panel = panels[i];
-        //     if(panel)
-        //     {
-        //         int depth = panel.transform.GetSiblingIndex() + m_UIPanelDepth;
-        //         panel.transform.SetSiblingIndex(depth);
-        //     }
-        // }
+        m_UIViewLayer++;
+        Canvas m_Canvas = obj.GetComponent<Canvas>();
+        m_Canvas.sortingOrder = m_UIViewLayer;
 
     }
 

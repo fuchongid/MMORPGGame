@@ -514,5 +514,19 @@
         ]
       }
     ]
+  },
+  {
+    "Name": "账号系统",
+    "Protos": [
+      {
+        "Id": 1001,
+        "EnName": "RegistProto",
+        "CnName": "账号注册",
+        "Description": "",
+        "Fields": [
+          
+        ]
+      }
+    ]
   }
 ]

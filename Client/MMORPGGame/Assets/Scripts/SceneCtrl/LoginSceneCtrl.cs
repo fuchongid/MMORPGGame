@@ -8,7 +8,8 @@ public class LoginSceneCtrl : MonoBehaviour
     GameObject obj;
     void Awake() 
     {
-        obj = SceneUIMgr.Instance.LoadSceneUI(SceneUIMgr.SceneUIType.Login);
+        //obj = SceneUIMgr.Instance.LoadSceneUI(SceneUIMgr.SceneUIType.Login);
+        UISceneCtrl.Instance.LoadSceneUI(UISceneCtrl.SceneUIType.Login);
     }
 
     void Start()

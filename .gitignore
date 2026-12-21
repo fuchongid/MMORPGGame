@@ -75,3 +75,4 @@ crashlytics-build.properties
 /Server/Web/WebAccount/bin
 /Server/ServerTools/DatabaseCodeGenerator/bin/DebugGenerate
 /Tools/ProtoTool/ProtoGenerator/bin/DebugCreateProto
+/Client/AssetBundles
