@@ -2,6 +2,8 @@ use mmo_db_account;
 
 select * from mmo_db_account.account;
 
+select * from mmo_db_account.account where Id > 0 and UserName = 'fc4';
+
 delete from mmo_db_account.account where Id > 0;
 
 select * from mmo_db_account.game_server;

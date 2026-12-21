@@ -1,32 +1,6 @@
-using System;
-using System.Threading.Tasks;
-using Newtonsoft.Json;
 using StackExchange.Redis;
 
-public class AccountCacheModel
+public partial class AccountCacheModel : BaseCacheModel<AccountEntity, int>
 {
-    private readonly IDatabase _redis;
-    private const string KeyPrefix = "account:";
-
-    public AccountCacheModel(IDatabase redis)
-    {
-        _redis = redis;
-    }
-
-    public async Task<AccountEntity> GetAsync(int id)
-    {
-        var json = await _redis.StringGetAsync(KeyPrefix + id);
-        return json.IsNullOrEmpty ? null : JsonConvert.DeserializeObject<AccountEntity>(json);
-    }
-
-    public Task<bool> SetAsync(int id, AccountEntity value, TimeSpan? expiry = null)
-    {
-        var redisExpiry = expiry.HasValue ? new Expiration(expiry.Value) : default(Expiration);
-        return _redis.StringSetAsync(KeyPrefix + id, JsonConvert.SerializeObject(value), redisExpiry);
-    }
-
-    public Task<bool> DeleteAsync(int id)
-    {
-        return _redis.KeyDeleteAsync(KeyPrefix + id);
-    }
+    public AccountCacheModel(IDatabase redis) : base(redis, AccountDBModel.Instance, "account:") { }
 }

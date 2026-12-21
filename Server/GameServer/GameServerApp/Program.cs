@@ -42,11 +42,11 @@ namespace GameServerApp
             RoleEntity roleEntity = new RoleEntity();
             roleEntity.Id = 5;
             roleEntity.JobId = 1;
-            roleEntity.NickName = "Lucy555";
+            roleEntity.NickName = "Lucy777";
             roleEntity.Status = false;
             roleEntity.UpdateTime = DateTime.Now;
             //await RoleDBModel.Instance.InsertAsync(roleEntity);
-            //await RoleDBModel.Instance.UpdateAsync(roleEntity);
+            await RoleDBModel.Instance.UpdateAsync(roleEntity);
             //await RoleDBModel.Instance.DeleteAsync(3);
             //await RoleDBModel.Instance.UpdateFieldsAsync(roleEntity, nameof(RoleEntity.NickName), nameof(RoleEntity.Status),nameof(RoleEntity.UpdateTime));
 

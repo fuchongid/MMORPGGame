@@ -123,6 +123,41 @@ public class AccountCtrl : Singleton<AccountCtrl>, ISystemCtrl
     {
         Debug.Log("账号登录按钮点击");
 
+        if (string.IsNullOrEmpty(loginView.txtUserName.text))
+        {
+            Debug.Log("请输入用户名");
+            return;
+        }
+
+        if (string.IsNullOrEmpty(loginView.txtPwd.text))
+        {
+            Debug.Log("请输入密码");
+            return;
+        }
+
+        RequestAccountEntity regAccountEntity = new RequestAccountEntity();
+        regAccountEntity.Type = 1;
+        regAccountEntity.UserName = loginView.txtUserName.text;
+        regAccountEntity.Pwd = loginView.txtPwd.text;
+        regAccountEntity.ChannelId = 1;
+
+        string accountJson = JsonMapper.ToJson(regAccountEntity);
+
+        string url = $"{GlobalInit.WebAccountUrl}api/account";
+        NetWorkHttp.Instance.SendData(url, LoginCallBack, isPost: true, json: accountJson);
+
+    }
+
+    private void LoginCallBack(CallBackArgs args)
+    {
+        if (args.HasError)
+        {
+            Debug.Log("登录失败:" + args.ErrorMsg);
+        }
+        else
+        {
+            Debug.Log("登录成功: Id = " + args.RetData);
+        }
     }
 
     public void OpenLoginView()

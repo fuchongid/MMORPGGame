@@ -53,6 +53,7 @@ namespace WebAccount.Controllers.api
                 else
                 {
                     //登录
+                    ret = AccountDBModel.Instance.Login(entity.UserName, entity.Pwd).GetAwaiter().GetResult();
 
                 }
             }

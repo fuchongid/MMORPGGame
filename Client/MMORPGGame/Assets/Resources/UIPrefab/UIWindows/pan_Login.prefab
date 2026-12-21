@@ -2448,7 +2448,8 @@ MonoBehaviour:
   showStyle: 2
   duration: 0.5
   WinUIType: 0
-  m_NextOpenWindow: 0
+  txtUserName: {fileID: 1421225355378746014}
+  txtPwd: {fileID: 1084268195872975774}
 --- !u!114 &4941163052475182143
 MonoBehaviour:
   m_ObjectHideFlags: 0

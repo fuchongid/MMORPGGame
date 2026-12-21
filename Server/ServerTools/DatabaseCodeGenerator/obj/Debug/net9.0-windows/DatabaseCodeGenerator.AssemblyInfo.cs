@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DatabaseCodeGenerator")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bc3d4fd42b5467fd40a7bef21c9dc93277cbba04")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+46858c2264061b2a8f1a49514c0bc8f28e91058a")]
 [assembly: System.Reflection.AssemblyProductAttribute("DatabaseCodeGenerator")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DatabaseCodeGenerator")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,12 +1,14 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class UILoginView : UIWindowViewBase
 {
-
+    public TMP_InputField txtUserName;
+    public TMP_InputField txtPwd;
     protected override void OnBtnClick(Button btn)
     {
         base.OnBtnClick(btn);
