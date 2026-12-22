@@ -26,14 +26,12 @@ public class TestMMOMemory : MonoBehaviour
 
         if (!NetWorkHttp.Instance.IsBusy)
         {
-            var account = new RequestAccountEntity
-            {
-                Type = 0,
-                UserName = "ttt",
-                Pwd = "123",
-            };
-            string accountJson = JsonMapper.ToJson(account);
-            NetWorkHttp.Instance.SendData($"{url}", PostCallback, true, accountJson);
+            Dictionary<string, object> accountDic = new Dictionary<string, object>();
+            accountDic["Type"] = 0;
+            accountDic["UserName"] = "ttt";
+            accountDic["Pwd"] = "123";
+
+            NetWorkHttp.Instance.SendData($"{url}", PostCallback, true, dic:accountDic);
 
             // 服务端是 [FromBody] string value 时，body 必须是一个 JSON 字符串字面量，
             // 即最外层要带一对双引号。C# 里用 \" 表示引号：
@@ -53,7 +51,7 @@ public class TestMMOMemory : MonoBehaviour
         else
         {
             //使用LitJson库，解析json
-            AccountEntity entity = JsonMapper.ToObject<AccountEntity>(obj.RetData.ToString());
+            AccountEntity entity = JsonMapper.ToObject<AccountEntity>(obj.Data.ToString());
             Debug.Log(entity.UserName);
         }
     }
@@ -67,7 +65,7 @@ public class TestMMOMemory : MonoBehaviour
         else
         {
             //使用LitJson库，解析json
-            ReturnValue ret = JsonMapper.ToObject<ReturnValue>(obj.RetData.ToString());
+            ReturnValue ret = JsonMapper.ToObject<ReturnValue>(obj.Data.ToString());
             if (!ret.HasError)
             {
                 Debug.Log("用户编号 = " + ret.RetData);

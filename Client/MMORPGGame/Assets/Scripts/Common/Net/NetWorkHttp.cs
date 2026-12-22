@@ -2,8 +2,10 @@
 using LitJson;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
+using Utils.FC;
 
 /// <summary>
 /// Http通讯管理
@@ -53,8 +55,8 @@ public class NetWorkHttp : SingletonMono<NetWorkHttp>
     /// <param name="url"></param>
     /// <param name="callBack">接收回调</param>
     /// <param name="isPost"></param>
-    /// <param name="json"></param>
-    public void SendData(string url, Action<CallBackArgs> callBack, bool isPost = false, string json = "")
+    /// <param name="dic">参数</param>
+    public void SendData(string url, Action<CallBackArgs> callBack, bool isPost = false, Dictionary<string, object> dic = null)
     {
         if (IsBusy)
         {
@@ -70,7 +72,19 @@ public class NetWorkHttp : SingletonMono<NetWorkHttp>
         }
         else
         {
-            PostUrl(url, json);
+            //Web加密
+            if(dic != null)
+            {
+                //客户端Id
+                dic["cdId"] = GlobalInit.Instance.ClientDeviceID;
+                long t = GlobalInit.Instance.CurrServerTime;
+                //签名
+                dic["sign"] = EncryptUtil.Md5(string.Format("{0}:{1}", t, GlobalInit.Instance.ClientDeviceID));
+                //时间戳
+                dic["t"] = t;
+            }
+
+            PostUrl(url, dic == null ? "" : JsonMapper.ToJson(dic));
         }
     }
     #endregion
@@ -181,8 +195,8 @@ public class CallBackArgs : EventArgs
     /// </summary>
     public string ErrorMsg;
     /// <summary>
-    /// Json数据
+    /// 返回数据
     /// </summary>
-    public object RetData;
+    public object Data;
 
 }

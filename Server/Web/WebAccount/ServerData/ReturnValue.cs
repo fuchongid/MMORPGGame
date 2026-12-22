@@ -11,6 +11,6 @@
     /// <summary>
     /// 返回的数据
     /// </summary>
-    public T? RetData { get; set; }
+    public T? Data { get; set; }
 
 }

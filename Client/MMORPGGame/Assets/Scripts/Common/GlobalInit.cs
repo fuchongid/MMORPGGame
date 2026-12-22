@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Net.NetworkInformation;
 using UnityEngine;
 
 /// <summary>
@@ -44,6 +46,47 @@ public class GlobalInit : MonoBehaviour
     [HideInInspector]
     public RoleCtrl CurPlayer;
 
+    /// <summary>
+    /// 游戏开始时的服务器时间戳
+    /// </summary>
+    [HideInInspector]
+    public long GameStartServerTime;
+
+    /// <summary>
+    /// 当前服务器时间
+    /// </summary>
+    [HideInInspector]
+    public long CurrServerTime
+    {
+        get
+        {
+            //Time.realtimeSinceStartup : 游戏启动后经过了多长时间
+            return GameStartServerTime + Convert.ToInt64(Time.realtimeSinceStartup);
+        }
+    }
+
+    private string m_ClientDeviceID;
+    /// <summary>
+    /// 客户端设备ID
+    /// </summary>
+    public string ClientDeviceID
+    {
+        get
+        {
+            if(string.IsNullOrEmpty(m_ClientDeviceID))
+            {
+                //windows平台获取方法
+                NetworkInterface[] faces = NetworkInterface.GetAllNetworkInterfaces();
+                if(faces != null && faces.Length > 0)
+                {
+                    m_ClientDeviceID = faces[0].GetPhysicalAddress().ToString();
+                }
+
+            }
+            return m_ClientDeviceID;
+        }
+
+    }
 
     [HideInInspector]
     public static GlobalInit Instance;
@@ -53,4 +96,18 @@ public class GlobalInit : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
+    void Start()
+    {
+        //获取服务器时间
+        NetWorkHttp.Instance.SendData($"{WebAccountUrl}api/time", GetTimeCallBack);
+    }
+    
+    private void GetTimeCallBack(CallBackArgs args)
+    {
+        if(!args.HasError)
+        {
+            GameStartServerTime = Convert.ToInt64(args.Data);
+            Debug.Log($"ServerTimestamp = {GameStartServerTime}");
+        }
+    }
 }

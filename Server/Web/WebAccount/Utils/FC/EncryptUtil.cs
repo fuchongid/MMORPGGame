@@ -6,7 +6,7 @@ namespace Utils.FC
     /// <summary>
     /// 加密工具类
     /// </summary>
-    public static class FCEncryptUtil
+    public static class EncryptUtil
     {
         /// <summary>
         /// Md5加密

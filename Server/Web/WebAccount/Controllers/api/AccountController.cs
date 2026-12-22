@@ -1,6 +1,7 @@
 ﻿using LitJson;
 using Microsoft.AspNetCore.Mvc;
 using System.Text;
+using Utils.FC;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -10,29 +11,6 @@ namespace WebAccount.Controllers.api
     [ApiController]
     public class AccountController : ControllerBase
     {
-        // GET: api/<AccountController>
-        [HttpGet]
-        public IEnumerable<string> Get()
-        {
-            return new string[] { "value1", "value2" };
-        }
-
-        // GET api/<AccountController>/5
-        [HttpGet("{id}")]
-        public AccountEntity Get(int id)
-        {
-            //TODO:
-            //return AccountDBModel.Instance.GetByIdAsync(id);
-            return null;
-        }
-
-        //POST api/<AccountController>
-        //[HttpPost]
-        //public void Post([FromBody] string postData)
-        //{
-        //    Console.WriteLine(postData);
-        //}
-
         //[FromBody] 就是“从请求体读 JSON，反序列化成这个实体”
         [HttpPost]
         public IActionResult Post([FromBody] RequestAccountEntity entity)
@@ -41,6 +19,23 @@ namespace WebAccount.Controllers.api
                 return BadRequest();
 
             ReturnValue<int> ret = new ReturnValue<int>();
+
+            //安全验证
+            //1.判断时间戳：超过3秒，直接超时，返回错误
+            if (TimeUtil.GetTimestamp() - entity.t > 3)
+            {
+                ret.HasError = true;
+                ret.ErrorMsg = "请求无效";
+                return Ok(ret);
+            }
+            //2.验证签名
+            string signServer = EncryptUtil.Md5(string.Format("{0}:{1}", entity.t, entity.cdId));
+            if(!signServer.Equals(entity.sign, StringComparison.CurrentCultureIgnoreCase))
+            {
+                ret.HasError = true;
+                ret.ErrorMsg = "请求无效";
+                return Ok(ret);
+            }
 
             try
             {
@@ -66,18 +61,6 @@ namespace WebAccount.Controllers.api
             //Ok是系统封装的返回类，也可以自己封装一个，返回类型修改成自己的
             return Ok(ret);
         }
-
-        // PUT api/<AccountController>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
-
-        // DELETE api/<AccountController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
-        }
     }
 
     /**
@@ -93,5 +76,18 @@ namespace WebAccount.Controllers.api
         public int ChannelId { get; set; }
         public string? UserName { get; set; }
         public string? Pwd { get; set; }
+        /// <summary>
+        /// 时间戳
+        /// </summary>
+        public long t { get; set; }
+        /// <summary>
+        /// 签名
+        /// </summary>
+        public string? sign { get; set; }
+        /// <summary>
+        /// 客户端设备Id
+        /// </summary>
+        public string? cdId { get; set; }
+
     }
 }

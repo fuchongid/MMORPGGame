@@ -1,6 +1,7 @@
 using LitJson;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
 
@@ -79,16 +80,14 @@ public class AccountCtrl : Singleton<AccountCtrl>, ISystemCtrl
             return;
         }
 
-        RequestAccountEntity regAccountEntity = new RequestAccountEntity();
-        regAccountEntity.Type = 0;
-        regAccountEntity.UserName = regView.txtUserName.text;
-        regAccountEntity.Pwd = regView.txtPwd.text;
-        regAccountEntity.ChannelId = 1;
-
-        string accountJson = JsonMapper.ToJson(regAccountEntity);
+        Dictionary<string, object> accountDic = new Dictionary<string, object>();
+        accountDic["Type"] = 0;
+        accountDic["UserName"] = regView.txtUserName.text;
+        accountDic["Pwd"] = regView.txtPwd.text;
+        accountDic["ChannelId"] = 1;
 
         string url = $"{GlobalInit.WebAccountUrl}api/account";
-        NetWorkHttp.Instance.SendData(url, RegCallBack, isPost:true, json:accountJson);
+        NetWorkHttp.Instance.SendData(url, RegCallBack, isPost:true, dic: accountDic);
 
     }
 
@@ -100,7 +99,7 @@ public class AccountCtrl : Singleton<AccountCtrl>, ISystemCtrl
         }
         else
         {
-            Debug.Log("注册成功 Id = " + args.RetData);
+            Debug.Log("注册成功 Id = " + args.Data);
         }
     }
 
@@ -135,16 +134,14 @@ public class AccountCtrl : Singleton<AccountCtrl>, ISystemCtrl
             return;
         }
 
-        RequestAccountEntity regAccountEntity = new RequestAccountEntity();
-        regAccountEntity.Type = 1;
-        regAccountEntity.UserName = loginView.txtUserName.text;
-        regAccountEntity.Pwd = loginView.txtPwd.text;
-        regAccountEntity.ChannelId = 1;
-
-        string accountJson = JsonMapper.ToJson(regAccountEntity);
+        Dictionary<string, object> accountDic = new Dictionary<string, object>();
+        accountDic["Type"] = 1;
+        accountDic["UserName"] = loginView.txtUserName.text;
+        accountDic["Pwd"] = loginView.txtPwd.text;
+        accountDic["ChannelId"] = 1;
 
         string url = $"{GlobalInit.WebAccountUrl}api/account";
-        NetWorkHttp.Instance.SendData(url, LoginCallBack, isPost: true, json: accountJson);
+        NetWorkHttp.Instance.SendData(url, LoginCallBack, isPost: true, dic: accountDic);
 
     }
 
@@ -156,7 +153,7 @@ public class AccountCtrl : Singleton<AccountCtrl>, ISystemCtrl
         }
         else
         {
-            Debug.Log("登录成功: Id = " + args.RetData);
+            Debug.Log("登录成功: Id = " + args.Data);
         }
     }
 
@@ -181,16 +178,4 @@ public class AccountCtrl : Singleton<AccountCtrl>, ISystemCtrl
         UIDispatcher.Instance.RemoveEventListener(ConstDefine.UIRegView_BtnToLogin, RegViewBtnToLoginClick);
     }
     
-}
-
-[Serializable]
-public class RequestAccountEntity
-{
-    /// <summary>
-    /// 类型
-    /// </summary>
-    public int Type { get; set; }
-    public string? UserName { get; set; }
-    public string? Pwd { get; set; }
-    public int ChannelId { get; set; }
 }
