@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -8,16 +9,21 @@ using UnityEngine.UI;
 /// </summary>
 public class UIViewBase : MonoBehaviour
 {
-
+    public Action OnShow;
     void Awake()
     {
         OnAwake();
+        
     }
 
     void Start()
     {
         addBtnListener();
         OnStart();
+        if (OnShow != null)
+        {
+            OnShow();
+        }
     }
 
     void OnDestroy()

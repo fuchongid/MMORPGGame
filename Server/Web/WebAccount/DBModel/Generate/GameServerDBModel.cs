@@ -10,12 +10,39 @@ public partial class GameServerDBModel : BaseDBModel<GameServerEntity>
     public string TableName { get { return "game_server"; } }
     private GameServerDBModel() : base(DBConn.DBGameServer) { }
 
+    public Task<List<GameServerEntity>> GetListWithTran(string columns = "*", string condition = "", string orderby = "Id", bool isDesc = true, bool isAutoStatus = true, bool isEfficient = false, MySqlTransaction trans = null)
+    {
+        return base.GetListWithTran(TableName, columns, condition, orderby, isDesc, isAutoStatus, isEfficient, trans, Map);
+    }
+
+    public Task<GameServerEntity> GetEntity(string condition, MySqlTransaction trans = null)
+    {
+        return base.GetEntity(TableName, condition, Map, trans);
+    }
+
     public async Task<List<GameServerEntity>> GetAllAsync()
     {
         var items = new List<GameServerEntity>();
         using (var connection = new MySqlConnection(ConnectionString))
         using (var command = new MySqlCommand("SELECT * FROM `game_server`", connection))
         {
+            await connection.OpenAsync();
+            using (var reader = await command.ExecuteReaderAsync()) while (await reader.ReadAsync()) items.Add(Map(reader));
+        }
+        return items;
+    }
+
+    /// <summary>按主键升序分页，页号从 0 开始。</summary>
+    public async Task<List<GameServerEntity>> GetPageAsync(int pageSize, int pageIndex, bool isDesc = false)
+    {
+        if (pageSize <= 0) throw new ArgumentOutOfRangeException(nameof(pageSize));
+        if (pageIndex < 0) throw new ArgumentOutOfRangeException(nameof(pageIndex));
+        var items = new List<GameServerEntity>();
+        using (var connection = new MySqlConnection(ConnectionString))
+        using (var command = new MySqlCommand("SELECT * FROM `game_server` ORDER BY `Id` " + (isDesc ? "DESC" : "ASC") + " LIMIT @pageSize OFFSET @offset", connection))
+        {
+            command.Parameters.AddWithValue("@pageSize", pageSize);
+            command.Parameters.AddWithValue("@offset", (long)pageSize * pageIndex);
             await connection.OpenAsync();
             using (var reader = await command.ExecuteReaderAsync()) while (await reader.ReadAsync()) items.Add(Map(reader));
         }
@@ -38,7 +65,6 @@ public partial class GameServerDBModel : BaseDBModel<GameServerEntity>
         using (var connection = new MySqlConnection(ConnectionString))
         using (var command = new MySqlCommand("game_server_Add", connection) { CommandType = System.Data.CommandType.StoredProcedure })
         {
-            command.Parameters.AddWithValue("@p_Id", (object)entity.Id ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_Status", (object)entity.Status ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_RunStatus", (object)entity.RunStatus ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_IsCommand", (object)entity.IsCommand ?? DBNull.Value);
@@ -48,9 +74,9 @@ public partial class GameServerDBModel : BaseDBModel<GameServerEntity>
             command.Parameters.AddWithValue("@p_Port", (object)entity.Port ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_CreateTime", (object)entity.CreateTime ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_UpdateTime", (object)entity.UpdateTime ?? DBNull.Value);
-            
+            command.Parameters.Add("@p_Id", MySqlDbType.Int32).Direction = System.Data.ParameterDirection.Output;
             await connection.OpenAsync();
-            return await command.ExecuteNonQueryAsync();
+            await command.ExecuteNonQueryAsync(); return Convert.ToInt32(command.Parameters["@p_Id"].Value);
         }
     }
 
@@ -145,8 +171,8 @@ public partial class GameServerDBModel : BaseDBModel<GameServerEntity>
                 : Convert.ToInt32(reader.GetValue(StatusOrdinal)),
 
             RunStatus = reader.IsDBNull(RunStatusOrdinal)
-                ? (bool?)null
-                : Convert.ToInt32(reader.GetValue(RunStatusOrdinal)) != 0,
+                ? (int?)null
+                : Convert.ToInt32(reader.GetValue(RunStatusOrdinal)),
 
             IsCommand = reader.IsDBNull(IsCommandOrdinal)
                 ? (bool?)null

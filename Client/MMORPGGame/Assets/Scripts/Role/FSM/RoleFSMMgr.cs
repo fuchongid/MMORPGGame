@@ -74,7 +74,7 @@ public class RoleFSMMgr
 
         if (CurRoleCtrl.CurRoleType == RoleType.MainPlayer && state == RoleState.Idle)
         {
-            Debug.Log(string.Format("ChangeState state = {0}", state.ToString()));
+            AppDebug.Log(string.Format("ChangeState state = {0}", state.ToString()));
         }
         
         //Debug.Log("ChangeState CurRoleStateEnum = " + CurRoleStateEnum);

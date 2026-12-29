@@ -23,7 +23,7 @@ public class RoleStateHurt : RoleStateAbstract
     {
         base.OnEnter();
         //播放待机动画
-        Debug.Log("RoleStateHurt OnEnter");
+        AppDebug.Log("RoleStateHurt OnEnter");
         this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetBool(ToAnimatorCondition.ToHurt.ToString(), true);
     }
 

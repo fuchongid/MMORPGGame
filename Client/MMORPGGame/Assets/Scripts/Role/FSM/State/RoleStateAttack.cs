@@ -26,7 +26,7 @@ public class RoleStateAttack : RoleStateAbstract
     {
         base.OnEnter();
         //播放攻击动画
-        Debug.Log("RoleStateAttack OnEnter");
+        AppDebug.Log("RoleStateAttack OnEnter");
         this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetInteger(ToAnimatorCondition.ToPhysicalAtk.ToString(), 1);
         //攻击朝向目标
         if (this.CurRoleFSMMgr.CurRoleCtrl.LockEnemy != null)
@@ -56,7 +56,7 @@ public class RoleStateAttack : RoleStateAbstract
         {
             CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetInteger(ToAnimatorCondition.CurState.ToString(), (int)RoleState.Attack);
 
-            Debug.Log("normalizedTime = " + CurRoleAnimatorStateInfo.normalizedTime);
+            AppDebug.Log("normalizedTime = " + CurRoleAnimatorStateInfo.normalizedTime);
             //攻击只一次(已经完整播放了一遍)
             if (CurRoleAnimatorStateInfo.normalizedTime > normalizedCount + 1)
             {

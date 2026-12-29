@@ -25,7 +25,7 @@ public class RoleStateIdle : RoleStateAbstract
     {
         base.OnEnter();
         //播放待机动画
-        Debug.Log("RoleStateIdle OnEnter");
+        AppDebug.Log("RoleStateIdle OnEnter");
         this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetBool(ToAnimatorCondition.ToIdleNormal.ToString(), true);
 
        

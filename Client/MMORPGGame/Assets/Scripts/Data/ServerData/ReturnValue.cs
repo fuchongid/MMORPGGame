@@ -1,3 +1,8 @@
+using LitJson;
+
+/// <summary>
+/// http协议返回数据
+/// </summary>
 public class ReturnValue
 {
     /// <summary>
@@ -11,6 +16,6 @@ public class ReturnValue
     /// <summary>
     /// 返回的数据
     /// </summary>
-    public object? RetData { get; set; }
+    public JsonData? Data { get; set; }
 
 }

@@ -42,25 +42,25 @@ public class TestMMOMemory : MonoBehaviour
         }
     }
 
-    private void GetCallback(CallBackArgs obj)
+    private void GetCallback(ReturnValue obj)
     {
         if (obj.HasError)
         {
-            Debug.Log(obj.ErrorMsg);
+            AppDebug.LogError(obj.ErrorMsg);
         }
         else
         {
             //使用LitJson库，解析json
-            AccountEntity entity = JsonMapper.ToObject<AccountEntity>(obj.Data.ToString());
-            Debug.Log(entity.UserName);
+            RetAccountEntity entity = JsonMapper.ToObject<RetAccountEntity>(obj.Data.ToString());
+            AppDebug.Log(entity.UserName);
         }
     }
 
-    private void PostCallback(CallBackArgs obj)
+    private void PostCallback(ReturnValue obj)
     {
         if (obj.HasError)
         {
-            Debug.Log(obj.ErrorMsg);
+            AppDebug.LogError(obj.ErrorMsg);
         }
         else
         {
@@ -68,7 +68,7 @@ public class TestMMOMemory : MonoBehaviour
             ReturnValue ret = JsonMapper.ToObject<ReturnValue>(obj.Data.ToString());
             if (!ret.HasError)
             {
-                Debug.Log("用户编号 = " + ret.RetData);
+                AppDebug.Log("用户编号 = " + ret.Data);
             }
 
         }

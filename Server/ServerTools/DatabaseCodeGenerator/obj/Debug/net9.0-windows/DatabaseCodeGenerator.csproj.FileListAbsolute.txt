@@ -29,3 +29,8 @@ D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\Databas
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\verify\Microsoft.Extensions.Logging.Abstractions.dll
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\verify\MySqlConnector.dll
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\ServerTools\DatabaseCodeGenerator\obj\verify\System.Diagnostics.DiagnosticSource.dll
+C:\Users\fucho\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a55d2413-043e-4f62-9fd5-c0389048411d}\Temp\DatabaseCodeGeneratorVerify-51b8c7dc-d0a1-4032-9e96-b9909ddd2349\DatabaseCodeGenerator.exe
+C:\Users\fucho\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a55d2413-043e-4f62-9fd5-c0389048411d}\Temp\DatabaseCodeGeneratorVerify-51b8c7dc-d0a1-4032-9e96-b9909ddd2349\DatabaseCodeGenerator.deps.json
+C:\Users\fucho\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a55d2413-043e-4f62-9fd5-c0389048411d}\Temp\DatabaseCodeGeneratorVerify-51b8c7dc-d0a1-4032-9e96-b9909ddd2349\DatabaseCodeGenerator.runtimeconfig.json
+C:\Users\fucho\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a55d2413-043e-4f62-9fd5-c0389048411d}\Temp\DatabaseCodeGeneratorVerify-51b8c7dc-d0a1-4032-9e96-b9909ddd2349\DatabaseCodeGenerator.dll
+C:\Users\fucho\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a55d2413-043e-4f62-9fd5-c0389048411d}\Temp\DatabaseCodeGeneratorVerify-51b8c7dc-d0a1-4032-9e96-b9909ddd2349\DatabaseCodeGenerator.pdb

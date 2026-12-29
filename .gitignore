@@ -76,3 +76,4 @@ crashlytics-build.properties
 /Server/ServerTools/DatabaseCodeGenerator/bin/DebugGenerate
 /Tools/ProtoTool/ProtoGenerator/bin/DebugCreateProto
 /Client/AssetBundles
+/工具入口

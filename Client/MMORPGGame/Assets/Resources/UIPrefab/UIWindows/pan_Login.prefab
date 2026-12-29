@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6210701489753020248}
   - component: {fileID: 933420270233074143}
   - component: {fileID: 127459763810322829}
+  - component: {fileID: 35154249083733780}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -68,14 +69,14 @@ MonoBehaviour:
   m_text: "\u6CE8\u518C"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 2fe7b2053de714744bb07380fce2bd97, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: d888f7f31ebc54a4e99dda21f57c330c, type: 2}
+  m_sharedMaterial: {fileID: -3019580410880720842, guid: 2fe7b2053de714744bb07380fce2bd97, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4281750115
+  m_fontColor: {r: 0.3882353, g: 0.32156864, b: 0.21176471, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -134,6 +135,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &35154249083733780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 170308417234618706}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6494604959271684ca885b3065974e36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Model: UILogin
+  Key: ToReg
 --- !u!1 &1854611291148378217
 GameObject:
   m_ObjectHideFlags: 0
@@ -145,6 +160,7 @@ GameObject:
   - component: {fileID: 9165383630503431966}
   - component: {fileID: 8659592191637187315}
   - component: {fileID: 3627709193563316640}
+  - component: {fileID: 732163088394571260}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -202,14 +218,14 @@ MonoBehaviour:
   m_text: "\u767B \u5F55"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 2fe7b2053de714744bb07380fce2bd97, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: d888f7f31ebc54a4e99dda21f57c330c, type: 2}
+  m_sharedMaterial: {fileID: -3019580410880720842, guid: 2fe7b2053de714744bb07380fce2bd97, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4281750115
+  m_fontColor: {r: 0.3882353, g: 0.32156864, b: 0.21176471, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -268,6 +284,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &732163088394571260
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1854611291148378217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6494604959271684ca885b3065974e36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Model: UILogin
+  Key: Login
 --- !u!1 &1963447536875195704
 GameObject:
   m_ObjectHideFlags: 0
@@ -1560,14 +1590,14 @@ MonoBehaviour:
   m_text: "\u5BC6\u7801"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 2fe7b2053de714744bb07380fce2bd97, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: d888f7f31ebc54a4e99dda21f57c330c, type: 2}
+  m_sharedMaterial: {fileID: -3019580410880720842, guid: 2fe7b2053de714744bb07380fce2bd97, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4283490526
-  m_fontColor: {r: 0.87171113, g: 0.8773585, b: 0.3117657, a: 1}
+    rgba: 4280628018
+  m_fontColor: {r: 0.19607843, g: 0.2, b: 0.14509805, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2020,6 +2050,7 @@ GameObject:
   - component: {fileID: 4374442878995091075}
   - component: {fileID: 3654965291811296574}
   - component: {fileID: 8741229473821132056}
+  - component: {fileID: 2294229385998635591}
   m_Layer: 5
   m_Name: txt_Title
   m_TagString: Untagged
@@ -2143,6 +2174,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &2294229385998635591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8146136334781125772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6494604959271684ca885b3065974e36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Model: 
+  Key: 
 --- !u!1 &8317009533708843993
 GameObject:
   m_ObjectHideFlags: 0
@@ -2263,14 +2308,14 @@ MonoBehaviour:
   m_text: "\u8D26\u53F7"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 2fe7b2053de714744bb07380fce2bd97, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: d888f7f31ebc54a4e99dda21f57c330c, type: 2}
+  m_sharedMaterial: {fileID: -3019580410880720842, guid: 2fe7b2053de714744bb07380fce2bd97, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4283490526
-  m_fontColor: {r: 0.87171113, g: 0.8773585, b: 0.3117657, a: 1}
+    rgba: 4280628018
+  m_fontColor: {r: 0.19740368, g: 0.1981132, b: 0.1470274, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:

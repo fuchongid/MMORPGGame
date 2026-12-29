@@ -23,7 +23,7 @@ public class RoleStateDie : RoleStateAbstract
     {
         base.OnEnter();
         //播放待机动画
-        Debug.Log("RoleStateDie OnEnter");
+        AppDebug.Log("RoleStateDie OnEnter");
         this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetBool(ToAnimatorCondition.ToDie.ToString(), true);
 
     }

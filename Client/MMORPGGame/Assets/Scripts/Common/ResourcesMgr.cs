@@ -59,7 +59,7 @@ public class ResourcesMgr : Singleton<ResourcesMgr>
         GameObject obj = null;
         if(m_PrefabTable.Contains(path))
         {
-            Debug.Log("资源是从缓存中加载的");
+            AppDebug.Log("资源是从缓存中加载的");
             obj = m_PrefabTable[path] as GameObject;
         }
         else

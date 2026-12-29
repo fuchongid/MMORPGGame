@@ -19,6 +19,7 @@ public class UISceneLoginView : UISceneViewBase
         //协程
         yield return new WaitForSeconds(0.2f);
         //默认打开登录窗口
-        UIViewMgr.Instance.OpenWindow(WindowUIType.Login);
+        //UIViewMgr.Instance.OpenWindow(WindowUIType.Login);
+        AccountCtrl.Instance.QuickLogin();
     }
 }

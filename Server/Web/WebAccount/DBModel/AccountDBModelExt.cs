@@ -13,7 +13,7 @@ public partial class AccountDBModel
     /// <param name="pwd">密码</param>
     /// <param name="channelId">渠道号</param>
     /// <returns></returns>
-    public async Task<ReturnValue<int>> Register(string userName, string pwd, int channelId)
+    public async Task<ReturnValue<int>> Register(string userName, string pwd, int channelId, string deviceIdentifier, string deviceModel)
     {
         ReturnValue<int> returnValue = new ReturnValue<int>();
         //1.用户名是否存在
@@ -25,7 +25,7 @@ public partial class AccountDBModel
 
             //开启事务：开启事务的目的是只打开一次数据库
             //MySqlTransaction trans = conn.BeginTransaction();
-            List<AccountEntity> lst = await this.GetListWithTran("account", "Id", "UserName='" + userName + "'", map:Map);
+            List<AccountEntity> lst = await this.GetListWithTran("Id", "UserName='" + userName + "'");
             if (lst == null || lst.Count == 0)
             {
                 //用户名不存在,可以注册
@@ -35,8 +35,10 @@ public partial class AccountDBModel
                     //密码需要md5加密
                     Pwd = EncryptUtil.Md5(pwd),
                     ChannelId = channelId,
+                    DeviceIdentifier = deviceIdentifier,
+                    DeviceModel = deviceModel,
                     Status = 1,
-                    LastLoginTime = DateTime.Now,
+                    LastLoginServerTime = DateTime.Now,
                     CreateTime = DateTime.Now,
                     UpdateTime = DateTime.Now
                 };
@@ -65,7 +67,7 @@ public partial class AccountDBModel
     /// <param name="userName"></param>
     /// <param name="pwd"></param>
     /// <returns></returns>
-    public async Task<ReturnValue<int>> Login(string userName, string pwd)
+    public async Task<ReturnValue<int>> Login(string userName, string pwd, string deviceIdentifier, string deviceModel)
     {
         ReturnValue<int> returnValue = new ReturnValue<int>();
         //1.用户名是否存在
@@ -77,6 +79,12 @@ public partial class AccountDBModel
             AccountEntity entity = await this.GetEntity("account", $"UserName='{ userName}' and Pwd='{pwd}'", map: Map);
             if (entity != null && entity.Id > 0)
             {
+
+                entity.DeviceIdentifier = deviceIdentifier;
+                entity.DeviceModel = deviceModel;
+                //登录成功之后重新更新一下设备数据
+                this.UpdateAsync(entity);
+
                 returnValue.Data = entity.Id;
             }
             else

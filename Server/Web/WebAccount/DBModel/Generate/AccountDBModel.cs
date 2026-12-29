@@ -10,12 +10,39 @@ public partial class AccountDBModel : BaseDBModel<AccountEntity>
     public string TableName { get { return "account"; } }
     private AccountDBModel() : base(DBConn.DBGameServer) { }
 
+    public Task<List<AccountEntity>> GetListWithTran(string columns = "*", string condition = "", string orderby = "Id", bool isDesc = true, bool isAutoStatus = true, bool isEfficient = false, MySqlTransaction trans = null)
+    {
+        return base.GetListWithTran(TableName, columns, condition, orderby, isDesc, isAutoStatus, isEfficient, trans, Map);
+    }
+
+    public Task<AccountEntity> GetEntity(string condition, MySqlTransaction trans = null)
+    {
+        return base.GetEntity(TableName, condition, Map, trans);
+    }
+
     public async Task<List<AccountEntity>> GetAllAsync()
     {
         var items = new List<AccountEntity>();
         using (var connection = new MySqlConnection(ConnectionString))
         using (var command = new MySqlCommand("SELECT * FROM `account`", connection))
         {
+            await connection.OpenAsync();
+            using (var reader = await command.ExecuteReaderAsync()) while (await reader.ReadAsync()) items.Add(Map(reader));
+        }
+        return items;
+    }
+
+    /// <summary>按主键升序分页，页号从 0 开始。</summary>
+    public async Task<List<AccountEntity>> GetPageAsync(int pageSize, int pageIndex, bool isDesc = false)
+    {
+        if (pageSize <= 0) throw new ArgumentOutOfRangeException(nameof(pageSize));
+        if (pageIndex < 0) throw new ArgumentOutOfRangeException(nameof(pageIndex));
+        var items = new List<AccountEntity>();
+        using (var connection = new MySqlConnection(ConnectionString))
+        using (var command = new MySqlCommand("SELECT * FROM `account` ORDER BY `Id` " + (isDesc ? "DESC" : "ASC") + " LIMIT @pageSize OFFSET @offset", connection))
+        {
+            command.Parameters.AddWithValue("@pageSize", pageSize);
+            command.Parameters.AddWithValue("@offset", (long)pageSize * pageIndex);
             await connection.OpenAsync();
             using (var reader = await command.ExecuteReaderAsync()) while (await reader.ReadAsync()) items.Add(Map(reader));
         }
@@ -45,12 +72,14 @@ public partial class AccountDBModel : BaseDBModel<AccountEntity>
             command.Parameters.AddWithValue("@p_Mail", (object)entity.Mail ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_Money", (object)entity.Money ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_ChannelId", (object)entity.ChannelId ?? DBNull.Value);
-            command.Parameters.AddWithValue("@p_LastServerId", (object)entity.LastServerId ?? DBNull.Value);
-            command.Parameters.AddWithValue("@p_LastServerName", (object)entity.LastServerName ?? DBNull.Value);
-            command.Parameters.AddWithValue("@p_LastLoginTime", (object)entity.LastLoginTime ?? DBNull.Value);
+            command.Parameters.AddWithValue("@p_LastLoginServerId", (object)entity.LastLoginServerId ?? DBNull.Value);
+            command.Parameters.AddWithValue("@p_LastLoginServerName", (object)entity.LastLoginServerName ?? DBNull.Value);
+            command.Parameters.AddWithValue("@p_LastLoginServerTime", (object)entity.LastLoginServerTime ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_LastLoginRoleId", (object)entity.LastLoginRoleId ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_LastLoginRoleNickName", (object)entity.LastLoginRoleNickName ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_LastLoginRoleJobId", (object)entity.LastLoginRoleJobId ?? DBNull.Value);
+            command.Parameters.AddWithValue("@p_DeviceIdentifier", (object)entity.DeviceIdentifier ?? DBNull.Value);
+            command.Parameters.AddWithValue("@p_DeviceModel", (object)entity.DeviceModel ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_CreateTime", (object)entity.CreateTime ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_UpdateTime", (object)entity.UpdateTime ?? DBNull.Value);
             command.Parameters.Add("@p_Id", MySqlDbType.Int32).Direction = System.Data.ParameterDirection.Output;
@@ -72,12 +101,14 @@ public partial class AccountDBModel : BaseDBModel<AccountEntity>
             command.Parameters.AddWithValue("p_Mail", (object)entity.Mail ?? DBNull.Value);
             command.Parameters.AddWithValue("p_Money", (object)entity.Money ?? DBNull.Value);
             command.Parameters.AddWithValue("p_ChannelId", (object)entity.ChannelId ?? DBNull.Value);
-            command.Parameters.AddWithValue("p_LastServerId", (object)entity.LastServerId ?? DBNull.Value);
-            command.Parameters.AddWithValue("p_LastServerName", (object)entity.LastServerName ?? DBNull.Value);
-            command.Parameters.AddWithValue("p_LastLoginTime", (object)entity.LastLoginTime ?? DBNull.Value);
+            command.Parameters.AddWithValue("p_LastLoginServerId", (object)entity.LastLoginServerId ?? DBNull.Value);
+            command.Parameters.AddWithValue("p_LastLoginServerName", (object)entity.LastLoginServerName ?? DBNull.Value);
+            command.Parameters.AddWithValue("p_LastLoginServerTime", (object)entity.LastLoginServerTime ?? DBNull.Value);
             command.Parameters.AddWithValue("p_LastLoginRoleId", (object)entity.LastLoginRoleId ?? DBNull.Value);
             command.Parameters.AddWithValue("p_LastLoginRoleNickName", (object)entity.LastLoginRoleNickName ?? DBNull.Value);
             command.Parameters.AddWithValue("p_LastLoginRoleJobId", (object)entity.LastLoginRoleJobId ?? DBNull.Value);
+            command.Parameters.AddWithValue("p_DeviceIdentifier", (object)entity.DeviceIdentifier ?? DBNull.Value);
+            command.Parameters.AddWithValue("p_DeviceModel", (object)entity.DeviceModel ?? DBNull.Value);
             command.Parameters.AddWithValue("p_CreateTime", (object)entity.CreateTime ?? DBNull.Value);
             command.Parameters.AddWithValue("p_UpdateTime", (object)entity.UpdateTime ?? DBNull.Value);
             await connection.OpenAsync();
@@ -87,7 +118,7 @@ public partial class AccountDBModel : BaseDBModel<AccountEntity>
 
     public async Task<int> UpdateFieldsAsync(AccountEntity entity, params string[] fields)
     {
-        var allowedFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Status", "UserName", "Pwd", "Mobile", "Mail", "Money", "ChannelId", "LastServerId", "LastServerName", "LastLoginTime", "LastLoginRoleId", "LastLoginRoleNickName", "LastLoginRoleJobId", "CreateTime", "UpdateTime" };
+        var allowedFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Status", "UserName", "Pwd", "Mobile", "Mail", "Money", "ChannelId", "LastLoginServerId", "LastLoginServerName", "LastLoginServerTime", "LastLoginRoleId", "LastLoginRoleNickName", "LastLoginRoleJobId", "DeviceIdentifier", "DeviceModel", "CreateTime", "UpdateTime" };
         foreach (var field in fields)
         {
             if (!allowedFields.Contains(field)) throw new ArgumentException("Unknown or non-updatable field: " + field, nameof(fields));
@@ -112,18 +143,22 @@ public partial class AccountDBModel : BaseDBModel<AccountEntity>
             command.Parameters.AddWithValue("@p_Money", (object)entity.Money ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_UpdateChannelId", Array.IndexOf(fields, "ChannelId") >= 0);
             command.Parameters.AddWithValue("@p_ChannelId", (object)entity.ChannelId ?? DBNull.Value);
-            command.Parameters.AddWithValue("@p_UpdateLastServerId", Array.IndexOf(fields, "LastServerId") >= 0);
-            command.Parameters.AddWithValue("@p_LastServerId", (object)entity.LastServerId ?? DBNull.Value);
-            command.Parameters.AddWithValue("@p_UpdateLastServerName", Array.IndexOf(fields, "LastServerName") >= 0);
-            command.Parameters.AddWithValue("@p_LastServerName", (object)entity.LastServerName ?? DBNull.Value);
-            command.Parameters.AddWithValue("@p_UpdateLastLoginTime", Array.IndexOf(fields, "LastLoginTime") >= 0);
-            command.Parameters.AddWithValue("@p_LastLoginTime", (object)entity.LastLoginTime ?? DBNull.Value);
+            command.Parameters.AddWithValue("@p_UpdateLastLoginServerId", Array.IndexOf(fields, "LastLoginServerId") >= 0);
+            command.Parameters.AddWithValue("@p_LastLoginServerId", (object)entity.LastLoginServerId ?? DBNull.Value);
+            command.Parameters.AddWithValue("@p_UpdateLastLoginServerName", Array.IndexOf(fields, "LastLoginServerName") >= 0);
+            command.Parameters.AddWithValue("@p_LastLoginServerName", (object)entity.LastLoginServerName ?? DBNull.Value);
+            command.Parameters.AddWithValue("@p_UpdateLastLoginServerTime", Array.IndexOf(fields, "LastLoginServerTime") >= 0);
+            command.Parameters.AddWithValue("@p_LastLoginServerTime", (object)entity.LastLoginServerTime ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_UpdateLastLoginRoleId", Array.IndexOf(fields, "LastLoginRoleId") >= 0);
             command.Parameters.AddWithValue("@p_LastLoginRoleId", (object)entity.LastLoginRoleId ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_UpdateLastLoginRoleNickName", Array.IndexOf(fields, "LastLoginRoleNickName") >= 0);
             command.Parameters.AddWithValue("@p_LastLoginRoleNickName", (object)entity.LastLoginRoleNickName ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_UpdateLastLoginRoleJobId", Array.IndexOf(fields, "LastLoginRoleJobId") >= 0);
             command.Parameters.AddWithValue("@p_LastLoginRoleJobId", (object)entity.LastLoginRoleJobId ?? DBNull.Value);
+            command.Parameters.AddWithValue("@p_UpdateDeviceIdentifier", Array.IndexOf(fields, "DeviceIdentifier") >= 0);
+            command.Parameters.AddWithValue("@p_DeviceIdentifier", (object)entity.DeviceIdentifier ?? DBNull.Value);
+            command.Parameters.AddWithValue("@p_UpdateDeviceModel", Array.IndexOf(fields, "DeviceModel") >= 0);
+            command.Parameters.AddWithValue("@p_DeviceModel", (object)entity.DeviceModel ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_UpdateCreateTime", Array.IndexOf(fields, "CreateTime") >= 0);
             command.Parameters.AddWithValue("@p_CreateTime", (object)entity.CreateTime ?? DBNull.Value);
             command.Parameters.AddWithValue("@p_UpdateUpdateTime", Array.IndexOf(fields, "UpdateTime") >= 0);
@@ -154,12 +189,14 @@ public partial class AccountDBModel : BaseDBModel<AccountEntity>
         int MailOrdinal = reader.GetOrdinal("Mail");
         int MoneyOrdinal = reader.GetOrdinal("Money");
         int ChannelIdOrdinal = reader.GetOrdinal("ChannelId");
-        int LastServerIdOrdinal = reader.GetOrdinal("LastServerId");
-        int LastServerNameOrdinal = reader.GetOrdinal("LastServerName");
-        int LastLoginTimeOrdinal = reader.GetOrdinal("LastLoginTime");
+        int LastLoginServerIdOrdinal = reader.GetOrdinal("LastLoginServerId");
+        int LastLoginServerNameOrdinal = reader.GetOrdinal("LastLoginServerName");
+        int LastLoginServerTimeOrdinal = reader.GetOrdinal("LastLoginServerTime");
         int LastLoginRoleIdOrdinal = reader.GetOrdinal("LastLoginRoleId");
         int LastLoginRoleNickNameOrdinal = reader.GetOrdinal("LastLoginRoleNickName");
         int LastLoginRoleJobIdOrdinal = reader.GetOrdinal("LastLoginRoleJobId");
+        int DeviceIdentifierOrdinal = reader.GetOrdinal("DeviceIdentifier");
+        int DeviceModelOrdinal = reader.GetOrdinal("DeviceModel");
         int CreateTimeOrdinal = reader.GetOrdinal("CreateTime");
         int UpdateTimeOrdinal = reader.GetOrdinal("UpdateTime");
 
@@ -197,17 +234,17 @@ public partial class AccountDBModel : BaseDBModel<AccountEntity>
                 ? (int?)null
                 : Convert.ToInt32(reader.GetValue(ChannelIdOrdinal)),
 
-            LastServerId = reader.IsDBNull(LastServerIdOrdinal)
+            LastLoginServerId = reader.IsDBNull(LastLoginServerIdOrdinal)
                 ? (int?)null
-                : Convert.ToInt32(reader.GetValue(LastServerIdOrdinal)),
+                : Convert.ToInt32(reader.GetValue(LastLoginServerIdOrdinal)),
 
-            LastServerName = reader.IsDBNull(LastServerNameOrdinal)
+            LastLoginServerName = reader.IsDBNull(LastLoginServerNameOrdinal)
                 ? default(string)
-                : Convert.ToString(reader.GetValue(LastServerNameOrdinal)),
+                : Convert.ToString(reader.GetValue(LastLoginServerNameOrdinal)),
 
-            LastLoginTime = reader.IsDBNull(LastLoginTimeOrdinal)
+            LastLoginServerTime = reader.IsDBNull(LastLoginServerTimeOrdinal)
                 ? (DateTime?)null
-                : Convert.ToDateTime(reader.GetValue(LastLoginTimeOrdinal)),
+                : Convert.ToDateTime(reader.GetValue(LastLoginServerTimeOrdinal)),
 
             LastLoginRoleId = reader.IsDBNull(LastLoginRoleIdOrdinal)
                 ? (int?)null
@@ -220,6 +257,14 @@ public partial class AccountDBModel : BaseDBModel<AccountEntity>
             LastLoginRoleJobId = reader.IsDBNull(LastLoginRoleJobIdOrdinal)
                 ? (int?)null
                 : Convert.ToInt32(reader.GetValue(LastLoginRoleJobIdOrdinal)),
+
+            DeviceIdentifier = reader.IsDBNull(DeviceIdentifierOrdinal)
+                ? default(string)
+                : Convert.ToString(reader.GetValue(DeviceIdentifierOrdinal)),
+
+            DeviceModel = reader.IsDBNull(DeviceModelOrdinal)
+                ? default(string)
+                : Convert.ToString(reader.GetValue(DeviceModelOrdinal)),
 
             CreateTime = reader.IsDBNull(CreateTimeOrdinal)
                 ? (DateTime?)null

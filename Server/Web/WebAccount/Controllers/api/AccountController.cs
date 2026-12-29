@@ -3,8 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using System.Text;
 using Utils.FC;
 
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-
 namespace WebAccount.Controllers.api
 {
     [Route("api/[controller]")]
@@ -13,28 +11,31 @@ namespace WebAccount.Controllers.api
     {
         //[FromBody] 就是“从请求体读 JSON，反序列化成这个实体”
         [HttpPost]
-        public IActionResult Post([FromBody] RequestAccountEntity entity)
+        public async Task<ReturnValue<RetAccountEntity>>? Post([FromBody] RequestAccountEntity entity)
         {
             if (entity == null)
-                return BadRequest();
+                return null;
 
             ReturnValue<int> ret = new ReturnValue<int>();
 
+            ReturnValue<RetAccountEntity> returnValue = new ReturnValue<RetAccountEntity>();
+            RetAccountEntity retEntity = new RetAccountEntity();
+            
             //安全验证
             //1.判断时间戳：超过3秒，直接超时，返回错误
             if (TimeUtil.GetTimestamp() - entity.t > 3)
             {
-                ret.HasError = true;
-                ret.ErrorMsg = "请求无效";
-                return Ok(ret);
+                returnValue.HasError = true;
+                returnValue.ErrorMsg = "请求无效";
+                return returnValue;
             }
             //2.验证签名
-            string signServer = EncryptUtil.Md5(string.Format("{0}:{1}", entity.t, entity.cdId));
+            string signServer = EncryptUtil.Md5(string.Format("{0}:{1}", entity.t, entity.deviceIdentifier));
             if(!signServer.Equals(entity.sign, StringComparison.CurrentCultureIgnoreCase))
             {
-                ret.HasError = true;
-                ret.ErrorMsg = "请求无效";
-                return Ok(ret);
+                returnValue.HasError = true;
+                returnValue.ErrorMsg = "请求无效";
+                return returnValue;
             }
 
             try
@@ -43,23 +44,28 @@ namespace WebAccount.Controllers.api
                 {
                     //注册
                     //TODO:
-                    ret = AccountDBModel.Instance.Register(entity.UserName, entity.Pwd, entity.ChannelId).GetAwaiter().GetResult();
+                    ret = await AccountDBModel.Instance.Register(entity.UserName, entity.Pwd, entity.ChannelId, entity.deviceIdentifier, entity.deviceModel);
                 }
                 else
                 {
                     //登录
-                    ret = AccountDBModel.Instance.Login(entity.UserName, entity.Pwd).GetAwaiter().GetResult();
-
+                    ret = await AccountDBModel.Instance.Login(entity.UserName, entity.Pwd, entity.deviceIdentifier, entity.deviceModel);
                 }
+                int userId = ret.Data;
+                AccountEntity accEntity = await AccountDBModel.Instance.GetEntity($"Id='{userId}'");
+                await retEntity.SetRetAccountEntity(accEntity);
+                returnValue.Data = retEntity;
+
+                returnValue.HasError = ret.HasError;
+                returnValue.ErrorMsg = ret.ErrorMsg;
             }
             catch (Exception ex) 
             {
-                ret.HasError = true;
-                ret.ErrorMsg = ex.Message;
+                returnValue.HasError = true;
+                returnValue.ErrorMsg = ex.Message;
             }
 
-            //Ok是系统封装的返回类，也可以自己封装一个，返回类型修改成自己的
-            return Ok(ret);
+            return returnValue;
         }
     }
 
@@ -74,8 +80,8 @@ namespace WebAccount.Controllers.api
         public int Id { get; set; }
         public int Type { get; set; }
         public int ChannelId { get; set; }
-        public string? UserName { get; set; }
-        public string? Pwd { get; set; }
+        public string UserName { get; set; }
+        public string Pwd { get; set; }
         /// <summary>
         /// 时间戳
         /// </summary>
@@ -83,11 +89,15 @@ namespace WebAccount.Controllers.api
         /// <summary>
         /// 签名
         /// </summary>
-        public string? sign { get; set; }
+        public string sign { get; set; }
         /// <summary>
-        /// 客户端设备Id
+        /// 客户端标识符
         /// </summary>
-        public string? cdId { get; set; }
+        public string deviceIdentifier { get; set; }
+        /// <summary>
+        /// 客户设备型号
+        /// </summary>
+        public string? deviceModel { get; set; }
 
     }
 }

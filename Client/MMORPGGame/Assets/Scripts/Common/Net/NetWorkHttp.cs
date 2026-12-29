@@ -17,11 +17,11 @@ public class NetWorkHttp : SingletonMono<NetWorkHttp>
     /// <summary>
     /// Web请求回调
     /// </summary>
-    private Action<CallBackArgs> m_CallBack;
+    private Action<ReturnValue> m_CallBack;
     /// <summary>
     /// web请求回调数据
     /// </summary>
-    private CallBackArgs cbArgs;
+    private ReturnValue cbArgs;
 
     /// <summary>
     /// 是否繁忙
@@ -45,7 +45,7 @@ public class NetWorkHttp : SingletonMono<NetWorkHttp>
     protected override void OnStart()
     {
         base.OnStart();
-        cbArgs = new CallBackArgs();
+        cbArgs = new ReturnValue();
     }
 
     #region 发送Web数据
@@ -56,7 +56,7 @@ public class NetWorkHttp : SingletonMono<NetWorkHttp>
     /// <param name="callBack">接收回调</param>
     /// <param name="isPost"></param>
     /// <param name="dic">参数</param>
-    public void SendData(string url, Action<CallBackArgs> callBack, bool isPost = false, Dictionary<string, object> dic = null)
+    public void SendData(string url, Action<ReturnValue> callBack, bool isPost = false, Dictionary<string, object> dic = null)
     {
         if (IsBusy)
         {
@@ -75,11 +75,15 @@ public class NetWorkHttp : SingletonMono<NetWorkHttp>
             //Web加密
             if(dic != null)
             {
-                //客户端Id
-                dic["cdId"] = GlobalInit.Instance.ClientDeviceID;
+                //客户端设备Id
+                //dic["cdId"] = DeviceUtil.DeviceIdentifier;
+                //客户端标识符
+                dic["deviceIdentifier"] = DeviceUtil.DeviceIdentifier;
+                //设备型号
+                dic["deviceModel"] = DeviceUtil.DeviceModel;
                 long t = GlobalInit.Instance.CurrServerTime;
                 //签名
-                dic["sign"] = EncryptUtil.Md5(string.Format("{0}:{1}", t, GlobalInit.Instance.ClientDeviceID));
+                dic["sign"] = EncryptUtil.Md5(string.Format("{0}:{1}", t, DeviceUtil.DeviceIdentifier));
                 //时间戳
                 dic["t"] = t;
             }
@@ -168,7 +172,7 @@ public class NetWorkHttp : SingletonMono<NetWorkHttp>
                 }
                 else
                 {
-                    cbArgs = JsonMapper.ToObject<CallBackArgs>(txtContent);
+                    cbArgs = JsonMapper.ToObject<ReturnValue>(txtContent);
                 }
                 m_CallBack.Invoke(cbArgs);
             }
@@ -178,25 +182,4 @@ public class NetWorkHttp : SingletonMono<NetWorkHttp>
 
         }
     }
-}
-
-/// <summary>
-/// Web请求回调数据
-/// 事件数据一般都继承EventArgs，主要作用是类型安全+符合框架约定
-/// </summary>
-public class CallBackArgs : EventArgs
-{
-    /// <summary>
-    /// 是否有错
-    /// </summary>
-    public bool HasError;
-    /// <summary>
-    /// 错误原因
-    /// </summary>
-    public string ErrorMsg;
-    /// <summary>
-    /// 返回数据
-    /// </summary>
-    public object Data;
-
 }

@@ -303,6 +303,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   CurRoleNickName: 
   CurPlayer: {fileID: 0}
+  GameStartServerTime: 0
 --- !u!4 &285416830
 Transform:
   m_ObjectHideFlags: 0

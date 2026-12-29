@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using DG.Tweening;
+using System;
 
 /// <summary>
 /// 弹窗ui管理器
@@ -16,7 +17,7 @@ public class UIViewUtil : Singleton<UIViewUtil>
     /// </summary>
     /// <param name="uiType">窗口类型</param>
     /// <returns></returns>
-    public GameObject OpenWindow(WindowUIType uiType)
+    public GameObject OpenWindow(WindowUIType uiType, Action OnShow = null)
     {
         if(uiType == WindowUIType.None)
         {
@@ -36,6 +37,11 @@ public class UIViewUtil : Singleton<UIViewUtil>
             if(windowBase == null)
                 return null;
 
+            if(OnShow != null)
+            {
+                windowBase.OnShow = OnShow;
+            }
+
             m_DicWindow.Add(uiType, windowBase);
             windowBase.WinUIType = uiType;
 
@@ -51,6 +57,7 @@ public class UIViewUtil : Singleton<UIViewUtil>
             obj.transform.SetParent(transParent);
             obj.transform.localPosition = Vector3.zero;
             obj.transform.localScale = Vector3.one;
+            obj.GetComponent<RectTransform>().sizeDelta = Vector2.zero;
         }
         else
         {

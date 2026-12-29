@@ -2,6 +2,18 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum Language
+{
+    CN,
+    EN,
+}
+
+public enum AccountCtrlType
+{
+    Reg,
+    Login,
+
+}
 
 #region 场景类型
 public enum SceneType
@@ -14,6 +26,15 @@ public enum SceneType
     ShanGu,
 }
 #endregion
+
+/// <summary>
+/// 消息类型
+/// </summary>
+public enum MessageViewType
+{
+    Ok,
+    OkAndCancel
+}
 
 #region WindowUIType 窗口类型
 /// <summary>
@@ -36,7 +57,15 @@ public enum WindowUIType
     /// <summary>
     /// 角色界面
     /// </summary>
-    RoleInfo
+    RoleInfo,
+    /// <summary>
+    /// 进入区服
+    /// </summary>
+    GameServerEnter,
+    /// <summary>
+    /// 区服选择
+    /// </summary>
+    GameServerSelect,
 
 
 }

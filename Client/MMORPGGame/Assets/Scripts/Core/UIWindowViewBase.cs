@@ -32,13 +32,23 @@ public class UIWindowViewBase : UIViewBase
     public WindowUIType WinUIType;
 
     /// <summary>
-    /// 视图关闭后的委托
+    /// 下一个要打开的窗口
     /// </summary>
-    public Action OnViewClose;
+    private WindowUIType m_NextOpenUIType;
 
     public virtual void Close()
     {
         UIViewUtil.Instance.CloseWindow(WinUIType);
+    }
+
+    /// <summary>
+    /// 关闭并且打开下一个窗口
+    /// </summary>
+    /// <param name="nextUIType"></param>
+    public virtual void CloseAndOpenNext(WindowUIType nextUIType)
+    {
+        m_NextOpenUIType = nextUIType;
+        Close();
     }
 
     protected override void OnBtnClick(Button btn)
@@ -55,16 +65,11 @@ public class UIWindowViewBase : UIViewBase
     /// </summary>
     override protected void BeforeOnDestroy()
     {
-        ////销毁之前判断
-        //if (NextOpenWindow != WindowUIType.None)
-        //{
-        //    GameObject obj = WindowUIMgr.Instance.OpenWindow(NextOpenWindow);
-        //}
-
         base.BeforeOnDestroy();
-        if(OnViewClose != null)
+        if(m_NextOpenUIType != WindowUIType.None)
         {
-            OnViewClose();
+            UIViewMgr.Instance.OpenWindow(m_NextOpenUIType);
+            m_NextOpenUIType = WindowUIType.None;
         }
     }
 }

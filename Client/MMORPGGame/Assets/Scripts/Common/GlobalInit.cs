@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Net.NetworkInformation;
 using UnityEngine;
+using UnityEngine.iOS;
 
 /// <summary>
 /// 类简介
@@ -65,28 +66,17 @@ public class GlobalInit : MonoBehaviour
         }
     }
 
-    private string m_ClientDeviceID;
     /// <summary>
-    /// 客户端设备ID
+    /// 当前账号
     /// </summary>
-    public string ClientDeviceID
-    {
-        get
-        {
-            if(string.IsNullOrEmpty(m_ClientDeviceID))
-            {
-                //windows平台获取方法
-                NetworkInterface[] faces = NetworkInterface.GetAllNetworkInterfaces();
-                if(faces != null && faces.Length > 0)
-                {
-                    m_ClientDeviceID = faces[0].GetPhysicalAddress().ToString();
-                }
+    [HideInInspector]
+    public RetAccountEntity CurrAccount;
 
-            }
-            return m_ClientDeviceID;
-        }
-
-    }
+    /// <summary>
+    /// 当前选择的区服
+    /// </summary>
+    [HideInInspector]
+    public RetGameServerEntity CurrSelectGameServer;
 
     [HideInInspector]
     public static GlobalInit Instance;
@@ -94,6 +84,9 @@ public class GlobalInit : MonoBehaviour
     {
         Instance = this;
         DontDestroyOnLoad(gameObject);
+
+        //语言设置
+        //LanguageDBModel.Instance.CurrLanguage = Language.CN;
     }
 
     void Start()
@@ -101,12 +94,22 @@ public class GlobalInit : MonoBehaviour
         //获取服务器时间
         NetWorkHttp.Instance.SendData($"{WebAccountUrl}api/time", GetTimeCallBack);
     }
+
+    void Update()
+    {
+        if(Input.GetKeyDown(KeyCode.D) && Input.GetKeyDown(KeyCode.F))
+        {
+            //清空本地缓存
+            PlayerPrefs.DeleteAll();
+            Debug.Log("已经清除本地存储");
+        }
+    }
     
-    private void GetTimeCallBack(CallBackArgs args)
+    private void GetTimeCallBack(ReturnValue args)
     {
         if(!args.HasError)
         {
-            GameStartServerTime = Convert.ToInt64(args.Data);
+            GameStartServerTime = Convert.ToInt64(args.Data.ToString());
             Debug.Log($"ServerTimestamp = {GameStartServerTime}");
         }
     }

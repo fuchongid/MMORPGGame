@@ -15,7 +15,7 @@ public abstract class BaseDBModel<TEntity>
     /// <summary>
     /// 查询多条数据（支持在事务中查询）
     /// </summary>
-    protected async Task<List<TEntity>> GetListWithTran(string tableName, string columns = "*", string condition = "", string orderby = "Id", bool isDesc = true, bool isAutoStatus = true, bool isEfficient = false, MySqlTransaction trans = null, Func<MySqlDataReader, TEntity> map = null)
+    public async Task<List<TEntity>> GetListWithTran(string tableName, string columns = "*", string condition = "", string orderby = "Id", bool isDesc = true, bool isAutoStatus = true, bool isEfficient = false, MySqlTransaction trans = null, Func<MySqlDataReader, TEntity> map = null)
     {
         if (map == null) throw new ArgumentNullException(nameof(map));
         var sql = "SELECT " + columns + " FROM `" + tableName + "`";
@@ -42,7 +42,7 @@ public abstract class BaseDBModel<TEntity>
     /// <summary>
     /// 查询单条数据（支持在事务中查询）
     /// </summary>
-    protected async Task<TEntity> GetEntity(string tableName, string condition, Func<MySqlDataReader, TEntity> map, MySqlTransaction trans = null)
+    public async Task<TEntity> GetEntity(string tableName, string condition, Func<MySqlDataReader, TEntity> map, MySqlTransaction trans = null)
     {
         if (map == null) throw new ArgumentNullException(nameof(map));
         var sql = "SELECT * FROM `" + tableName + "`";

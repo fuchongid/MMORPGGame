@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class Menu
 {
-    [MenuItem("MMOTools/Settings")]
+    [MenuItem("MMO工具/设置")]
     public static void Settings()
     {
         SettingsWidow win = EditorWindow.GetWindow<SettingsWidow>();
@@ -14,10 +14,18 @@ public class Menu
         win.Show();
     }
 
+    [MenuItem("MMO工具/语言设置")]
+    public static void LanguageSetting()
+    {
+        LanguageSettingsWidow win = EditorWindow.GetWindow<LanguageSettingsWidow>();
+        win.titleContent = new GUIContent("语言设置");
+        win.Show();
+    }
+
     /// <summary>
     /// 创建AssetBundle目录
     /// </summary>
-    [MenuItem("MMOTools/AssetBundleCreate")]
+    [MenuItem("MMO工具/资源打包工具")]
     public static void AssetBundleCreate()
     {
         //string path = Application.dataPath + "/../AssetBundles";

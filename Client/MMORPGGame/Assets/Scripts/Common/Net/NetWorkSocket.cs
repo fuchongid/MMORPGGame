@@ -147,13 +147,13 @@ public class NetWorkSocket : SingletonMono<NetWorkSocket>
         {
             //链接服务器
             m_Client.Connect(new IPEndPoint(IPAddress.Parse(ip), port));
-            Debug.Log("链接成功");
+            AppDebug.Log("链接成功");
             //开始接收消息
             ReceiveMsg();
         }
         catch (Exception ex)
         {
-            Debug.Log("链接失败 : " + ex);
+            AppDebug.Log("链接失败 : " + ex);
         }
     }
 
@@ -383,7 +383,7 @@ public class NetWorkSocket : SingletonMono<NetWorkSocket>
                 }
                 //进行下一次接收数据包(再次接收到数据包，才会再次进入CallBack)
                 ReceiveMsg();
-                Debug.Log("进行下一次接收数据包");
+                AppDebug.Log("进行下一次接收数据包");
             }
             else
             {
@@ -393,7 +393,7 @@ public class NetWorkSocket : SingletonMono<NetWorkSocket>
                 //返回 0 只会在对端正常关闭了发送方向（即调用了 Shutdown(Send) 或正常 Close）时出现。
 
                 //表示客户端断开连接了
-                Debug.Log(string.Format("服务器端{0}断开连接", m_Client.RemoteEndPoint.ToString()));
+                AppDebug.Log(string.Format("服务器端{0}断开连接", m_Client.RemoteEndPoint.ToString()));
 
 
             }
@@ -402,7 +402,7 @@ public class NetWorkSocket : SingletonMono<NetWorkSocket>
         {
             //如果客户端异常断开连接，比如客户端崩溃
             //这里就会爆异常，所以需要处理
-            Debug.Log(string.Format("服务器端异常{0}断开连接", m_Client.RemoteEndPoint.ToString()));
+            AppDebug.Log(string.Format("服务器端异常{0}断开连接", m_Client.RemoteEndPoint.ToString()));
 
         }
 

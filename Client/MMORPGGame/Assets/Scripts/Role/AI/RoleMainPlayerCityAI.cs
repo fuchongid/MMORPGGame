@@ -34,7 +34,7 @@ public class RoleMainPlayerCityAI : IRoleAI
 
             if(CurrRole.CurRoleFSMMgr.CurRoleStateEnum != RoleState.Attack)
             {
-                Debug.Log("CurRoleStateEnum_111 = " + CurrRole.CurRoleFSMMgr.CurRoleStateEnum.ToString());
+                AppDebug.Log("CurRoleStateEnum_111 = " + CurrRole.CurRoleFSMMgr.CurRoleStateEnum.ToString());
                 CurrRole.ToAttack();
             }
         }

@@ -32,7 +32,7 @@ public class RoleStateRun : RoleStateAbstract
     {
         base.OnEnter();
         //播放待机动画
-        Debug.Log("RoleStateRun OnEnter");
+        AppDebug.Log("RoleStateRun OnEnter");
         m_RotationSpeed = 0;
         this.CurRoleFSMMgr.CurRoleCtrl.CurAnimator.SetBool(ToAnimatorCondition.ToRun.ToString(), true);
     }
