@@ -20,6 +20,8 @@ public enum SceneType
 {
     //登录场景
     Login,
+    //选择角色
+    SelectRole,
     //主城场景
     City,
     //山谷场景

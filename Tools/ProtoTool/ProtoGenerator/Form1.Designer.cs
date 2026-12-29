@@ -134,7 +134,7 @@ namespace ProtoGenerator
             this.tree.LabelEdit = true;
             this.tree.Location = new System.Drawing.Point(8, 36);
             this.tree.Name = "tree";
-            this.tree.Size = new System.Drawing.Size(265, 659);
+            this.tree.Size = new System.Drawing.Size(265, 629);
             this.tree.TabIndex = 1;
             this.tree.AfterLabelEdit += new System.Windows.Forms.NodeLabelEditEventHandler(this.tree_AfterLabelEdit);
             this.tree.AfterSelect += new System.Windows.Forms.TreeViewEventHandler(this.tree_AfterSelect);
@@ -153,7 +153,7 @@ namespace ProtoGenerator
             this.moduleButtons.Controls.Add(this.addModuleButton);
             this.moduleButtons.Controls.Add(this.deleteModuleButton);
             this.moduleButtons.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.moduleButtons.Location = new System.Drawing.Point(8, 695);
+            this.moduleButtons.Location = new System.Drawing.Point(8, 665);
             this.moduleButtons.Name = "moduleButtons";
             this.moduleButtons.Size = new System.Drawing.Size(265, 36);
             this.moduleButtons.TabIndex = 2;
@@ -183,10 +183,13 @@ namespace ProtoGenerator
             this.protoButtons.Controls.Add(this.moveModuleUpButton);
             this.protoButtons.Controls.Add(this.moveModuleDownButton);
             this.protoButtons.Controls.Add(this.addProtoButton);
+            this.protoButtons.Controls.Add(this.btnCreateAllCode);
+            this.protoButtons.Controls.Add(this.btnOpenDirectory);
+            this.protoButtons.Controls.Add(this.btnCopyCode);
             this.protoButtons.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.protoButtons.Location = new System.Drawing.Point(8, 731);
+            this.protoButtons.Location = new System.Drawing.Point(8, 701);
             this.protoButtons.Name = "protoButtons";
-            this.protoButtons.Size = new System.Drawing.Size(265, 61);
+            this.protoButtons.Size = new System.Drawing.Size(265, 91);
             this.protoButtons.TabIndex = 3;
             // 
             // moveModuleUpButton
@@ -463,10 +466,7 @@ namespace ProtoGenerator
             this.fieldActions.Controls.Add(this.moveFieldDownButton);
             this.fieldActions.Controls.Add(this.deleteFieldButton);
             this.fieldActions.Controls.Add(this.previewButton);
-            this.fieldActions.Controls.Add(this.btnOpenDirectory);
-            this.fieldActions.Controls.Add(this.btnCopyCode);
             this.fieldActions.Controls.Add(this.btnCreateCode);
-            this.fieldActions.Controls.Add(this.btnCreateAllCode);
             this.fieldActions.Dock = System.Windows.Forms.DockStyle.Top;
             this.fieldActions.Location = new System.Drawing.Point(3, 3);
             this.fieldActions.Name = "fieldActions";
@@ -515,9 +515,9 @@ namespace ProtoGenerator
             // 
             // btnOpenDirectory
             // 
-            this.btnOpenDirectory.Location = new System.Drawing.Point(86, 32);
+            this.btnOpenDirectory.Location = new System.Drawing.Point(3, 61);
             this.btnOpenDirectory.Name = "btnOpenDirectory";
-            this.btnOpenDirectory.Size = new System.Drawing.Size(90, 23);
+            this.btnOpenDirectory.Size = new System.Drawing.Size(128, 23);
             this.btnOpenDirectory.TabIndex = 4;
             this.btnOpenDirectory.Text = "打开生成目录";
             this.btnOpenDirectory.UseVisualStyleBackColor = true;
@@ -525,9 +525,9 @@ namespace ProtoGenerator
             // 
             // btnCopyCode
             // 
-            this.btnCopyCode.Location = new System.Drawing.Point(182, 32);
+            this.btnCopyCode.Location = new System.Drawing.Point(137, 61);
             this.btnCopyCode.Name = "btnCopyCode";
-            this.btnCopyCode.Size = new System.Drawing.Size(103, 23);
+            this.btnCopyCode.Size = new System.Drawing.Size(118, 23);
             this.btnCopyCode.TabIndex = 5;
             this.btnCopyCode.Text = "复制代码至目录";
             this.btnCopyCode.UseVisualStyleBackColor = true;
@@ -536,7 +536,7 @@ namespace ProtoGenerator
             // btnCreateCode
             // 
             this.btnCreateCode.AutoSize = true;
-            this.btnCreateCode.Location = new System.Drawing.Point(3, 61);
+            this.btnCreateCode.Location = new System.Drawing.Point(86, 32);
             this.btnCreateCode.Name = "btnCreateCode";
             this.btnCreateCode.Size = new System.Drawing.Size(141, 23);
             this.btnCreateCode.TabIndex = 4;
@@ -546,9 +546,9 @@ namespace ProtoGenerator
             // btnCreateAllCode
             // 
             this.btnCreateAllCode.AutoSize = true;
-            this.btnCreateAllCode.Location = new System.Drawing.Point(150, 61);
+            this.btnCreateAllCode.Location = new System.Drawing.Point(3, 32);
             this.btnCreateAllCode.Name = "btnCreateAllCode";
-            this.btnCreateAllCode.Size = new System.Drawing.Size(135, 23);
+            this.btnCreateAllCode.Size = new System.Drawing.Size(252, 23);
             this.btnCreateAllCode.TabIndex = 3;
             this.btnCreateAllCode.Text = "一键生成全部协议代码";
             this.btnCreateAllCode.Click += new System.EventHandler(this.btnCreateAllCode_Click);

@@ -28,7 +28,6 @@ D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\GameServer\GameServ
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\GameServer\GameServerApp\bin\Debug\System.Runtime.CompilerServices.Unsafe.xml
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\GameServer\GameServerApp\bin\Debug\System.Threading.Tasks.Extensions.xml
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\GameServer\GameServerApp\obj\Debug\GameServ.D3051B98.Up2Date
-D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\GameServer\GameServerApp\obj\Debug\GameServerApp.exe.config
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\GameServer\GameServerApp\bin\Debug\Newtonsoft.Json.dll
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\GameServer\GameServerApp\bin\Debug\RESPite.dll
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\GameServer\GameServerApp\bin\Debug\StackExchange.Redis.dll
@@ -45,3 +44,4 @@ D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\GameServer\GameServ
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\GameServer\GameServerApp\bin\Debug\System.Text.Json.xml
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\GameServer\GameServerApp\bin\Debug\System.Threading.Channels.xml
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\GameServer\GameServerApp\obj\Debug\GameServerApp.GeneratedMSBuildEditorConfig.editorconfig
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Server\GameServer\GameServerApp\obj\Debug\GameServerApp.exe.config

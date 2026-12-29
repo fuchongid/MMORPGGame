@@ -36,31 +36,31 @@ public class DispatcherBase<T, P, X> : IDisposable
     /// <summary>
     /// 添加监听
     /// </summary>
-    public void AddEventListener(X btnKey, OnActionHandler handler)
+    public void AddEventListener(X eventKey, OnActionHandler handler)
     {
-        if (dic.ContainsKey(btnKey))
+        if (dic.ContainsKey(eventKey))
         {
-            dic[btnKey].Add(handler);
+            dic[eventKey].Add(handler);
         }
         else
         {
             List<OnActionHandler> lstHandler = new List<OnActionHandler>();
             lstHandler.Add(handler);
-            dic.Add(btnKey, lstHandler);
+            dic.Add(eventKey, lstHandler);
         }
     }
 
     /// <summary>
     /// 移除监听
     /// </summary>
-    public void RemoveEventListener(X btnKey, OnActionHandler handler)
+    public void RemoveEventListener(X eventKey, OnActionHandler handler)
     {
-        if (dic.ContainsKey(btnKey))
+        if (dic.ContainsKey(eventKey))
         {
-            dic[btnKey].Remove(handler);
-            if (dic[btnKey].Count == 0)
+            dic[eventKey].Remove(handler);
+            if (dic[eventKey].Count == 0)
             {
-                dic.Remove(btnKey);
+                dic.Remove(eventKey);
             }
         }
     }
@@ -68,11 +68,11 @@ public class DispatcherBase<T, P, X> : IDisposable
     /// <summary>
     /// 派发
     /// </summary>
-    public void Dispatch(X btnKey, P param)
+    public void Dispatch(X eventKey, P param)
     {
-        if (dic.ContainsKey(btnKey))
+        if (dic.ContainsKey(eventKey))
         {
-            List<OnActionHandler> lstHandler = dic[btnKey];
+            List<OnActionHandler> lstHandler = dic[eventKey];
             if (lstHandler != null && lstHandler.Count > 0)
             {
                 for (int i = 0; i < lstHandler.Count; i++)
@@ -89,10 +89,10 @@ public class DispatcherBase<T, P, X> : IDisposable
     /// <summary>
     /// 派发(无参数重载)
     /// </summary>
-    /// <param name="btnKey"></param>
-    public void Dispatch(X btnKey)
+    /// <param name="eventKey"></param>
+    public void Dispatch(X eventKey)
     {
-        Dispatch(btnKey, null);
+        Dispatch(eventKey, null);
     }
 
 

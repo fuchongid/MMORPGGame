@@ -11,12 +11,14 @@ public struct RoleOperation_LoginGameServerProto : IProto
 	/// </summary>
 	public ushort ProtoCode { get { return 10001; } }
 
+	public int AccountId; //账户ID
 
 	public byte[] ToArray()
 	{
 		using (MMOMemoryStream ms = new MMOMemoryStream())
 		{
 			ms.WriteUShort(ProtoCode);
+			ms.WriteInt(AccountId);
 
 			return ms.ToArray();
 		}
@@ -27,6 +29,7 @@ public struct RoleOperation_LoginGameServerProto : IProto
 
 		using (MMOMemoryStream ms = new MMOMemoryStream(buffer))
 		{
+			proto.AccountId = ms.ReadInt();
 			return proto;
 		}
 	}

@@ -40,6 +40,11 @@ public class NetWorkSocket : SingletonMono<NetWorkSocket>
     /// </summary>
     private Socket m_Client;
 
+    /// <summary>
+    /// 服务器连接成功委托
+    /// </summary>
+    public Action OnConnectOK;
+
     protected override void OnUpdate() 
     {
         base.OnUpdate();
@@ -147,9 +152,10 @@ public class NetWorkSocket : SingletonMono<NetWorkSocket>
         {
             //链接服务器
             m_Client.Connect(new IPEndPoint(IPAddress.Parse(ip), port));
-            AppDebug.Log("链接成功");
             //开始接收消息
             ReceiveMsg();
+            AppDebug.Log("链接成功");
+            OnConnectOK?.Invoke();
         }
         catch (Exception ex)
         {
@@ -402,7 +408,7 @@ public class NetWorkSocket : SingletonMono<NetWorkSocket>
         {
             //如果客户端异常断开连接，比如客户端崩溃
             //这里就会爆异常，所以需要处理
-            AppDebug.Log(string.Format("服务器端异常{0}断开连接", m_Client.RemoteEndPoint.ToString()));
+            //AppDebug.Log(string.Format("服务器端异常{0}断开连接", m_Client.RemoteEndPoint.ToString()));
 
         }
 

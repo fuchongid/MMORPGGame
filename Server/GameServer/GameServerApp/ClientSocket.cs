@@ -60,18 +60,18 @@ namespace GameServerApp
             m_CheckSendQueue = OnCheckSendQueueCallBack;
 
             //临时处理 给客户端发一个消息
-            using (MMOMemoryStream ms = new MMOMemoryStream())
-            {
-                //ms.WriteUTF8String(string.Format("登录成功，服务器时间{0}", DateTime.Now.ToString()));
-                //this.SendMsg(ms.ToArray());
+            //using (MMOMemoryStream ms = new MMOMemoryStream())
+            //{
+            //    //ms.WriteUTF8String(string.Format("登录成功，服务器时间{0}", DateTime.Now.ToString()));
+            //    //this.SendMsg(ms.ToArray());
 
-                //登录成功
-                ConnectSuccessProto proto = new ConnectSuccessProto();
-                proto.IsSuccess = true;
-                proto.ErrorCode = 0;
-                proto.TimeStr = DateTime.Now.ToString();
-                this.SendMsg(proto.ToArray());
-            }
+            //    //登录成功
+            //    ConnectSuccessProto proto = new ConnectSuccessProto();
+            //    proto.IsSuccess = true;
+            //    proto.ErrorCode = 0;
+            //    proto.TimeStr = DateTime.Now.ToString();
+            //    this.SendMsg(proto.ToArray());
+            //}
         }
 
         //==========================  接收消息 ==========================
@@ -360,9 +360,9 @@ namespace GameServerApp
         }
         #endregion
 
-        #region 真正发送数据包到服务器
+        #region 真正发送数据包到客户端
         /// <summary>
-        /// 真正发送数据包到服务器
+        /// 真正发送数据包到客户端
         /// </summary>
         /// <param name="buffer"></param>
         private void Send(byte[] buffer)

@@ -31,6 +31,15 @@ public class SceneMgr : Singleton<SceneMgr>
     }
 
     /// <summary>
+    /// 选择角色场景
+    /// </summary>
+    public void LoadToSelectRole()
+    {
+        CurrentSceneType = SceneType.SelectRole;
+        SceneManager.LoadScene("Scene_Loading");
+    }
+
+    /// <summary>
     /// 去主城
     /// </summary>
     public void LoadToCity()

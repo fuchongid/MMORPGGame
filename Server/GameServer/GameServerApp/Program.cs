@@ -1,4 +1,4 @@
-﻿using GameServerApp.DBModel;
+﻿using GameServerApp.Controller;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -13,12 +13,15 @@ namespace GameServerApp
         //服务器ip地址，后续是需要配置在配置文件中
         private static string m_ServerIp = "127.0.0.1";
         //服务器端口号
-        private static int m_Port = 1011;
+        private static int m_Port = 7238;
 
         private static Socket m_ServerSocket;
 
         static void Main(string[] args)
         {
+            //初始化所有控制器
+            InitAllController();
+
             //ServerSocket
             //实例化一个Socket
             m_ServerSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
@@ -32,11 +35,11 @@ namespace GameServerApp
             Thread mThread = new Thread(ListenClientCallBack);
             mThread.Start();
             //Console.WriteLine(DBConn.DBGameServer);
-            DBModelInit();
-            TestDB();
+            //TestDB();
             Console.ReadLine();
         }
 
+        #region 数据库操作测试
         private async static void TestDB()
         {
             RoleEntity roleEntity = new RoleEntity();
@@ -45,21 +48,28 @@ namespace GameServerApp
             roleEntity.NickName = "Lucy777";
             roleEntity.Status = false;
             roleEntity.UpdateTime = DateTime.Now;
-            //await RoleDBModel.Instance.InsertAsync(roleEntity);
-            await RoleDBModel.Instance.UpdateAsync(roleEntity);
-            //await RoleDBModel.Instance.DeleteAsync(3);
-            //await RoleDBModel.Instance.UpdateFieldsAsync(roleEntity, nameof(RoleEntity.NickName), nameof(RoleEntity.Status),nameof(RoleEntity.UpdateTime));
 
+            //数据库增删改查
+            //await RoleDBModel.Instance.InsertAsync(roleEntity);
+            //await RoleDBModel.Instance.DeleteAsync(3);
+            await RoleDBModel.Instance.UpdateAsync(roleEntity);
+            //await RoleDBModel.Instance.UpdateFieldsAsync(roleEntity, nameof(RoleEntity.NickName), nameof(RoleEntity.Status),nameof(RoleEntity.UpdateTime));
             //List<RoleEntity> roleList = await RoleDBModel.Instance.GetAllAsync();
             //RoleEntity role = await RoleDBModel.Instance.GetByIdAsync(1);
 
             //Console.WriteLine(roleList.Count);
         }
+        #endregion
 
-        private static void DBModelInit()
+        #region 初始化控制器
+        /// <summary>
+        /// 初始化所有控制器
+        /// </summary>
+        private static void InitAllController()
         {
-            MailDBModel.Instance.Init();
+            RoleController.Instance.Init();
         }
+        #endregion
 
         /// <summary>
         /// 监听客户端连接
@@ -76,8 +86,8 @@ namespace GameServerApp
                 //LocalEndPoint 本地服务器ip地址
                 //RemoteEndPoint 远程客户端ip地址 
                 //在命令提示符窗口中打印的，编辑器中的输出窗口不会有打印数据
-                Console.WriteLine("链接的服务器地址{0}", socket.LocalEndPoint.ToString());
-                Console.WriteLine("链接的客户端地址{0}", socket.RemoteEndPoint.ToString());
+                //Console.WriteLine("链接的服务器地址{0}", socket.LocalEndPoint.ToString());
+                Console.WriteLine("客户端连接成功：链接的客户端地址 {0}", socket.RemoteEndPoint.ToString());
                 //在输出窗口打印的
                 //Debug.WriteLine("客户端{0}已经连接", m_ServerSocket.LocalEndPoint.ToString());
 

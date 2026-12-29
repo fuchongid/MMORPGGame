@@ -1,7 +1,7 @@
 using System;
 
 /// <summary>
-/// role
+/// 角色表
 /// </summary>
 public class RoleEntity
 {
@@ -10,35 +10,35 @@ public class RoleEntity
     /// </summary>
     public int Id { get; set; }
     /// <summary>
-    /// Status
+    /// 角色状态
     /// </summary>
     public bool? Status { get; set; }
     /// <summary>
-    /// AccountId
+    /// 账号ID
     /// </summary>
     public int? AccountId { get; set; }
     /// <summary>
-    /// JobId
+    /// 角色ID
     /// </summary>
     public int? JobId { get; set; }
     /// <summary>
-    /// NickName
+    /// 角色昵称
     /// </summary>
     public string NickName { get; set; }
     /// <summary>
-    /// Sex
+    /// 角色性别
     /// </summary>
     public bool? Sex { get; set; }
     /// <summary>
-    /// Level
+    /// 角色等级
     /// </summary>
     public int? Level { get; set; }
     /// <summary>
-    /// CreateTime
+    /// 创建时间
     /// </summary>
     public DateTime? CreateTime { get; set; }
     /// <summary>
-    /// UpdateTime
+    /// 更新时间
     /// </summary>
     public DateTime? UpdateTime { get; set; }
 }

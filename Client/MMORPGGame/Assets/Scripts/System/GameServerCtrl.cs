@@ -40,12 +40,16 @@ public class GameServerCtrl : SystemCtrlBase<GameServerCtrl>, ISystemCtrl
         //添加按钮点击监听
         AddEventListener(ConstDefine.UIGameServerEnterView_BtnSelectGameServer, UIGameServerEnterViewBtnSelectGameServerClick);
         AddEventListener(ConstDefine.UIGameServerEnterView_BtnEnterGameServer, UIGameServerEnterViewBtnEnterGameServerClick);
+
+        //服务器链接成功委托回调
+        NetWorkSocket.Instance.OnConnectOK = OnConnectOKCallBack;
     }
 
     public override void Dispose()
     {
         RemoveEventListener(ConstDefine.UIGameServerEnterView_BtnSelectGameServer, UIGameServerEnterViewBtnSelectGameServerClick);
         RemoveEventListener(ConstDefine.UIGameServerEnterView_BtnEnterGameServer, UIGameServerEnterViewBtnEnterGameServerClick);
+
     }
 
     /// <summary>
@@ -223,9 +227,22 @@ public class GameServerCtrl : SystemCtrlBase<GameServerCtrl>, ISystemCtrl
     /// <param name="p"></param>
     private void UIGameServerEnterViewBtnEnterGameServerClick(object[] p)
     {
-        UpdateLastLoginServer(GlobalInit.Instance.CurrAccount, GlobalInit.Instance.CurrSelectGameServer);
+        //连接游戏服
+        NetWorkSocket.Instance.Connect(GlobalInit.Instance.CurrSelectGameServer.Ip, GlobalInit.Instance.CurrSelectGameServer.Port);
     }
 
+    /// <summary>
+    /// 链接成功回调
+    /// </summary>
+    private void OnConnectOKCallBack()
+    {
+        Log("和服务器连接成功");
+        //更新本地登录信息
+        UpdateLastLoginServer(GlobalInit.Instance.CurrAccount, GlobalInit.Instance.CurrSelectGameServer);
+
+        //加载选角场景
+        SceneMgr.Instance.LoadToSelectRole();
+    }
 
     public void OpenView(WindowUIType uiType)
     {

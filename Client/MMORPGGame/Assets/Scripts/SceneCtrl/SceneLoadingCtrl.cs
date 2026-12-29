@@ -24,7 +24,7 @@ public class SceneLoadingCtrl : MonoBehaviour
     private int m_CurrProgress = 0;
     void Start()
     {
-        DelegateDefine.Instance.OnSceneLoadCompleted += OnSceneLoadCompleted;
+        DelegateDefine.Instance.OnSceneLoadOK += OnSceneLoadOK;
         LayerUIMgr.Instance.Reset();
         StartCoroutine(LoadingScene());
         // m_UILoadingCtrl.SetProgressValue(0);
@@ -32,14 +32,15 @@ public class SceneLoadingCtrl : MonoBehaviour
 
     void OnDestroy()
     {
-        DelegateDefine.Instance.OnSceneLoadCompleted -= OnSceneLoadCompleted;
+        DelegateDefine.Instance.OnSceneLoadOK -= OnSceneLoadOK;
     }
     //场景加载完毕
-    private void OnSceneLoadCompleted()
+    private void OnSceneLoadOK()
     {
         if(m_UILoadingCtrl != null)
         {
             Destroy(m_UILoadingCtrl.gameObject);
+            m_UILoadingCtrl = null;
         }
     }
 
@@ -54,6 +55,9 @@ public class SceneLoadingCtrl : MonoBehaviour
         {
             case SceneType.Login:
                 strSceneName = "Scene_Login";
+                break;
+            case SceneType.SelectRole:
+                strSceneName = "Scene_SelectRole";
                 break;
             case SceneType.City:
                 strSceneName = "Scene_Main_City";
@@ -107,7 +111,7 @@ public class SceneLoadingCtrl : MonoBehaviour
         // Debug.Log("toProgress : " + toProgress);
 
 
-        m_UILoadingCtrl.SetProgressValue(m_CurrProgress);
+        m_UILoadingCtrl?.SetProgressValue(m_CurrProgress);
         
     }
 }

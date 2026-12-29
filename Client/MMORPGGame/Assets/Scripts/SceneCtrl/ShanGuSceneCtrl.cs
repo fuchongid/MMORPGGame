@@ -27,10 +27,7 @@ public class ShanGuSceneCtrl : MonoBehaviour
         #endregion
 
         //加载完毕
-        if (DelegateDefine.Instance.OnSceneLoadCompleted != null)
-        {
-            DelegateDefine.Instance.OnSceneLoadCompleted.Invoke();
-        }
+        DelegateDefine.Instance.OnSceneLoadOK?.Invoke();
 
 
     }

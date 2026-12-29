@@ -4,43 +4,43 @@
 public class ProtoCodeDef
 {
 	/// <summary>
-	/// 发送邮件
+	/// 客户端发送登录区服消息
 	/// <summary>
-	public const ushort Mail = 1001;
+	public const ushort RoleOperation_LoginGameServer = 10001;
 	/// <summary>
-	/// 获取邮件详情
+	/// 服务器返回登录信息
 	/// <summary>
-	public const ushort MailGetDetail = 1002;
+	public const ushort RoleOperation_LoginGameServerReturn = 10002;
 	/// <summary>
-	/// 客户端请求邮件列表
+	/// 客户端发送创建角色消息
 	/// <summary>
-	public const ushort RequestMailList = 1003;
+	public const ushort RoleOperation_CreateRole = 10003;
 	/// <summary>
-	/// 服务器返回邮件列表
+	/// 服务器返回创建角色消息
 	/// <summary>
-	public const ushort GetMailList = 1004;
+	public const ushort RoleOperation_CreateRoleReturn = 10004;
 	/// <summary>
-	/// 增加物品
+	/// 客户端发送删除角色消息
 	/// <summary>
-	public const ushort Bag = 2001;
+	public const ushort RoleOperation_DeleteRole = 10005;
 	/// <summary>
-	/// 删除物品
+	/// 服务器返回删除角色消息
 	/// <summary>
-	public const ushort DeleteItem = 2002;
+	public const ushort RoleOperation_DeleteRoleReturn = 10006;
 	/// <summary>
-	/// 循环添加
+	/// 客户端发送进入游戏消息
 	/// <summary>
-	public const ushort Loop = 2003;
+	public const ushort RoleOperation_EnterGame = 10007;
 	/// <summary>
-	/// 自定义类型
+	/// 服务器返回进入游戏消息
 	/// <summary>
-	public const ushort Custom = 2004;
+	public const ushort RoleOperation_EnterGameReturn = 10008;
 	/// <summary>
-	/// 测试协议
+	/// 客户端查询角色信息
 	/// <summary>
-	public const ushort Test = 2005;
+	public const ushort RoleOperation_SelectRoleInfo = 10009;
 	/// <summary>
-	/// 连接成功
+	/// 服务器返回角色信息
 	/// <summary>
-	public const ushort ConnectSuccess = 3001;
+	public const ushort RoleOperation_SelectRoleInfoReturn = 10010;
 }

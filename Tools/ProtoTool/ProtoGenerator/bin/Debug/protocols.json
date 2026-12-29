@@ -8,7 +8,16 @@
         "CnName": "客户端发送登录区服消息",
         "Description": "",
         "Fields": [
-          
+          {
+            "Type": "int",
+            "Name": "AccountId",
+            "Description": "账户ID",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          }
         ]
       },
       {
@@ -28,34 +37,54 @@
             "Parent": ""
           },
           {
-            "Type": "int",
-            "Name": "RoleId",
-            "Description": "角色Id",
+            "Type": "RoleItem",
+            "Name": "Role",
+            "Description": "角色项",
             "Repeated": false,
             "LoopCount": "RoleCount",
             "Condition": "",
             "IsResult": false,
             "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "RoleId",
+            "Description": "角色编号",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": "Role"
           },
           {
             "Type": "string",
             "Name": "RoleNickName",
             "Description": "角色昵称",
             "Repeated": false,
-            "LoopCount": "RoleCount",
+            "LoopCount": "",
             "Condition": "",
             "IsResult": false,
-            "Parent": ""
+            "Parent": "Role"
           },
           {
             "Type": "ushort",
-            "Name": "JobId",
+            "Name": "RoleJob",
             "Description": "角色职业",
             "Repeated": false,
-            "LoopCount": "RoleCount",
+            "LoopCount": "",
             "Condition": "",
             "IsResult": false,
-            "Parent": ""
+            "Parent": "Role"
+          },
+          {
+            "Type": "int",
+            "Name": "RoleLevel",
+            "Description": "角色等级",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": "Role"
           }
         ]
       },
@@ -181,7 +210,7 @@
       },
       {
         "Id": 10008,
-        "EnName": "RoleOperation_EnterGameBack",
+        "EnName": "RoleOperation_EnterGameReturn",
         "CnName": "服务器返回进入游戏消息",
         "Description": "服务器返回进入游戏消息",
         "Fields": [

@@ -10,12 +10,39 @@ public partial class RoleDBModel : BaseDBModel<RoleEntity>
     public string TableName { get { return "role"; } }
     private RoleDBModel() : base(DBConn.DBGameServer) { }
 
+    public Task<List<RoleEntity>> GetListWithTran(string columns = "*", string condition = "", string orderby = "Id", bool isDesc = true, bool isAutoStatus = true, bool isEfficient = false, MySqlTransaction trans = null)
+    {
+        return base.GetListWithTran(TableName, columns, condition, orderby, isDesc, isAutoStatus, isEfficient, trans, Map);
+    }
+
+    public Task<RoleEntity> GetEntity(string condition, MySqlTransaction trans = null)
+    {
+        return base.GetEntity(TableName, condition, Map, trans);
+    }
+
     public async Task<List<RoleEntity>> GetAllAsync()
     {
         var items = new List<RoleEntity>();
         using (var connection = new MySqlConnection(ConnectionString))
         using (var command = new MySqlCommand("SELECT * FROM `role`", connection))
         {
+            await connection.OpenAsync();
+            using (var reader = await command.ExecuteReaderAsync()) while (await reader.ReadAsync()) items.Add(Map(reader));
+        }
+        return items;
+    }
+
+    /// <summary>按主键升序分页，页号从 0 开始。</summary>
+    public async Task<List<RoleEntity>> GetPageAsync(int pageSize, int pageIndex, bool isDesc = false)
+    {
+        if (pageSize <= 0) throw new ArgumentOutOfRangeException(nameof(pageSize));
+        if (pageIndex < 0) throw new ArgumentOutOfRangeException(nameof(pageIndex));
+        var items = new List<RoleEntity>();
+        using (var connection = new MySqlConnection(ConnectionString))
+        using (var command = new MySqlCommand("SELECT * FROM `role` ORDER BY `Id` " + (isDesc ? "DESC" : "ASC") + " LIMIT @pageSize OFFSET @offset", connection))
+        {
+            command.Parameters.AddWithValue("@pageSize", pageSize);
+            command.Parameters.AddWithValue("@offset", (long)pageSize * pageIndex);
             await connection.OpenAsync();
             using (var reader = await command.ExecuteReaderAsync()) while (await reader.ReadAsync()) items.Add(Map(reader));
         }

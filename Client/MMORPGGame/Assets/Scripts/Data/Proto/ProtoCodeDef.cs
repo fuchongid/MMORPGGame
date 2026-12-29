@@ -34,7 +34,7 @@ public class ProtoCodeDef
 	/// <summary>
 	/// 服务器返回进入游戏消息
 	/// <summary>
-	public const ushort RoleOperation_EnterGameBack = 10008;
+	public const ushort RoleOperation_EnterGameReturn = 10008;
 	/// <summary>
 	/// 客户端查询角色信息
 	/// <summary>

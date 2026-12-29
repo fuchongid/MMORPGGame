@@ -53,9 +53,9 @@ public class CitySceneCtrl : MonoBehaviour
         UIPlayerInfo.Instance.SetPlayerInfo();
 
         //加载完毕
-        if(DelegateDefine.Instance.OnSceneLoadCompleted != null)
+        if(DelegateDefine.Instance.OnSceneLoadOK != null)
         {
-            DelegateDefine.Instance.OnSceneLoadCompleted.Invoke();
+            DelegateDefine.Instance.OnSceneLoadOK.Invoke();
         }
 
 

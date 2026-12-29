@@ -6,15 +6,12 @@ public class LoginSceneCtrl : MonoBehaviour
 {
 
     GameObject obj;
-    void Awake() 
+    void Start() 
     {
         //obj = SceneUIMgr.Instance.LoadSceneUI(SceneUIMgr.SceneUIType.Login);
         UISceneCtrl.Instance.LoadSceneUI(UISceneCtrl.SceneUIType.Login);
-    }
 
-    void Start()
-    {
-        
+        DelegateDefine.Instance.OnSceneLoadOK?.Invoke();
     }
 
     void Update()
