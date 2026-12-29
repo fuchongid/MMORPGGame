@@ -1,17 +1,74 @@
 [
   {
-    "Name": "邮件",
+    "Name": "角色创建选择删除",
     "Protos": [
       {
-        "Id": 1001,
-        "EnName": "Mail",
-        "CnName": "发送邮件",
+        "Id": 10001,
+        "EnName": "RoleOperation_LoginGameServer",
+        "CnName": "客户端发送登录区服消息",
         "Description": "",
+        "Fields": [
+          
+        ]
+      },
+      {
+        "Id": 10002,
+        "EnName": "RoleOperation_LoginGameServerReturn",
+        "CnName": "服务器返回登录信息",
+        "Description": "服务器返回登录信息",
         "Fields": [
           {
             "Type": "int",
-            "Name": "Id",
-            "Description": "邮件Id",
+            "Name": "RoleCount",
+            "Description": "已有角色数量",
+            "Repeated": true,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "RoleId",
+            "Description": "角色Id",
+            "Repeated": false,
+            "LoopCount": "RoleCount",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "string",
+            "Name": "RoleNickName",
+            "Description": "角色昵称",
+            "Repeated": false,
+            "LoopCount": "RoleCount",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "ushort",
+            "Name": "JobId",
+            "Description": "角色职业",
+            "Repeated": false,
+            "LoopCount": "RoleCount",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          }
+        ]
+      },
+      {
+        "Id": 10003,
+        "EnName": "RoleOperation_CreateRole",
+        "CnName": "客户端发送创建角色消息",
+        "Description": "客户端发送创建角色消息",
+        "Fields": [
+          {
+            "Type": "ushort",
+            "Name": "JobId",
+            "Description": "职业ID",
             "Repeated": false,
             "LoopCount": "",
             "Condition": "",
@@ -20,8 +77,8 @@
           },
           {
             "Type": "string",
-            "Name": "Name",
-            "Description": "邮件名称",
+            "Name": "RoleNickName",
+            "Description": "角色名称",
             "Repeated": false,
             "LoopCount": "",
             "Condition": "",
@@ -31,9 +88,55 @@
         ]
       },
       {
-        "Id": 1002,
-        "EnName": "MailGetDetail",
-        "CnName": "获取邮件详情",
+        "Id": 10004,
+        "EnName": "RoleOperation_CreateRoleReturn",
+        "CnName": "服务器返回创建角色消息",
+        "Description": "服务器返回创建角色消息",
+        "Fields": [
+          {
+            "Type": "bool",
+            "Name": "IsSuccess",
+            "Description": "是否成功",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "short",
+            "Name": "MessageId",
+            "Description": "错误编号",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": false,
+            "Parent": ""
+          }
+        ]
+      },
+      {
+        "Id": 10005,
+        "EnName": "RoleOperation_DeleteRole",
+        "CnName": "客户端发送删除角色消息",
+        "Description": "客户端发送删除角色消息",
+        "Fields": [
+          {
+            "Type": "int",
+            "Name": "RoleId",
+            "Description": "角色ID",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          }
+        ]
+      },
+      {
+        "Id": 10006,
+        "EnName": "RoleOperation_DeleteRoleReturn",
+        "CnName": "服务器返回删除角色消息",
         "Description": "",
         "Fields": [
           {
@@ -47,9 +150,121 @@
             "Parent": ""
           },
           {
+            "Type": "short",
+            "Name": "MessageId",
+            "Description": "错误编号",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": false,
+            "Parent": ""
+          }
+        ]
+      },
+      {
+        "Id": 10007,
+        "EnName": "RoleOperation_EnterGame",
+        "CnName": "客户端发送进入游戏消息",
+        "Description": "客户端发送进入游戏消息",
+        "Fields": [
+          {
+            "Type": "int",
+            "Name": "RoleId",
+            "Description": "角色编号",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          }
+        ]
+      },
+      {
+        "Id": 10008,
+        "EnName": "RoleOperation_EnterGameBack",
+        "CnName": "服务器返回进入游戏消息",
+        "Description": "服务器返回进入游戏消息",
+        "Fields": [
+          {
+            "Type": "bool",
+            "Name": "IsSuccess",
+            "Description": "是否成",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "short",
+            "Name": "MessageId",
+            "Description": "错误编号",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": false,
+            "Parent": ""
+          }
+        ]
+      },
+      {
+        "Id": 10009,
+        "EnName": "RoleOperation_SelectRoleInfo",
+        "CnName": "客户端查询角色信息",
+        "Description": "客户端查询角色信息",
+        "Fields": [
+          {
+            "Type": "int",
+            "Name": "RoleId",
+            "Description": "角色编号",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          }
+        ]
+      },
+      {
+        "Id": 10010,
+        "EnName": "RoleOperation_SelectRoleInfoReturn",
+        "CnName": "服务器返回角色信息",
+        "Description": "服务器返回角色信息",
+        "Fields": [
+          {
+            "Type": "bool",
+            "Name": "IsSuccess",
+            "Description": "",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "",
+            "IsResult": false,
+            "Parent": ""
+          },
+          {
+            "Type": "short",
+            "Name": "MessageId",
+            "Description": "错误编号",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": true,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "RoleId",
+            "Description": "角色编号",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": true,
+            "Parent": ""
+          },
+          {
             "Type": "string",
-            "Name": "Name",
-            "Description": "邮件名称",
+            "Name": "RoleNickName",
+            "Description": "角色昵称",
             "Repeated": false,
             "LoopCount": "",
             "Condition": "IsSuccess",
@@ -58,473 +273,154 @@
           },
           {
             "Type": "ushort",
-            "Name": "ErrorCode",
-            "Description": "错误编码",
+            "Name": "JobId",
+            "Description": "职业编号",
             "Repeated": false,
             "LoopCount": "",
             "Condition": "IsSuccess",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "bool",
-            "Name": "IsTest",
-            "Description": "测试Bool",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "float",
-            "Name": "TestFloat",
-            "Description": "测试Float",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "IsTest",
             "IsResult": true,
             "Parent": ""
           },
           {
-            "Type": "double",
-            "Name": "TestDouble",
-            "Description": "测试Double",
+            "Type": "int",
+            "Name": "Money",
+            "Description": "元宝",
             "Repeated": false,
             "LoopCount": "",
-            "Condition": "IsTest",
+            "Condition": "IsSuccess",
             "IsResult": true,
             "Parent": ""
           },
           {
-            "Type": "long",
-            "Name": "TestLong",
-            "Description": "测试Long",
+            "Type": "int",
+            "Name": "Gold",
+            "Description": "金币",
             "Repeated": false,
             "LoopCount": "",
-            "Condition": "IsTest",
-            "IsResult": false,
+            "Condition": "IsSuccess",
+            "IsResult": true,
             "Parent": ""
           },
           {
-            "Type": "string",
-            "Name": "TestString",
-            "Description": "测试String",
+            "Type": "int",
+            "Name": "Exp",
+            "Description": "经验",
             "Repeated": false,
             "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
+            "Condition": "IsSuccess",
+            "IsResult": true,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "MaxHP",
+            "Description": "最大HP",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": true,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "MaxMP",
+            "Description": "最大MP",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": true,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "CurrHP",
+            "Description": "当前HP",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": true,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "CurrMP",
+            "Description": "当前MP",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": true,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "Attack",
+            "Description": "攻击力",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": true,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "Defense",
+            "Description": "防御",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": true,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "Hit",
+            "Description": "命中",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": true,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "Dodge",
+            "Description": "闪避",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": true,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "Cri",
+            "Description": "暴击",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": true,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "Res",
+            "Description": "抗性",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": true,
+            "Parent": ""
+          },
+          {
+            "Type": "int",
+            "Name": "Fighting",
+            "Description": "综合战力",
+            "Repeated": false,
+            "LoopCount": "",
+            "Condition": "IsSuccess",
+            "IsResult": true,
             "Parent": ""
           }
-        ]
-      },
-      {
-        "Id": 1003,
-        "EnName": "RequestMailList",
-        "CnName": "客户端请求邮件列表",
-        "Description": "",
-        "Fields": [
-          
-        ]
-      },
-      {
-        "Id": 1004,
-        "EnName": "GetMailList",
-        "CnName": "服务器返回邮件列表",
-        "Description": "",
-        "Fields": [
-          {
-            "Type": "int",
-            "Name": "Code",
-            "Description": "错误码",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "int",
-            "Name": "Count",
-            "Description": "邮件数量",
-            "Repeated": true,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "Mail",
-            "Name": "Mail",
-            "Description": "邮件列表",
-            "Repeated": false,
-            "LoopCount": "Count",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "int",
-            "Name": "Id",
-            "Description": "邮件ID",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": "Mail"
-          },
-          {
-            "Type": "int",
-            "Name": "Type",
-            "Description": "邮件类型",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": "Mail"
-          },
-          {
-            "Type": "string",
-            "Name": "Detail",
-            "Description": "邮件详情",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": "Mail"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "Name": "背包",
-    "Protos": [
-      {
-        "Id": 2001,
-        "EnName": "Bag",
-        "CnName": "增加物品",
-        "Description": "",
-        "Fields": [
-          {
-            "Type": "int",
-            "Name": "Id",
-            "Description": "背包Id",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "string",
-            "Name": "Name",
-            "Description": "物品名称",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          }
-        ]
-      },
-      {
-        "Id": 2002,
-        "EnName": "DeleteItem",
-        "CnName": "删除物品",
-        "Description": "",
-        "Fields": [
-          {
-            "Type": "int",
-            "Name": "Id",
-            "Description": "物品Id",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "long",
-            "Name": "Count",
-            "Description": "删除数量",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "float",
-            "Name": "FFloat",
-            "Description": "浮点型数据",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "double",
-            "Name": "DDouble",
-            "Description": "Double类型数据",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "bool",
-            "Name": "BBool",
-            "Description": "布尔类型数据",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "string",
-            "Name": "SString",
-            "Description": "字符串类型数据",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "int",
-            "Name": "BByte",
-            "Description": "字节数据",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          }
-        ]
-      },
-      {
-        "Id": 2003,
-        "EnName": "Loop",
-        "CnName": "循环添加",
-        "Description": "",
-        "Fields": [
-          {
-            "Type": "int",
-            "Name": "ItemCount",
-            "Description": "物品数量",
-            "Repeated": true,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "int",
-            "Name": "ItemId",
-            "Description": "物品Id",
-            "Repeated": false,
-            "LoopCount": "ItemCount",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "float",
-            "Name": "TestFloat",
-            "Description": "测试Float",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "double",
-            "Name": "TestDouble",
-            "Description": "测试Double",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "long",
-            "Name": "TestLong",
-            "Description": "测试Long",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          }
-        ]
-      },
-      {
-        "Id": 2004,
-        "EnName": "Custom",
-        "CnName": "自定义类型",
-        "Description": "",
-        "Fields": [
-          {
-            "Type": "int",
-            "Name": "ItemCount",
-            "Description": "物品数量",
-            "Repeated": true,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "ItemData",
-            "Name": "Item",
-            "Description": "自定义类型",
-            "Repeated": false,
-            "LoopCount": "ItemCount",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "int",
-            "Name": "Id",
-            "Description": "物品ID",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": "Item"
-          },
-          {
-            "Type": "string",
-            "Name": "Name",
-            "Description": "物品名称",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": "Item"
-          },
-          {
-            "Type": "string",
-            "Name": "Desc",
-            "Description": "描述",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          }
-        ]
-      },
-      {
-        "Id": 2005,
-        "EnName": "Test",
-        "CnName": "测试协议",
-        "Description": "",
-        "Fields": [
-          {
-            "Type": "int",
-            "Name": "Id",
-            "Description": "物品id",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "string",
-            "Name": "Name",
-            "Description": "物品名称",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "int",
-            "Name": "Type",
-            "Description": "物品类型",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "double",
-            "Name": "Price",
-            "Description": "物品价格",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "Name": "Socket连接",
-    "Protos": [
-      {
-        "Id": 3001,
-        "EnName": "ConnectSuccess",
-        "CnName": "连接成功",
-        "Description": "",
-        "Fields": [
-          {
-            "Type": "bool",
-            "Name": "IsSuccess",
-            "Description": "是否连接成功",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "int",
-            "Name": "ErrorCode",
-            "Description": "错误码",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          },
-          {
-            "Type": "string",
-            "Name": "TimeStr",
-            "Description": "连接时间",
-            "Repeated": false,
-            "LoopCount": "",
-            "Condition": "",
-            "IsResult": false,
-            "Parent": ""
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "Name": "账号系统",
-    "Protos": [
-      {
-        "Id": 1001,
-        "EnName": "RegistProto",
-        "CnName": "账号注册",
-        "Description": "",
-        "Fields": [
-          
         ]
       }
     ]

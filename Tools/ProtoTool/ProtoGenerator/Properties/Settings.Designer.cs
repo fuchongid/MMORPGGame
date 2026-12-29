@@ -26,5 +26,13 @@ namespace ProtoGenerator.Properties
                 return defaultInstance;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string LastCopyDirectory
+        {
+            get { return (string)this["LastCopyDirectory"]; }
+            set { this["LastCopyDirectory"] = value; }
+        }
     }
 }

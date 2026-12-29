@@ -2,14 +2,14 @@ using System.Collections.Generic;
 
 
 /// <summary>
-/// 客户端请求邮件列表协议
+/// 客户端发送登录区服消息协议
 /// <summary>
-public struct RequestMailListProto : IProto
+public struct RoleOperation_LoginGameServerProto : IProto
 {
 	/// <summary>
 	/// 协议ID
 	/// </summary>
-	public ushort ProtoCode { get { return 1003; } }
+	public ushort ProtoCode { get { return 10001; } }
 
 
 	public byte[] ToArray()
@@ -21,9 +21,9 @@ public struct RequestMailListProto : IProto
 			return ms.ToArray();
 		}
 	}
-	public static RequestMailListProto GetProto(byte[] buffer)
+	public static RoleOperation_LoginGameServerProto GetProto(byte[] buffer)
 	{
-		RequestMailListProto proto = new RequestMailListProto();
+		RoleOperation_LoginGameServerProto proto = new RoleOperation_LoginGameServerProto();
 
 		using (MMOMemoryStream ms = new MMOMemoryStream(buffer))
 		{

@@ -104,58 +104,58 @@ public class TestMMOMemory : MonoBehaviour
             //public long TestLong; //测试Long
             //public string TestString; //测试String
 
-            RequestMailListProto proto = new RequestMailListProto();
-            NetWorkSocket.Instance.SendMsg(proto.ToArray());
+            //RequestMailListProto proto = new RequestMailListProto();
+            //NetWorkSocket.Instance.SendMsg(proto.ToArray());
         }
 
     }
     #endregion
 
     #region 协议测试
-    private void RunTestProto()
-    {
-        TestProto proto = new TestProto();
-        proto.Id = 1;
-        proto.Name = "测试协议";
-        proto.Type = 1;
-        proto.Price = 100d;
+    //private void RunTestProto()
+    //{
+    //    TestProto proto = new TestProto();
+    //    proto.Id = 1;
+    //    proto.Name = "测试协议";
+    //    proto.Type = 1;
+    //    proto.Price = 100d;
 
-        // 1.json方式
-        string jsonStr = JsonMapper.ToJson(proto);
-        //将 \uXXXX 还原为中文
-        //封装的是这段代码
-        //jsonStr = Regex.Replace(jsonStr, @"\\u([0-9a-fA-F]{4})",
-        //                      match => ((char)Convert.ToInt32(match.Groups[1].Value, 16)).ToString());
-        jsonStr = Regex.Unescape(jsonStr);
-        byte[] buffer;
-        using (MMOMemoryStream ms = new MMOMemoryStream())
-        {
-            ms.WriteUTF8String(jsonStr);
-            buffer = ms.ToArray();
-        }
-        //json转换成byte[]数组，长度是55
-        Debug.Log(buffer.Length);
+    //    // 1.json方式
+    //    string jsonStr = JsonMapper.ToJson(proto);
+    //    //将 \uXXXX 还原为中文
+    //    //封装的是这段代码
+    //    //jsonStr = Regex.Replace(jsonStr, @"\\u([0-9a-fA-F]{4})",
+    //    //                      match => ((char)Convert.ToInt32(match.Groups[1].Value, 16)).ToString());
+    //    jsonStr = Regex.Unescape(jsonStr);
+    //    byte[] buffer;
+    //    using (MMOMemoryStream ms = new MMOMemoryStream())
+    //    {
+    //        ms.WriteUTF8String(jsonStr);
+    //        buffer = ms.ToArray();
+    //    }
+    //    //json转换成byte[]数组，长度是55
+    //    Debug.Log(buffer.Length);
 
 
-        buffer = proto.ToArray();
-        //单独转换，(长度是30,所以，单独转换每个属性数据，更加节约内存容量)
-        Debug.Log(buffer.Length);
+    //    buffer = proto.ToArray();
+    //    //单独转换，(长度是30,所以，单独转换每个属性数据，更加节约内存容量)
+    //    Debug.Log(buffer.Length);
 
-        //将转byte[]数组再次转换回协议对象
-        TestProto changeProto = TestProto.GetProto(buffer);
-        Debug.Log(changeProto.Name);
-    }
+    //    //将转byte[]数组再次转换回协议对象
+    //    TestProto changeProto = TestProto.GetProto(buffer);
+    //    Debug.Log(changeProto.Name);
+    //}
 
     private void ProtoEventInit()
     {
-        SocketDispatcher.Instance.AddEventListener(ProtoCodeDef.GetMailList, OnGetMailList);
+        //SocketDispatcher.Instance.AddEventListener(ProtoCodeDef.GetMailList, OnGetMailList);
     }
-    private void OnGetMailList(byte[] buffer)
-    {
-        GetMailListProto proto = GetMailListProto.GetProto(buffer);
+    //private void OnGetMailList(byte[] buffer)
+    //{
+    //    GetMailListProto proto = GetMailListProto.GetProto(buffer);
 
-        Debug.Log($"邮件数量:{proto.Count}");
-    }
+    //    Debug.Log($"邮件数量:{proto.Count}");
+    //}
 
     #endregion
 

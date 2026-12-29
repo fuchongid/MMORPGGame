@@ -8,4 +8,7 @@ D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGener
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\obj\Debug\ProtoGenerator.exe
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\obj\Debug\ProtoGenerator.pdb
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\obj\Debug\ProtoGenerator.Form1.resources
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\bin\VerifyBuild\ProtoGenerator.exe.config
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\bin\VerifyBuild\ProtoGenerator.exe
+D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\bin\VerifyBuild\ProtoGenerator.pdb
 D:\Projects\UnityProjects\StudyCode\MMORPG_Study_Demo\Tools\ProtoTool\ProtoGenerator\obj\Debug\ProtoGenerator.exe.config

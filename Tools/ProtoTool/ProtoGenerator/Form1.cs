@@ -322,25 +322,6 @@ namespace ProtoGenerator
         }
         void Preview()
         {
-            var loopConflicts = grid.Rows
-                .Cast<DataGridViewRow>()
-                .Where(row => !row.IsNewRow && !string.IsNullOrWhiteSpace(Convert.ToString(row.Cells[4].Value)))
-                .GroupBy(row => Convert.ToString(row.Cells[4].Value), StringComparer.OrdinalIgnoreCase)
-                .Where(group => group.Count() > 1)
-                .ToList();
-
-            if (loopConflicts.Count > 0)
-            {
-                var conflictMessages = loopConflicts.Select(group =>
-                {
-                    string fieldNames = string.Join("、", group.Select(row => Convert.ToString(row.Cells[1].Value)));
-                    return string.Format("循环字段“{0}”关联了多个字段：{1}", group.Key, fieldNames);
-                });
-                string details = string.Join(Environment.NewLine, conflictMessages);
-                MessageBox.Show(this, details, "循环字段配置错误", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
             var sb = new StringBuilder();
             sb.AppendLine("{");
 
@@ -524,20 +505,6 @@ namespace ProtoGenerator
             if (m_CurrentProto == null) 
                 return;
 
-            var duplicateLoopFields = m_CurrentProto.Fields
-                .Where(field => !string.IsNullOrWhiteSpace(field.LoopCount))
-                .GroupBy(field => field.LoopCount, StringComparer.OrdinalIgnoreCase)
-                .Where(group => group.Count() > 1)
-                .ToList();
-            if (duplicateLoopFields.Count > 0)
-            {
-                string details = string.Join(Environment.NewLine, duplicateLoopFields.Select(group =>
-                    string.Format("循环字段“{0}”关联了多个字段：{1}", group.Key, string.Join("、", group.Select(field => field.Name)))));
-                MessageBox.Show(this, details, "循环字段配置错误", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                if (batchGenerating) batchValidationFailed = true;
-                return;
-            }
-            
             //生成协议代码前先保存协议
             if (!batchGenerating) SaveProto(false);
 
@@ -794,7 +761,6 @@ namespace ProtoGenerator
         private void AppendConditionalBranch(StringBuilder builder, ProtoField boolField, List<ProtoField> fields, bool result, bool reading)
         {
             var branchFields = fields.Where(field => field.IsResult == result).ToList();
-            if (branchFields.Count == 0) return;
 
             string boolExpression = reading ? "proto." + boolField.Name : boolField.Name;
             builder.AppendFormat("\t\t\tif ({0} == {1})\r\n", boolExpression, result.ToString().ToLowerInvariant());
@@ -830,6 +796,9 @@ namespace ProtoGenerator
             {
                 case "bool":
                     showTypeStr = "Bool";
+                    break;
+                case "short":
+                    showTypeStr = "Short";
                     break;
                 case "ushort":
                     showTypeStr = "UShort";
@@ -974,6 +943,97 @@ namespace ProtoGenerator
             }
         }
 
+        /// <summary>
+        /// 打开生成的协议目录
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void btnOpenDirectory_Click(object sender, EventArgs e)
+        {
+            string path = string.Format("{0}CreateProto", Application.StartupPath);
+            Directory.CreateDirectory(path);
+            System.Diagnostics.Process.Start("explorer.exe", "\"" + path + "\"");
+        }
+
+        /// <summary>
+        /// 将代码复制到另外一个目录
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void btnCopyCode_Click(object sender, EventArgs e)
+        {
+            string sourceDirectory = string.Format("{0}CreateProto", Application.StartupPath);
+            if (!Directory.Exists(sourceDirectory))
+            {
+                MessageBox.Show(this, "生成目录不存在，请先生成代码。", "复制代码", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            try
+            {
+                string[] files = Directory.GetFiles(sourceDirectory, "*.cs");
+                if (files.Length == 0)
+                {
+                    MessageBox.Show(this, "生成目录中没有代码文件。", "复制代码", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                using (var dialog = new FolderBrowserDialog())
+                {
+                    dialog.Description = "请选择代码复制的目标目录";
+                    dialog.ShowNewFolderButton = true;
+                    string lastDirectory = Properties.Settings.Default.LastCopyDirectory;
+                    if (Directory.Exists(lastDirectory))
+                        dialog.SelectedPath = lastDirectory;
+                    if (dialog.ShowDialog(this) != DialogResult.OK)
+                        return;
+
+                    string destinationDirectory = dialog.SelectedPath;
+                    if (string.Equals(
+                        Path.GetFullPath(sourceDirectory).TrimEnd(Path.DirectorySeparatorChar),
+                        Path.GetFullPath(destinationDirectory).TrimEnd(Path.DirectorySeparatorChar),
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        MessageBox.Show(this, "目标目录与生成目录相同。", "复制代码", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    bool hasExistingFiles = files.Any(file => File.Exists(
+                        Path.Combine(destinationDirectory, Path.GetFileName(file))));
+                    if (hasExistingFiles && MessageBox.Show(this, "目标目录中存在同名代码文件，是否覆盖？",
+                        "复制代码", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                        return;
+
+                    foreach (string file in files)
+                    {
+                        File.Copy(file, Path.Combine(destinationDirectory, Path.GetFileName(file)), hasExistingFiles);
+                    }
+
+                    try
+                    {
+                        Properties.Settings.Default.LastCopyDirectory = destinationDirectory;
+                        Properties.Settings.Default.Save();
+                    }
+                    catch (System.Configuration.ConfigurationErrorsException ex)
+                    {
+                        MessageBox.Show(this, "代码已复制，但保存目标目录失败：" + ex.Message,
+                            "复制代码", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    MessageBox.Show(this, string.Format("成功复制 {0} 个代码文件。", files.Length),
+                        "复制代码", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (IOException ex)
+            {
+                MessageBox.Show(this, "复制代码失败：" + ex.Message, "复制代码", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                MessageBox.Show(this, "没有访问目录或文件的权限：" + ex.Message, "复制代码", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
     }
 }
 

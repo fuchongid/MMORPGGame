@@ -48,7 +48,6 @@ namespace ProtoGenerator
             this.moveModuleUpButton = new System.Windows.Forms.Button();
             this.moveModuleDownButton = new System.Windows.Forms.Button();
             this.addProtoButton = new System.Windows.Forms.Button();
-            this.btnCreateAllCode = new System.Windows.Forms.Button();
             this.rightLayout = new System.Windows.Forms.TableLayoutPanel();
             this.structTitle = new System.Windows.Forms.Label();
             this.infoLayout = new System.Windows.Forms.TableLayoutPanel();
@@ -78,7 +77,10 @@ namespace ProtoGenerator
             this.moveFieldDownButton = new System.Windows.Forms.Button();
             this.deleteFieldButton = new System.Windows.Forms.Button();
             this.previewButton = new System.Windows.Forms.Button();
+            this.btnOpenDirectory = new System.Windows.Forms.Button();
+            this.btnCopyCode = new System.Windows.Forms.Button();
             this.btnCreateCode = new System.Windows.Forms.Button();
+            this.btnCreateAllCode = new System.Windows.Forms.Button();
             this.preview = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.mainSplit)).BeginInit();
             this.mainSplit.Panel1.SuspendLayout();
@@ -181,7 +183,6 @@ namespace ProtoGenerator
             this.protoButtons.Controls.Add(this.moveModuleUpButton);
             this.protoButtons.Controls.Add(this.moveModuleDownButton);
             this.protoButtons.Controls.Add(this.addProtoButton);
-            this.protoButtons.Controls.Add(this.btnCreateAllCode);
             this.protoButtons.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.protoButtons.Location = new System.Drawing.Point(8, 731);
             this.protoButtons.Name = "protoButtons";
@@ -217,16 +218,6 @@ namespace ProtoGenerator
             this.addProtoButton.TabIndex = 0;
             this.addProtoButton.Text = "添加协议";
             this.addProtoButton.Click += new System.EventHandler(this.addProtoButton_Click);
-            // 
-            // btnCreateAllCode
-            // 
-            this.btnCreateAllCode.AutoSize = true;
-            this.btnCreateAllCode.Location = new System.Drawing.Point(3, 32);
-            this.btnCreateAllCode.Name = "btnCreateAllCode";
-            this.btnCreateAllCode.Size = new System.Drawing.Size(200, 23);
-            this.btnCreateAllCode.TabIndex = 3;
-            this.btnCreateAllCode.Text = "一键生成全部协议代码";
-            this.btnCreateAllCode.Click += new System.EventHandler(this.btnCreateAllCode_Click);
             // 
             // rightLayout
             // 
@@ -296,7 +287,7 @@ namespace ProtoGenerator
             // 
             this.en.Location = new System.Drawing.Point(103, 33);
             this.en.Name = "en";
-            this.en.Size = new System.Drawing.Size(200, 21);
+            this.en.Size = new System.Drawing.Size(400, 21);
             this.en.TabIndex = 3;
             // 
             // zhLabel
@@ -312,7 +303,7 @@ namespace ProtoGenerator
             // 
             this.zh.Location = new System.Drawing.Point(103, 63);
             this.zh.Name = "zh";
-            this.zh.Size = new System.Drawing.Size(200, 21);
+            this.zh.Size = new System.Drawing.Size(400, 21);
             this.zh.TabIndex = 5;
             // 
             // descLabel
@@ -368,7 +359,7 @@ namespace ProtoGenerator
             // 
             this.id.Location = new System.Drawing.Point(103, 3);
             this.id.Name = "id";
-            this.id.Size = new System.Drawing.Size(200, 21);
+            this.id.Size = new System.Drawing.Size(400, 21);
             this.id.TabIndex = 1;
             // 
             // enLabel
@@ -406,6 +397,7 @@ namespace ProtoGenerator
             this.Type.HeaderText = "字段类型";
             this.Type.Items.AddRange(new object[] {
             "bool",
+            "short",
             "ushort",
             "int",
             "float",
@@ -461,6 +453,7 @@ namespace ProtoGenerator
             this.bottomLayout.Location = new System.Drawing.Point(11, 584);
             this.bottomLayout.Name = "bottomLayout";
             this.bottomLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 215F));
+            this.bottomLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 215F));
             this.bottomLayout.Size = new System.Drawing.Size(893, 205);
             this.bottomLayout.TabIndex = 2;
             // 
@@ -470,11 +463,14 @@ namespace ProtoGenerator
             this.fieldActions.Controls.Add(this.moveFieldDownButton);
             this.fieldActions.Controls.Add(this.deleteFieldButton);
             this.fieldActions.Controls.Add(this.previewButton);
+            this.fieldActions.Controls.Add(this.btnOpenDirectory);
+            this.fieldActions.Controls.Add(this.btnCopyCode);
             this.fieldActions.Controls.Add(this.btnCreateCode);
+            this.fieldActions.Controls.Add(this.btnCreateAllCode);
             this.fieldActions.Dock = System.Windows.Forms.DockStyle.Top;
             this.fieldActions.Location = new System.Drawing.Point(3, 3);
             this.fieldActions.Name = "fieldActions";
-            this.fieldActions.Size = new System.Drawing.Size(302, 100);
+            this.fieldActions.Size = new System.Drawing.Size(302, 170);
             this.fieldActions.TabIndex = 0;
             // 
             // moveFieldUpButton
@@ -512,20 +508,50 @@ namespace ProtoGenerator
             this.previewButton.AutoSize = true;
             this.previewButton.Location = new System.Drawing.Point(3, 32);
             this.previewButton.Name = "previewButton";
-            this.previewButton.Size = new System.Drawing.Size(90, 23);
+            this.previewButton.Size = new System.Drawing.Size(77, 23);
             this.previewButton.TabIndex = 3;
             this.previewButton.Text = "预览";
             this.previewButton.Click += new System.EventHandler(this.previewButton_Click);
             // 
+            // btnOpenDirectory
+            // 
+            this.btnOpenDirectory.Location = new System.Drawing.Point(86, 32);
+            this.btnOpenDirectory.Name = "btnOpenDirectory";
+            this.btnOpenDirectory.Size = new System.Drawing.Size(90, 23);
+            this.btnOpenDirectory.TabIndex = 4;
+            this.btnOpenDirectory.Text = "打开生成目录";
+            this.btnOpenDirectory.UseVisualStyleBackColor = true;
+            this.btnOpenDirectory.Click += new System.EventHandler(this.btnOpenDirectory_Click);
+            // 
+            // btnCopyCode
+            // 
+            this.btnCopyCode.Location = new System.Drawing.Point(182, 32);
+            this.btnCopyCode.Name = "btnCopyCode";
+            this.btnCopyCode.Size = new System.Drawing.Size(103, 23);
+            this.btnCopyCode.TabIndex = 5;
+            this.btnCopyCode.Text = "复制代码至目录";
+            this.btnCopyCode.UseVisualStyleBackColor = true;
+            this.btnCopyCode.Click += new System.EventHandler(this.btnCopyCode_Click);
+            // 
             // btnCreateCode
             // 
             this.btnCreateCode.AutoSize = true;
-            this.btnCreateCode.Location = new System.Drawing.Point(99, 32);
+            this.btnCreateCode.Location = new System.Drawing.Point(3, 61);
             this.btnCreateCode.Name = "btnCreateCode";
-            this.btnCreateCode.Size = new System.Drawing.Size(90, 23);
+            this.btnCreateCode.Size = new System.Drawing.Size(141, 23);
             this.btnCreateCode.TabIndex = 4;
             this.btnCreateCode.Text = "生成协议代码";
             this.btnCreateCode.Click += new System.EventHandler(this.btnCreateCode_Click);
+            // 
+            // btnCreateAllCode
+            // 
+            this.btnCreateAllCode.AutoSize = true;
+            this.btnCreateAllCode.Location = new System.Drawing.Point(150, 61);
+            this.btnCreateAllCode.Name = "btnCreateAllCode";
+            this.btnCreateAllCode.Size = new System.Drawing.Size(135, 23);
+            this.btnCreateAllCode.TabIndex = 3;
+            this.btnCreateAllCode.Text = "一键生成全部协议代码";
+            this.btnCreateAllCode.Click += new System.EventHandler(this.btnCreateAllCode_Click);
             // 
             // preview
             // 
@@ -589,5 +615,7 @@ namespace ProtoGenerator
         private TreeView tree;
         private Button btnCreateCode;
         private Button btnCreateAllCode;
+        private Button btnOpenDirectory;
+        private Button btnCopyCode;
     }
 }
